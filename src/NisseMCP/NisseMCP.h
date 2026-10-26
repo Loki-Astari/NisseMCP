@@ -2,16 +2,8 @@
 #define THORSANVIL_NISSE_MCP_NISSEMCP_H
 
 #include "NisseMCPConfig.h"
-
-namespace ThorsAnvil::Nisse::MCP
-{
-    class Client
-    {
-    };
-
-    class Server
-    {
-    };
-}
+#include "Common.h"
+#include "Client.h"
+#include "Server.h"
 
 #endif

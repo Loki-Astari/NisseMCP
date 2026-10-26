@@ -1,5 +1,5 @@
 THORSANVIL_ROOT				?= $(realpath ../../)
-SUBDIRS						= Client Weather
+SUBDIRS						= Weather Client
 
 
 include $(THORSANVIL_ROOT)/build/tools/Makefile
