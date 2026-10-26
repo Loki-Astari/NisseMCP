@@ -9,11 +9,32 @@
 
     
 
+/* define if the Boost library is available */
+#undef HAVE_BOOST
+
+/* We have found package Boost CoRoutines */
+#undef HAVE_BoostCoRoutine
+
 /* Define to 1 if you have the <dlfcn.h> header file. */
 #undef HAVE_DLFCN_H
 
+/* We have found package Event */
+#undef HAVE_EVENT
+
 /* Define to 1 if you have the <inttypes.h> header file. */
 #undef HAVE_INTTYPES_H
+
+/* We have found MagicEnumHeaderOnly package */
+#undef HAVE_MagicEnumHeaderOnly
+
+/* Magic Enum V1 being used */
+#undef HAVE_MagicEnumHeaderOnlyV1
+
+/* Magic Enum V2 being used */
+#undef HAVE_MagicEnumHeaderOnlyV2
+
+/* We have found package Nisse */
+#undef HAVE_NISSE
 
 /* Define to 1 if you have the <stdint.h> header file. */
 #undef HAVE_STDINT_H
@@ -36,6 +57,12 @@
 /* Define to 1 if you have the <sys/types.h> header file. */
 #undef HAVE_SYS_TYPES_H
 
+/* We have found package Thors Serializer */
+#undef HAVE_THORSSERIALIZER
+
+/* We have found ThorSerializeHeaderOnly package */
+#undef HAVE_ThorSerializeHeaderOnly
+
 /* Define to 1 if you have the <unistd.h> header file. */
 #undef HAVE_UNISTD_H
 
@@ -45,6 +72,12 @@
 /* Enable to use header only libraries */
 
 /* For header only convert to inline */
+
+/* Check for older build tools and use simpler code with old tools */
+#undef NO_STD_SUPPORT_FROM_CHAR_DOUBLE
+
+/* Check for older build tools and use simpler code with old tools */
+#undef NO_STD_SUPPORT_TO_CHAR_DOUBLE
 
 /* Name of package */
 #undef PACKAGE
