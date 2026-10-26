@@ -1,5 +1,5 @@
 THORSANVIL_ROOT				?= $(realpath ../)
-SUBDIRS						= NisseMCP
+SUBDIRS						= NisseMCP Examples
 
 
 include $(THORSANVIL_ROOT)/build/tools/Makefile
