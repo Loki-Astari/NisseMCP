@@ -5,7 +5,7 @@
 
 namespace ThorsAnvil::Nisse::MCP
 {
-    enum Type {Invalid, Local, Server};
+    enum class Type {Invalid, Local, Server};
 
 }
 

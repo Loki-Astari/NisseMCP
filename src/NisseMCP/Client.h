@@ -4,6 +4,7 @@
 #include "NisseMCPConfig.h"
 #include "Common.h"
 #include <string_view>
+#include <functional>
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -21,6 +22,14 @@ class Client
 {
     public:
         Client(ClientArgs const& args);
+
+        template<typename Request>
+        void send(Request const& request, std::function<void(typename Request::Response)>&& cb)
+        {
+            ((void)request);
+            using Response = typename Request::Response;
+            cb(Response{});
+        }
 };
 
 }
