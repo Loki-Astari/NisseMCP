@@ -22,8 +22,10 @@ struct JsonRPCResponse
 {
     std::string         jsonrpc;
     std::string         id;
-    Param               result;
+    std::reference_wrapper<Param>        result;
 };
+
+using Generic = ThorsAnvil::Serialize::AnyBlock;
 
 }
 

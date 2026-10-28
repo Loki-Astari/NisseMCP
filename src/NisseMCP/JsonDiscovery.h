@@ -11,8 +11,8 @@ namespace ThorsAnvil::Nisse::MCP
 
 struct ClientInfo
 {
-    std::string         name;
-    std::string         version;
+    std::string                 name;
+    std::string                 version;
 };
 struct ClientCapabilities
 {
@@ -22,14 +22,23 @@ struct Capability
 };
 struct ServerCapabilities
 {
-    Capability          tools;
-    Capability          resources;
+    Capability                  tools;
+    Capability                  resources;
 };
-struct Meta
+struct ServerInfo
 {
-    std::string         protocolVersion;
-    ClientInfo          clientInfo;
-    ClientCapabilities  clientCapabilities;
+    std::string                 name;
+    std::string                 version;
+};
+struct DiscoveryResponseMeta
+{
+    ServerInfo                  serverInfo;
+};
+struct DiscoveryRequestMeta
+{
+    std::string                 protocolVersion;
+    ClientInfo                  clientInfo;
+    ClientCapabilities          clientCapabilities;
 };
 
 struct JsonResponseDiscovery
@@ -37,7 +46,7 @@ struct JsonResponseDiscovery
     std::string                 resultType;
     std::vector<std::string>    supportedVersions;
     ServerCapabilities          capabilities;
-    Meta                        _meta;
+    DiscoveryResponseMeta       _meta;
     std::string                 instructions;
     long                        ttlMs;
     std::string                 cacheScope;
@@ -45,7 +54,7 @@ struct JsonResponseDiscovery
 struct JsonRequestDiscovery
 {
     using Response = JsonResponseDiscovery;
-    Meta                _meta;
+    DiscoveryRequestMeta        _meta;
 };
 
 
@@ -55,9 +64,13 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::ClientInfo, name, version);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::ClientCapabilities);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Capability);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::ServerCapabilities, tools, resources);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::ServerInfo, name, version);
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Meta, protocolVersion, clientInfo, clientCapabilities);
-ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Meta, {"protocolVersion", "io.modelcontextprotocol/protocolVersion"}, {"clientCapabilities", "io.modelcontextprotocol/clientInfo"});
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::DiscoveryRequestMeta, protocolVersion, clientInfo, clientCapabilities);
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::DiscoveryRequestMeta, {"protocolVersion", "io.modelcontextprotocol/protocolVersion"}, {"clientInfo", "io.modelcontextprotocol/clientInfo"}, {"clientCapabilities", "io.modelcontextprotocol/clientCapabilities"});
+
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::DiscoveryResponseMeta, serverInfo);
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::DiscoveryResponseMeta, {"serverInfo", "io.modelcontextprotocol/serverInfo"});
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::JsonRequestDiscovery, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::JsonResponseDiscovery, resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
