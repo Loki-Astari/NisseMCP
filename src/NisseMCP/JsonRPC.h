@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_JSON_RPC_H
 
 #include "NisseMCPConfig.h"
+#include "SerializableId.h"
 #include "ThorSerialize/Traits.h"
 #include <string>
 
@@ -11,18 +12,48 @@ namespace ThorsAnvil::Nisse::MCP
 template<typename Param>
 struct JsonRPCRequest
 {
-    std::string         jsonrpc;
-    std::string         id;
-    std::string         method;
-    Param               params;
+    std::string                         jsonrpc;
+    OptSerializableId                   id;         // id can be number / string / null
+                                                    // Note: A notification can be sent either way and does not have an id.
+                                                    //       As a result there is no response for a notification.
+    std::string                         method;
+    std::reference_wrapper<Param>       params;
+
+    public:
+        JsonRPCRequest(SerializableId id, std::string method, Param& params)
+            : jsonrpc{"2.0"}
+            , id{std::move(id)}
+            , method{std::move(method)}
+            , params{params}
+        {}
+        JsonRPCRequest(std::string method, Param& params)
+            : jsonrpc{"2.0"}
+            , id{}
+            , method{std::move(method)}
+            , params{params}
+        {}
+        // Used when reading a request.
+        // Initialize empty get ready to read data.
+        JsonRPCRequest(Param& params)
+            : jsonrpc{""}
+            , id{}
+            , method{}
+            , params{params}
+        {}
 };
 
 template<typename Param>
 struct JsonRPCResponse
 {
-    std::string         jsonrpc;
-    std::string         id;
-    std::reference_wrapper<Param>        result;
+    std::string                         jsonrpc;
+    SerializableId                      id;         // id can be number / string (response must have an id no null value allowed).
+    std::reference_wrapper<Param>       result;
+    public:
+        JsonRPCResponse(SerializableId id, Param& result)
+            : jsonrpc{"2.0"}
+            , id{std::move(id)}
+            , result{result}
+        {}
 };
 
 using Generic = ThorsAnvil::Serialize::AnyBlock;

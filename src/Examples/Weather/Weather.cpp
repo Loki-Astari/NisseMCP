@@ -1,3 +1,4 @@
+#include "NisseMCP/Server.h"
 #include "WeatherServer.h"
 #include "ThorsLogging/ThorsLogging.h"
 
@@ -8,9 +9,9 @@ int main()
     {
         // 0 Argument:      Server communicates over std::cin/std::cout
         // 1 Argument:      Set up a socket (argument 1 is the port)
-        // TODO convert command line arguments to args.
-        ThorsAnvil::Nisse::MCP::ServerArgs      args;
-        WeatherServer                           server{args};
+        // TODO convert command line arguments define the transport mechanism used by the server.
+        ThorsAnvil::Nisse::MCP::Transport       transport{std::cin, std::cout};
+        WeatherServer                           server{transport};
 
         server.run();
     }

@@ -6,7 +6,7 @@
 class WeatherServer: public ThorsAnvil::Nisse::MCP::Server
 {
     public:
-        WeatherServer(ThorsAnvil::Nisse::MCP::ServerArgs const& args);
+        WeatherServer(ThorsAnvil::Nisse::MCP::Transport& transport);
 };
 
 #endif

@@ -1,8 +1,9 @@
 #include "WeatherServer.h"
 #include "NisseMCP/JsonDiscovery.h"
+#include "NisseMCP/Server.h"
 
-WeatherServer::WeatherServer(ThorsAnvil::Nisse::MCP::ServerArgs const& args)
-    : Server(args)
+WeatherServer::WeatherServer(ThorsAnvil::Nisse::MCP::Transport& transport)
+    : Server(transport)
 {
     using ThorsAnvil::Nisse::MCP::JsonRequestDiscovery;
     using ThorsAnvil::Nisse::MCP::JsonResponseDiscovery;

@@ -5,21 +5,29 @@
 
 using namespace ThorsAnvil::Nisse::MCP;
 
-ThorsAnvil::Serialize::PrinterConfig     Server::outputConfig{ThorsAnvil::Serialize::OutputType::Stream};
+ThorsAnvil::Serialize::PrinterConfig        Transport::outputConfig{ThorsAnvil::Serialize::OutputType::Stream};
+int                                         Transport::count = 0;
 
-Server::Server(ServerArgs const& /*args*/)
+Server::Server(Transport& transport)
+    : transport{transport}
 {}
 
 void Server::run()
 {
-    JsonRPCRequest<Generic>     request;
-    while (std::cin >> ThorsAnvil::Serialize::jsonImporter(request))
+    Generic                     request;
+    JsonRPCRequest<Generic>     jsonRPCrequest{request};
+    while (transport.getRequestOrNotification(jsonRPCrequest))
     {
-        auto find = actionMap.find(request.method);
+        auto find = actionMap.find(jsonRPCrequest.method);
         if (find == actionMap.end()) {
             // Unknown Action.
             continue;
         }
-        find->second(request.id, request.params.getView());
+        find->second(jsonRPCrequest.id, request.getView());
     }
+}
+
+bool Transport::getRequestOrNotification(JsonRPCRequest<Generic>& jsonRPCrequest)
+{
+    return static_cast<bool>(input >> ThorsAnvil::Serialize::jsonImporter(jsonRPCrequest));
 }

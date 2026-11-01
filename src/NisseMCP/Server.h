@@ -12,33 +12,62 @@
 namespace ThorsAnvil::Nisse::MCP
 {
 
-using Action    = std::function<void(std::string const&, std::string_view)>;
+using Action    = std::function<void(OptSerializableId const&, std::string_view)>;
 using ActionMap = std::map<std::string, Action>;
 
-struct ServerArgs
+class Transport
 {
-    Type        type = Type::Invalid;
-    int         port;
+    static ThorsAnvil::Serialize::PrinterConfig     outputConfig;
+    static int                                      count;
+    std::istream&       input;
+    std::ostream&       output;
+
+    public:
+        Transport(std::istream& in, std::ostream& out)
+            : input{in}
+            , output{out}
+        {}
+        virtual ~Transport()    {}
+
+        template<typename Request>
+        void sendRequest(std::string method, Request const& request)
+        {
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{++count, std::move(method), request}, outputConfig);
+        }
+        template<typename Request>
+        void sendNotification(std::string method, Request const& request)
+        {
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{std::move(method), request}, outputConfig);
+        }
+        template<typename Response>
+        void sendResponse(SerializableId id, Response const& response)
+        {
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig);
+        }
+
+        bool getRequestOrNotification(JsonRPCRequest<Generic>& request);
 };
 
 class Server
 {
-    static ThorsAnvil::Serialize::PrinterConfig     outputConfig;
     ActionMap       actionMap;
+    Transport&      transport;
     public:
-        Server(ServerArgs const& args);
+        Server(Transport& transport);
         void run();
 
         template<typename Request, typename Response>
         void addAction(std::string const& action, std::function<Response(Request&&)>&& func)
         {
-            actionMap[action] = [func = std::move(func)](std::string const& id, std::string_view param)
+            actionMap[action] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
             {
                 Request    request;
                 param >> ThorsAnvil::Serialize::jsonImporter(request);
                 Response response = func(std::move(request));
 
-                std::cout << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response>{"2.0", id, response}, outputConfig) << "\n";
+                if (id.has_value()) {
+                    transport.sendResponse(id.value(), response);
+                }
             };
         }
 };
