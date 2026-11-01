@@ -18,13 +18,13 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     }
     std::sort(std::begin(args.supported), std::end(args.supported));
 
-    using ThorsAnvil::Nisse::MCP::JsonRequestDiscovery;
-    using ThorsAnvil::Nisse::MCP::JsonResponseDiscovery;
+    using ThorsAnvil::Nisse::MCP::Json::RequestDiscovery;
+    using ThorsAnvil::Nisse::MCP::Json::ResponseDiscovery;
     using ThorsAnvil::Nisse::MCP::ActionTransport;
 
-    addAction<JsonRequestDiscovery, JsonResponseDiscovery>("server/discover", [&](JsonRequestDiscovery&& /*param*/, ActionTransport const& /*transport*/) -> JsonResponseDiscovery
+    addAction<RequestDiscovery, ResponseDiscovery>([&](RequestDiscovery&& /*param*/, ActionTransport const& /*transport*/) -> ResponseDiscovery
     {
-        static JsonResponseDiscovery    result
+        static ResponseDiscovery    result
         {
             .resultType         = "complete",
             .supportedVersions  = args.supported,

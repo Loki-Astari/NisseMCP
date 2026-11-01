@@ -49,7 +49,7 @@ class Transport
         virtual ~Transport()    {}
 
         template<typename Request, typename Response>
-        void sendRequest(std::string method, Request const& request, ResponseCB<Response>&& action)
+        void sendRequest(Request const& request, ResponseCB<Response>&& action)
         {
             long id = getNextId();
             responseMap[id] = [action = std::move(action)](std::string_view result)
@@ -58,12 +58,12 @@ class Transport
                 result >> ThorsAnvil::Serialize::jsonImporter(response);
                 action(response);
             };
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, std::move(method), request}, outputConfig);
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Request::method, request}, outputConfig);
         }
         template<typename Request>
-        void sendNotification(std::string method, Request const& request)
+        void sendNotification(Request const& request)
         {
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{std::move(method), request}, outputConfig);
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{Request::method, request}, outputConfig);
         }
         template<typename Response>
         void sendResponse(SerializableId id, Response const& response)

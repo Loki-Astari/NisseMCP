@@ -23,14 +23,14 @@ class ActionTransport
         {}
 
         template<typename Request, typename Response>
-        void sendRequest(std::string method, Request const& request, ResponseCB<Response>&& action) const
+        void sendRequest(Request const& request, ResponseCB<Response>&& action) const
         {
-            transport.sendRequest(std::forward<std::string>(method), request, std::move(action));
+            transport.sendRequest(request, std::move(action));
         }
         template<typename Request>
-        void sendNotification(std::string method, Request const& request)    const
+        void sendNotification(Request const& request)    const
         {
-            transport.sendNotification(std::forward<std::string>(method), request);
+            transport.sendNotification(request);
         }
 };
 
@@ -44,9 +44,9 @@ class Reactor
         void run();
 
         template<typename Request, typename Response>
-        void addAction(std::string const& method, std::function<Response(Request&&, ActionTransport const&)>&& func)
+        void addAction(std::function<Response(Request&&, ActionTransport const&)>&& func)
         {
-            actionMap[method] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
+            actionMap[Request::method] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
             {
                 Request    request;
                 if (!(param >> ThorsAnvil::Serialize::jsonImporter(request))) {
