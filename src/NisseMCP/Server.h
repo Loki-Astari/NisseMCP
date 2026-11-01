@@ -106,11 +106,17 @@ class Server
             actionMap[method] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
             {
                 Request    request;
-                param >> ThorsAnvil::Serialize::jsonImporter(request);
+                if (!(param >> ThorsAnvil::Serialize::jsonImporter(request))) {
+                    ThorsLogError("ThorsAnvil::Nisse::MCP::Server", "addAction", "Failed to decode a request: >", param, "<");
+                    return;
+                }
 
+                ThorsLogInfo("ThorsAnvil::Nisse::MCP::Server", "addAction", "Handling request");
                 Response response = func(std::move(request), ActionTransport{transport});
+                ThorsLogInfo("ThorsAnvil::Nisse::MCP::Server", "addAction", "Handling request DONE");
 
                 if (id.has_value()) {
+                    ThorsLogInfo("ThorsAnvil::Nisse::MCP::Server", "addAction", "Sending response");
                     transport.sendResponse(id.value(), response);
                 }
             };
