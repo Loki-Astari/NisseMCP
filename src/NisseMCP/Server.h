@@ -12,9 +12,6 @@
 namespace ThorsAnvil::Nisse::MCP
 {
 
-using Action    = std::function<void(OptSerializableId const&, std::string_view)>;
-using ActionMap = std::map<std::string, Action>;
-
 class Transport
 {
     static ThorsAnvil::Serialize::PrinterConfig     outputConfig;
@@ -48,6 +45,21 @@ class Transport
         bool getRequestOrNotification(JsonRPCRequest<Generic>& request);
 };
 
+class ActionTransport
+{
+    Transport&      transport;
+    public:
+        ActionTransport(Transport& transport)
+            : transport{transport}
+        {}
+
+        template<typename Request> void sendRequest(std::string method, Request const& request)         const {transport.sendRequest(std::forward<std::string>(method), request);}
+        template<typename Request> void sendNotification(std::string method, Request const& request)    const {transport.sendNotification(std::forward<std::string>(method), request);}
+};
+
+using Action    = std::function<void(OptSerializableId const&, std::string_view)>;
+using ActionMap = std::map<std::string, Action>;
+
 class Server
 {
     ActionMap       actionMap;
@@ -57,13 +69,14 @@ class Server
         void run();
 
         template<typename Request, typename Response>
-        void addAction(std::string const& action, std::function<Response(Request&&)>&& func)
+        void addAction(std::string const& method, std::function<Response(Request&&, ActionTransport const&)>&& func)
         {
-            actionMap[action] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
+            actionMap[method] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
             {
                 Request    request;
                 param >> ThorsAnvil::Serialize::jsonImporter(request);
-                Response response = func(std::move(request));
+
+                Response response = func(std::move(request), ActionTransport{transport});
 
                 if (id.has_value()) {
                     transport.sendResponse(id.value(), response);
