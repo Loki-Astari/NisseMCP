@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_JSON_DISCOVERY_H
 
 #include "NisseMCPConfig.h"
+#include "Common.h"
 #include "ThorSerialize/SerUtil.h"
 #include "ThorSerialize/Traits.h"
 #include <string>
@@ -19,16 +20,18 @@ struct ClientCapabilities
 };
 struct Capability
 {
+    std::optional<bool>        listChanged;
 };
 struct ServerCapabilities
 {
-    Capability                  tools;
-    Capability                  resources;
+    std::optional<Capability>  prompts;
+    std::optional<Capability>  tools;
+    std::optional<Capability>  resources;
 };
 struct ServerInfo
 {
-    std::string                 name;
-    std::string                 version;
+    std::string_view            name;
+    std::string_view            version;
 };
 struct DiscoveryResponseMeta
 {
@@ -44,10 +47,10 @@ struct DiscoveryRequestMeta
 struct JsonResponseDiscovery
 {
     std::string                 resultType;
-    std::vector<std::string>    supportedVersions;
+    std::reference_wrapper<std::vector<Version> const>        supportedVersions;
     ServerCapabilities          capabilities;
     DiscoveryResponseMeta       _meta;
-    std::string                 instructions;
+    std::string_view            instructions;
     long                        ttlMs;
     std::string                 cacheScope;
 };
@@ -62,8 +65,8 @@ struct JsonRequestDiscovery
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::ClientInfo, name, version);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::ClientCapabilities);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Capability);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::ServerCapabilities, tools, resources);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Capability, listChanged);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::ServerCapabilities, prompts, tools, resources);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::ServerInfo, name, version);
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::DiscoveryRequestMeta, protocolVersion, clientInfo, clientCapabilities);
