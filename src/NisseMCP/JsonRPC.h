@@ -9,6 +9,8 @@
 namespace ThorsAnvil::Nisse::MCP
 {
 
+using Generic = ThorsAnvil::Serialize::AnyBlock;
+
 template<typename Param>
 struct JsonRPCRequest
 {
@@ -42,6 +44,12 @@ struct JsonRPCRequest
         {}
 };
 
+struct JsonRPCInput: public JsonRPCRequest<Generic>
+{
+    std::optional<Generic>              result;
+    using JsonRPCRequest<Generic>::JsonRPCRequest;
+};
+
 template<typename Param>
 struct JsonRPCResponse
 {
@@ -56,11 +64,10 @@ struct JsonRPCResponse
         {}
 };
 
-using Generic = ThorsAnvil::Serialize::AnyBlock;
-
 }
 
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCRequest, jsonrpc, id, method, params);
+ThorsAnvil_ExpandTrait(ThorsAnvil::Nisse::MCP::JsonRPCRequest<ThorsAnvil::Nisse::MCP::Generic>          , ThorsAnvil::Nisse::MCP::JsonRPCInput, result);
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCResponse, jsonrpc, id, result);
 
 #endif

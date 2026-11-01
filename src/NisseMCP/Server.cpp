@@ -3,10 +3,13 @@
 #include "ThorSerialize/JsonThor.h"
 #include "ThorSerialize/PrinterConfig.h"
 
+#include <variant>
+#include <string>
+
 using namespace ThorsAnvil::Nisse::MCP;
 
 ThorsAnvil::Serialize::PrinterConfig        Transport::outputConfig{ThorsAnvil::Serialize::OutputType::Stream};
-int                                         Transport::count = 0;
+std::atomic<long>                           Transport::count{0};
 
 Server::Server(Transport& transport)
     : transport{transport}
@@ -15,7 +18,7 @@ Server::Server(Transport& transport)
 void Server::run()
 {
     Generic                     request;
-    JsonRPCRequest<Generic>     jsonRPCrequest{request};
+    JsonRPCInput                jsonRPCrequest{request};
     while (transport.getRequestOrNotification(jsonRPCrequest))
     {
         auto find = actionMap.find(jsonRPCrequest.method);
@@ -27,7 +30,41 @@ void Server::run()
     }
 }
 
-bool Transport::getRequestOrNotification(JsonRPCRequest<Generic>& jsonRPCrequest)
+bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
 {
-    return static_cast<bool>(input >> ThorsAnvil::Serialize::jsonImporter(jsonRPCrequest));
+    std::string    line;
+    jsonRPCrequest.id.reset();
+    jsonRPCrequest.method.clear();
+    jsonRPCrequest.params.get().reset();
+    while (input >> ThorsAnvil::Serialize::jsonImporter(jsonRPCrequest))
+    {
+        // Does not contain a result then we have a request or a notification.
+        // Return to caller.
+        if (!jsonRPCrequest.result.has_value()) {
+            return true;
+        }
+
+        // We have a result on the input stream.
+        // We handle these in the transport layer.
+        if (!jsonRPCrequest.id.has_value()) {
+            // ERROR
+            continue;
+        }
+        if (!std::holds_alternative<long>(jsonRPCrequest.id.value())) {
+            // ERROR
+            continue;
+        }
+        long id = std::get<long>(jsonRPCrequest.id.value());
+        auto find = responseMap.find(id);
+        if (find == responseMap.end()) {
+            // ERROR
+            continue;
+        }
+        // Found the action we have to execute for this response.
+        find->second(jsonRPCrequest.result.value().getView());
+        // No need to keep track of this request anymore.
+        responseMap.erase(find);
+        jsonRPCrequest.result.reset();
+    }
+    return false;
 }

@@ -6,18 +6,37 @@
 #include "JsonRPC.h"
 #include "ThorSerialize/JsonThor.h"
 #include "ThorSerialize/PrinterConfig.h"
+
+#include <atomic>
 #include <functional>
 #include <map>
 
 namespace ThorsAnvil::Nisse::MCP
 {
 
+template<typename Response>
+using ResponseCB    = std::function<void(Response const&)>;
+using ResponseFunc  = std::function<void(std::string_view)>;
+using ResponseMap   = std::map<long, ResponseFunc>;
+
+using ActionFunc    = std::function<void(OptSerializableId const&, std::string_view)>;
+using ActionMap     = std::map<std::string, ActionFunc>;
+
 class Transport
 {
     static ThorsAnvil::Serialize::PrinterConfig     outputConfig;
-    static int                                      count;
+    static std::atomic<long>                        count;
+
+    ResponseMap         responseMap;
     std::istream&       input;
     std::ostream&       output;
+
+    // Each call returns a unique id, even when called from several threads at once.
+    // Relaxed ordering is enough: we only need uniqueness, not ordering with other memory.
+    static long getNextId()
+    {
+        return count.fetch_add(1, std::memory_order_relaxed) + 1;
+    }
 
     public:
         Transport(std::istream& in, std::ostream& out)
@@ -26,10 +45,17 @@ class Transport
         {}
         virtual ~Transport()    {}
 
-        template<typename Request>
-        void sendRequest(std::string method, Request const& request)
+        template<typename Request, typename Response>
+        void sendRequest(std::string method, Request const& request, ResponseCB<Response>&& action)
         {
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{++count, std::move(method), request}, outputConfig);
+            long id = getNextId();
+            responseMap[id] = [action = std::move(action)](std::string_view result)
+            {
+                Response        response;
+                result >> ThorsAnvil::Serialize::jsonImporter(response);
+                action(response);
+            };
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, std::move(method), request}, outputConfig);
         }
         template<typename Request>
         void sendNotification(std::string method, Request const& request)
@@ -42,7 +68,7 @@ class Transport
             output << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig);
         }
 
-        bool getRequestOrNotification(JsonRPCRequest<Generic>& request);
+        bool getRequestOrNotification(JsonRPCInput& request);
 };
 
 class ActionTransport
@@ -53,12 +79,18 @@ class ActionTransport
             : transport{transport}
         {}
 
-        template<typename Request> void sendRequest(std::string method, Request const& request)         const {transport.sendRequest(std::forward<std::string>(method), request);}
-        template<typename Request> void sendNotification(std::string method, Request const& request)    const {transport.sendNotification(std::forward<std::string>(method), request);}
+        template<typename Request, typename Response>
+        void sendRequest(std::string method, Request const& request, ResponseCB<Response>&& action) const
+        {
+            transport.sendRequest(std::forward<std::string>(method), request, std::move(action));
+        }
+        template<typename Request>
+        void sendNotification(std::string method, Request const& request)    const
+        {
+            transport.sendNotification(std::forward<std::string>(method), request);
+        }
 };
 
-using Action    = std::function<void(OptSerializableId const&, std::string_view)>;
-using ActionMap = std::map<std::string, Action>;
 
 class Server
 {
