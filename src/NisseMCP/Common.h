@@ -26,6 +26,7 @@ namespace ThorsAnvil::Nisse::MCP
     using Strings       = std::vector<std::string>;
     using OptStrings    = std::optional<Strings>;
     using OptStringView = std::optional<std::string_view>;
+    using OptBool       = std::optional<bool>;
 
 }
 

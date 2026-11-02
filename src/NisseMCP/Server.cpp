@@ -26,7 +26,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
                 .tools = {},
                 .resources = {}
             },
-            ._meta              = Json::DiscoveryResponseMeta{
+            ._meta              = Json::ResponseMeta{
                 .serverInfo = Json::Implementation{
                     .name = args.name,
                     .version = args.version
@@ -53,7 +53,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         for (std::size_t loop = start; loop < end; ++loop) {
             localPrompt.emplace_back(*prompts[loop]);
         }
-        return Json::ResponsePromptList{"complete", localPrompt, localPrompt.size() == 0 ? "" : std::to_string(cursor + 1), 600000, "public"};
+        return Json::ResponsePromptList{{}, "complete", localPrompt, localPrompt.size() == 0 ? "" : std::to_string(cursor + 1), 600000, "public"};
     });
 
     addAction<Json::RequestPrompt>([&](Json::RequestPrompt&& param, ActionTransport const& /*transport*/) -> Json::ResponsePrompt

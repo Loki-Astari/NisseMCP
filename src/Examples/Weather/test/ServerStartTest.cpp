@@ -37,7 +37,7 @@ TEST(ServerStartTest, PromptList)
     std::cerr << "R>" << result << "<\n";
     std::size_t     findResultType      = result.find(R"("resultType":"complete")");
     std::size_t     findName            = result.find(R"("name":"plan-vacation")");
-    std::size_t     findArgDuration     = result.find(R"("name":"duration","description":"days","required":false)");
+    std::size_t     findArgDuration     = result.find(R"("name":"duration","description":"days")");
     ASSERT_NE(std::string_view::npos, findResultType);
     ASSERT_NE(std::string_view::npos, findName);
     ASSERT_NE(std::string_view::npos, findArgDuration);

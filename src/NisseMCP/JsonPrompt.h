@@ -62,16 +62,18 @@ struct PromptMessage
 };
 using PromptMessages  = std::vector<PromptMessage>;
 
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#promptargument
 struct Argument
 {
     std::string     name;
-    std::string     description;
-    bool            required;
+    OptString       title;
+    OptString       description;
+    OptBool         required;
 };
 using Arguments     = std::vector<Argument>;
 using OptArguments  = std::optional<Arguments>;
 
-
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#prompt
 struct Prompt
 {
     std::string     name;
@@ -83,19 +85,24 @@ struct Prompt
 using Prompts = std::vector<Prompt>;
 using RefPrompts = std::vector<std::reference_wrapper<Prompt>>;
 
-
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#listpromptsresult
 struct ResponsePromptList
 {
+    OptResponseMeta _meta;
     std::string     resultType;
     RefPrompts      prompts;
-    std::string     nextCursor;
+    OptString       nextCursor;
     long            ttlMs;
     std::string     cacheScope;
+    //  [key: string]: unknown;
 };
+
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#paginatedrequestparams
 struct RequestPromptList
 {
     static std::string const method;
     using Response = ResponsePromptList;
+    RequestMeta     _meta;
     OptString       cursor;
 };
 using ArgumentValues = std::map<std::string, std::string>;
@@ -129,12 +136,12 @@ ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::ContentResource, resource);
 
 ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::PromptMessage, role, content);
 
-ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::Argument, name, description, required);
+ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::Argument, name, title, description, required);
 
 ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::Prompt, name, title, description, icons, arguments);
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResponsePromptList, resultType, prompts, nextCursor, ttlMs, cacheScope);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestPromptList, cursor);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResponsePromptList, _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestPromptList, _meta, cursor);
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResponsePrompt, resultType, description, messages);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestPrompt, name, arguments);
