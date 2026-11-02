@@ -5,6 +5,7 @@
 #include "Common.h"
 #include "ThorSerialize/Traits.h"
 
+#include <functional>
 #include <string>
 #include <type_traits>
 
@@ -14,58 +15,41 @@ enum class Content {text, audio, resource_link, resource};
 
 struct ContentText
 {
-    Content         type;   // => Always Content::text
+    //Content         type;   // => Always Content::text
     std::string     text;
-    ContentText(std::string_view text)
-        : type{Content::text}
-        , text{text}
-    {}
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::ContentText, text);
+    ThorsAnvil_TypeFieldName(type);
 };
 struct ContentAudio
 {
-    Content         type;   // => Always Content::audio
+    // Content         type;   // => Always Content::audio
     std::string     data;
     std::string     mimeType;
-    ContentAudio(std::string_view data, std::string_view mimeType)
-        : type{Content::audio}
-        , data{data}
-        , mimeType{mimeType}
-    {}
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::ContentAudio, audio);
+    ThorsAnvil_TypeFieldName(type);
 };
 struct ContentResourceLink
 {
-    Content         type;
+    // Content         type;    // => Always Content::resource_link
     std::string     uri;
     std::string     name;
     std::string     description;
     std::string     mimeType;
-    ContentResourceLink(std::string_view uri, std::string_view name, std::string_view description, std::string_view mimeType)
-        : type{Content::resource_link}
-        , uri{uri}
-        , name{name}
-        , description{description}
-        , mimeType{mimeType}
-    {}
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::ContentResourceLink, resource_link);
+    ThorsAnvil_TypeFieldName(type);
 };
 struct Resource
 {
     std::string     uri;
     std::string     mimeType;
     std::string     text;
-    Resource(std::string_view uri, std::string_view mimeType, std::string_view text)
-        : uri{uri}
-        , mimeType{mimeType}
-        , text{text}
-    {}
 };
 struct ContentResource
 {
-    Content         type;
+    //Content         type; // => Always Content::resource
     Resource        resource;
-    ContentResource(std::string_view uri, std::string_view mimeType, std::string_view text)
-        : type{Content::resource}
-        , resource{uri, mimeType, text}
-    {}
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::ContentResource, resource);
+    ThorsAnvil_TypeFieldName(type);
 };
 using ContentType = std::variant<ContentText, ContentAudio, ContentResourceLink, ContentResource>;
 
@@ -107,12 +91,13 @@ struct Prompt
     OptArguments    arguments;
 };
 using Prompts = std::vector<Prompt>;
+using RefPrompts = std::vector<std::reference_wrapper<Prompt>>;
 
 
 struct ResponsePromptList
 {
     std::string     resultType;
-    Prompts         prompts;
+    RefPrompts      prompts;
     std::string     nextCursor;
     long            ttlMs;
     std::string     cacheScope;
@@ -123,12 +108,12 @@ struct RequestPromptList
     using Response = ResponsePromptList;
     OptString       cursor;
 };
-using ArgumentValue = std::map<std::string, std::string>;
+using ArgumentValues = std::map<std::string, std::string>;
 
 struct ResponsePrompt
 {
     std::string     resultType;
-    std::string     description;
+    OptString       description;
     PromptMessages  messages;
 };
 struct RequestPrompt
@@ -136,7 +121,7 @@ struct RequestPrompt
     static std::string const method;
     using Response = ResponsePrompt;
     std::string     name;
-    ArgumentValue   arguments;
+    ArgumentValues  arguments;
 };
 struct NotificationListChanged
 {
@@ -146,11 +131,11 @@ struct NotificationListChanged
 
 }
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ContentText, type, text);
-ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::ContentAudio, type, data, mimeType);
-ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::ContentResourceLink, type, uri, name, description, mimeType);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ContentText, text);
+ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::ContentAudio, data, mimeType);
+ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::ContentResourceLink, uri, name, description, mimeType);
 ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::Resource, uri, mimeType, text);
-ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::ContentResource, type, resource);
+ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::ContentResource, resource);
 
 ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::PromptMessage, role, content);
 

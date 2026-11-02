@@ -4,10 +4,28 @@ using namespace ThorsAnvil::Nisse::MCP;
 
 Reactor::Reactor(Transport& transport)
     : transport{transport}
+    , running{false}
 {}
+
+class Active
+{
+    bool&   marker;
+    public:
+        Active(bool& value)
+            : marker{value}
+        {
+            marker = true;
+        }
+        ~Active()
+        {
+            marker = false;
+        }
+};
 
 void Reactor::run()
 {
+    Active                      active{running};
+
     Generic                     request;
     JsonRPCInput                jsonRPCrequest{request};
     while (transport.getRequestOrNotification(jsonRPCrequest))

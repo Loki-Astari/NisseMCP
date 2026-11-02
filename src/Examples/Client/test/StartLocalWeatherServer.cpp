@@ -11,6 +11,7 @@ TEST(StartLocalWeatherServer, WeatherAppDiscover)
     std::string result;
     std::getline(stream, result);
 
+    std::cerr << "R>" << result << "<\n";
     std::size_t      findInstructions   = result.find(R"("instructions":"This server provides weather and resource utilities.")");
     std::size_t      findTTL            = result.find(R"("ttlMs":3600000)");
     std::size_t      findCacheScope     = result.find(R"("cacheScope":"public")");
@@ -18,3 +19,41 @@ TEST(StartLocalWeatherServer, WeatherAppDiscover)
     ASSERT_NE(std::string_view::npos, findTTL);
     ASSERT_NE(std::string_view::npos, findCacheScope);
 }
+TEST(StartLocalWeatherServer, PromptList)
+{
+    ThorsAnvil::ThorsSocket::SocketStream  stream(ThorsAnvil::ThorsSocket::ExecutableFile{"../../../build/bin/Weather", {}});
+    char message[] = R"json({"jsonrpc":"2.0","id":"prompt-list","method":"prompts/list","params":{}})json";
+    stream << message << "\n" << std::flush;
+
+    std::string result;
+    std::getline(stream, result);
+
+    std::cerr << "R>" << result << "<\n";
+    std::size_t     findResultType      = result.find(R"("resultType":"complete")");
+    std::size_t     findName            = result.find(R"("name":"plan-vacation")");
+    std::size_t     findArgDuration     = result.find(R"("name":"duration","description":"days")");
+    ASSERT_NE(std::string_view::npos, findResultType);
+    ASSERT_NE(std::string_view::npos, findName);
+    ASSERT_NE(std::string_view::npos, findArgDuration);
+}
+TEST(StartLocalWeatherServer, Prompt)
+{
+    ThorsAnvil::ThorsSocket::SocketStream  stream(ThorsAnvil::ThorsSocket::ExecutableFile{"../../../build/bin/Weather", {}});
+    char message[] = R"json({"jsonrpc":"2.0","id":"prompt","method":"prompts/get","params":{"name":"plan-vacation","arguments":{"destination":"London","duration":"10","budget":"1500","interest":"high"}}})json";
+    stream << message << "\n" << std::flush;
+
+    std::string result;
+    std::getline(stream, result);
+
+    std::cerr << "R>" << result << "<\n";
+    std::size_t     findTextMessage     = result.find(R"("type":"text","text":"Some Text")");
+    std::size_t     findAudioMessage    = result.find(R"("type":"audio","data":"Some Data","mimeType":"audio/hi")");
+    std::size_t     findResourceLingM   = result.find(R"("type":"resource_link","name":"fred","uri":"http://resource.com/stuff","description":"fred thinks","mimeType":"text/url")");
+    std::size_t     findResourceMessage = result.find(R"("type":"resource","resource":{"uri":"https://resource.com/other","mimeType":"text/other","text":"More text"})");
+
+    ASSERT_NE(std::string_view::npos, findTextMessage);
+    ASSERT_NE(std::string_view::npos, findAudioMessage);
+    ASSERT_NE(std::string_view::npos, findResourceLingM);
+    ASSERT_NE(std::string_view::npos, findResourceMessage);
+}
+

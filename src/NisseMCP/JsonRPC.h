@@ -23,16 +23,16 @@ struct JsonRPCRequest
                                                     // Note: A notification can be sent either way and does not have an id.
                                                     //       As a result there is no response for a notification.
     std::reference_wrapper<std::string const> method;
-    std::reference_wrapper<Param>       params;
+    std::reference_wrapper<Param const>       params;
 
     public:
-        JsonRPCRequest(JsonId id, std::string const& method, Param& params)
+        JsonRPCRequest(JsonId id, std::string const& method, Param const& params)
             : jsonrpc{"2.0"}
             , id{std::move(id)}
             , method{method}
             , params{params}
         {}
-        JsonRPCRequest(std::string const& method, Param& params)
+        JsonRPCRequest(std::string const& method, Param const& params)
             : jsonrpc{"2.0"}
             , id{}
             , method{method}

@@ -39,9 +39,13 @@ class Reactor
 {
     ActionMap       actionMap;
     Transport&      transport;
+    bool            running;
+
     public:
         Reactor(Transport& transport);
         void run();
+
+        bool isRunning() const {return running;}
 
         template<typename Request, typename Response>
         void addAction(std::function<Response(Request&&, ActionTransport const&)>&& func)
