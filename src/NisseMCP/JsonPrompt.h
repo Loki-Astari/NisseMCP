@@ -2,7 +2,7 @@
 #define THORSANVIL_NISSE_MCP_JSON_PROMPT_H
 
 #include "NisseMCPConfig.h"
-#include "Common.h"
+#include "JsonCommon.h"
 #include "ThorSerialize/Traits.h"
 
 #include <functional>
@@ -61,16 +61,6 @@ struct PromptMessage
     ContentType     content;
 };
 using PromptMessages  = std::vector<PromptMessage>;
-
-struct Icon
-{
-    std::string     src;
-    std::string     mimeType;
-    Strings         sizes;
-};
-using OptIcon       = std::optional<Icon>;
-using Icons         = std::vector<Icon>;
-using OptIcons      = std::optional<Icons>;
 
 struct Argument
 {
@@ -139,7 +129,6 @@ ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::ContentResource, resource);
 
 ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::PromptMessage, role, content);
 
-ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::Icon, src, mimeType, sizes);
 ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::Argument, name, description, required);
 
 ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::Prompt, name, title, description, icons, arguments);

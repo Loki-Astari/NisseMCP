@@ -26,8 +26,8 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
                 .tools = {},
                 .resources = {}
             },
-            ._meta              = {
-                .serverInfo = {
+            ._meta              = Json::DiscoveryResponseMeta{
+                .serverInfo = Json::Implementation{
                     .name = args.name,
                     .version = args.version
                 }
