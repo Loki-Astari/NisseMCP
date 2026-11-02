@@ -48,12 +48,14 @@ class Transport
         {}
         virtual ~Transport()    {}
 
-        template<typename Request, typename Response>
-        void sendRequest(Request const& request, ResponseCB<Response>&& action)
+        template<typename Request>
+        void sendRequest(Request const& request, ResponseCB<typename Request::Response>&& action)
         {
             long id = getNextId();
             responseMap[id] = [action = std::move(action)](std::string_view result)
             {
+                using Response = typename Request::Response;
+
                 Response        response;
                 result >> ThorsAnvil::Serialize::jsonImporter(response);
                 action(response);

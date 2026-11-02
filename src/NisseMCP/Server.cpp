@@ -15,7 +15,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     }
     std::sort(std::begin(args.supported), std::end(args.supported));
 
-    addAction<Json::RequestDiscovery, Json::ResponseDiscovery>([&](Json::RequestDiscovery&& /*param*/, ActionTransport const& /*transport*/) -> Json::ResponseDiscovery
+    addAction<Json::RequestDiscovery>([&](Json::RequestDiscovery&& /*param*/, ActionTransport const& /*transport*/) -> Json::ResponseDiscovery
     {
         static Json::ResponseDiscovery    result
         {
@@ -39,7 +39,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         return result;
     });
 
-    addAction<Json::RequestPromptList, Json::ResponsePromptList>([&](Json::RequestPromptList&& param, ActionTransport const& /*transport*/) -> Json::ResponsePromptList
+    addAction<Json::RequestPromptList>([&](Json::RequestPromptList&& param, ActionTransport const& /*transport*/) -> Json::ResponsePromptList
     {
         std::size_t cursor = 0;
         if (param.cursor.has_value()) {
@@ -56,7 +56,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         return Json::ResponsePromptList{"complete", localPrompt, localPrompt.size() == 0 ? "" : std::to_string(cursor + 1), 600000, "public"};
     });
 
-    addAction<Json::RequestPrompt, Json::ResponsePrompt>([&](Json::RequestPrompt&& param, ActionTransport const& /*transport*/) -> Json::ResponsePrompt
+    addAction<Json::RequestPrompt>([&](Json::RequestPrompt&& param, ActionTransport const& /*transport*/) -> Json::ResponsePrompt
     {
         auto find = std::find_if(std::begin(prompts), std::end(prompts), [&](Prompt const* prompt){return prompt->name == param.name;});
         if (find == std::end(prompts)) {

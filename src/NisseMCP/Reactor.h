@@ -22,8 +22,8 @@ class ActionTransport
             : transport{transport}
         {}
 
-        template<typename Request, typename Response>
-        void sendRequest(Request const& request, ResponseCB<Response>&& action) const
+        template<typename Request>
+        void sendRequest(Request const& request, ResponseCB<typename Request::Response>&& action) const
         {
             transport.sendRequest(request, std::move(action));
         }
@@ -47,11 +47,13 @@ class Reactor
 
         bool isRunning() const {return running;}
 
-        template<typename Request, typename Response>
-        void addAction(std::function<Response(Request&&, ActionTransport const&)>&& func)
+        template<typename Request>
+        void addAction(std::function<typename Request::Response(Request&&, ActionTransport const&)>&& func)
         {
             actionMap[Request::method] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
             {
+                using Response = typename Request::Response;
+
                 Request    request;
                 if (!(param >> ThorsAnvil::Serialize::jsonImporter(request))) {
                     ThorsLogError("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Failed to decode a request: >", param, "<");
