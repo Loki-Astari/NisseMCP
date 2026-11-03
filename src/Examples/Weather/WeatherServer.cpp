@@ -1,6 +1,7 @@
 #include "WeatherServer.h"
 #include <chrono>
 #include "NisseMCP/JsonDiscovery.h"
+#include "NisseMCP/JsonPrompt.h"
 #include "NisseMCP/Server.h"
 
 WeatherServer::WeatherServer(ThorsAnvil::Nisse::MCP::Transport& transport)
@@ -33,12 +34,12 @@ ThorsAnvil::Nisse::MCP::Json::PromptMessages PlanVacationPrompt::execute(ThorsAn
     using ThorsAnvil::Nisse::MCP::Json::ContentText;
     using ThorsAnvil::Nisse::MCP::Json::ContentAudio;
     using ThorsAnvil::Nisse::MCP::Json::ContentResourceLink;
-    using ThorsAnvil::Nisse::MCP::Json::ContentResource;
+    using ThorsAnvil::Nisse::MCP::Json::ContentEmbededResource;
 
       return {
                 {.role = Role::user,    .content = ContentText{.text = "Some Text"}},
                 {.role = Role::content, .content = ContentAudio{.data = "Some Data", .mimeType = "audio/hi"}},
-                {.role = Role::user,    .content = ContentResourceLink{.uri = "http://resource.com/stuff", .name = "fred", .description ="fred thinks", .mimeType = "text/url"}},
-                {.role = Role::content, .content = ContentResource{.resource = {.uri = "https://resource.com/other", .mimeType = "text/other", .text = "More text"}}}
+                {.role = Role::user,    .content = ContentResourceLink{.name = "fred", .uri = "http://resource.com/stuff", .description ="fred thinks", .mimeType = "text/url"}},
+                {.role = Role::content, .content = ContentEmbededResource{.resource = {.uri = "https://resource.com/other", .mimeType = "text/other", .text = "More text"}}}
              };
 }

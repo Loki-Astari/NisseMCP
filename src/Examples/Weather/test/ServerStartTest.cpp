@@ -56,7 +56,7 @@ TEST(ServerStartTest, Prompt)
     std::cerr << "R>" << result << "<\n";
     std::size_t     findTextMessage     = result.find(R"("type":"text","text":"Some Text")");
     std::size_t     findAudioMessage    = result.find(R"("type":"audio","data":"Some Data","mimeType":"audio/hi")");
-    std::size_t     findResourceLingM   = result.find(R"("type":"resource_link","uri":"http://resource.com/stuff","name":"fred","description":"fred thinks","mimeType":"text/url")");
+    std::size_t     findResourceLingM   = result.find(R"("type":"resource_link","name":"fred","uri":"http://resource.com/stuff","description":"fred thinks","mimeType":"text/url")");
     std::size_t     findResourceMessage = result.find(R"("type":"resource","resource":{"uri":"https://resource.com/other","mimeType":"text/other","text":"More text"})");
 
     ASSERT_NE(std::string_view::npos, findTextMessage);

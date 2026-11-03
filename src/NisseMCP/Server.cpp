@@ -65,7 +65,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
             return Json::ResponsePrompt{};
         }
         Prompt& prompt = *(*find);
-        return Json::ResponsePrompt{"complete", prompt.description, prompt.execute(param.arguments)};
+        return Json::ResponsePrompt{{}, "complete", prompt.description, prompt.execute(param.arguments.value())};
     });
 
 }
