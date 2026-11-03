@@ -51,7 +51,7 @@ struct ContentImage
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#audiocontent
 struct ContentAudio
 {
-    // Content         type;   // => Always Content::audio
+    // Content         type;   // => Always audio
     std::string     data;
     std::string     mimeType;
     OptAnnotation   annotations;
@@ -63,7 +63,7 @@ struct ContentAudio
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resourcelink
 struct ContentResourceLink
 {
-    // Content         type;    // => Always Content::resource_link
+    // Content         type;    // => Always resource_link
     OptIcons        icons;
     std::string     name;
     OptString       title;
@@ -96,7 +96,7 @@ struct Resource
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#embeddedresource
 struct ContentEmbededResource
 {
-    //Content         type; // => Always Content::resource
+    //Content         type; // => Always resource
     Resource        resource;
     OptAnnotation   annotations;
     // _meta
@@ -142,11 +142,11 @@ using RefPrompts = std::vector<std::reference_wrapper<Prompt>>;
 struct ResponsePromptList
 {
     OptResponseMeta     _meta;
-    std::string         resultType;
+    ResultType          resultType;
     RefPrompts          prompts;
     OptString           nextCursor;
     long                ttlMs;
-    std::string         cacheScope;
+    CacheScope          cacheScope;
     //  [key: string]: unknown;
 };
 
@@ -172,7 +172,7 @@ using OptInputResponse = std::optional<InputResponse>;
 struct ResponsePrompt
 {
     OptResponseMeta     _meta;
-    std::string         resultType;
+    ResultType          resultType;
     OptString           description;
     PromptMessages      messages;
 };

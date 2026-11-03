@@ -19,7 +19,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     {
         static Json::ResponseDiscovery    result
         {
-            .resultType         = "complete",
+            .resultType         = Json::ResultType::complete,
             .supportedVersions  = args.supported,
             .capabilities       = {
                 .prompts = buildCapabilityPrompt(),
@@ -34,7 +34,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
             },
             .instructions       = args.instructions,
             .ttlMs              = args.ttlMs,
-            .cacheScope         = "public"
+            .cacheScope         = Json::CacheScope::Public
         };
         return result;
     });
@@ -53,7 +53,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         for (std::size_t loop = start; loop < end; ++loop) {
             localPrompt.emplace_back(*prompts[loop]);
         }
-        return Json::ResponsePromptList{{}, "complete", localPrompt, localPrompt.size() == 0 ? "" : std::to_string(cursor + 1), 600000, "public"};
+        return Json::ResponsePromptList{{}, Json::ResultType::complete, localPrompt, localPrompt.size() == 0 ? "" : std::to_string(cursor + 1), 600000, Json::CacheScope::Public};
     });
 
     addAction<Json::RequestPrompt>([&](Json::RequestPrompt&& param, ActionTransport const& /*transport*/) -> Json::ResponsePrompt
@@ -65,7 +65,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
             return Json::ResponsePrompt{};
         }
         Prompt& prompt = *(*find);
-        return Json::ResponsePrompt{{}, "complete", prompt.description, prompt.execute(param.arguments.value())};
+        return Json::ResponsePrompt{{}, Json::ResultType::complete, prompt.description, prompt.execute(param.arguments.value())};
     });
 
 }

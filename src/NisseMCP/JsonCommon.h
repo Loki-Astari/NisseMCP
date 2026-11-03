@@ -7,6 +7,10 @@
 
 namespace ThorsAnvil::Nisse::MCP::Json
 {
+
+enum class ResultType {complete};
+enum class CacheScope {Public, Private};
+
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#icon
 struct Icon
 {
@@ -58,6 +62,8 @@ struct RequestMeta
 };
 
 }
+
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Json::CacheScope, "public", "private");
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Icon, src, mimeType, sizes, theme);
 

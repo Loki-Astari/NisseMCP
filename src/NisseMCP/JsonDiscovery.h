@@ -38,13 +38,13 @@ struct ServerCapabilities
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#discoverresult
 struct ResponseDiscovery
 {
-    std::string                 resultType;         // "complete"
+    ResultType                  resultType;
     CRefVersions                supportedVersions;
     ServerCapabilities          capabilities;
     OptResponseMeta             _meta;
     OptStringView               instructions;
     long                        ttlMs;
-    std::string                 cacheScope;         // "public" / "private"
+    CacheScope                  cacheScope;
 };
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#requestparams
 struct RequestDiscovery
