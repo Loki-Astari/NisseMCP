@@ -188,9 +188,20 @@ struct RequestPrompt
     std::string         name;
     OptArgumentValues   arguments;
 };
+
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#notificationmetaobject
+struct NotificationMeta
+{
+    OptSerializableId       subscriptionId;        // “io.modelcontextprotocol/subscriptionId”?: RequestId;
+    // [key: string]: unknown;
+};
+using OptNotificationMeta = std::optional<NotificationMeta>;
+
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#notificationparams
 struct NotificationListChanged
 {
     static std::string const method;
+    OptNotificationMeta     _meta;
 };
 
 
@@ -219,6 +230,7 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestPromptList, _meta, cur
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResponsePrompt, _meta, resultType, description, messages);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestPrompt, _meta, inputResponses, requestState, name, arguments);
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::NotificationListChanged);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::NotificationMeta, subscriptionId);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::NotificationListChanged, _meta);
 
 #endif
