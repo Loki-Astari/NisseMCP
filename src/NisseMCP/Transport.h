@@ -48,28 +48,31 @@ class Transport
         {}
         virtual ~Transport()    {}
 
-        template<typename Request>
-        void sendRequest(Request const& request, ResponseCB<typename Request::Response>&& action)
+        template<typename Action>
+        void sendRequest(typename Action::Request const& request, ResponseCB<typename Action::Response>&& action)
         {
+            using Request  = typename Action::Request;
+            using Response = typename Action::Response;
+
             long id = getNextId();
             responseMap[id] = [action = std::move(action)](std::string_view result)
             {
-                using Response = typename Request::Response;
-
                 Response        response;
                 result >> ThorsAnvil::Serialize::jsonImporter(response);
                 action(response);
             };
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Request::method, request}, outputConfig);
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Action::method, request}, outputConfig);
         }
-        template<typename Request>
-        void sendNotification(Request const& request)
+        template<typename Action>
+        void sendNotification(typename Action::Request const& request)
         {
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{Request::method, request}, outputConfig);
+            using Request  = typename Action::Request;
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{Action::method, request}, outputConfig);
         }
-        template<typename Response>
-        void sendResponse(SerializableId id, Response const& response)
+        template<typename Action>
+        void sendResponse(SerializableId id, typename Action::Response const& response)
         {
+            using Response = typename Action::Response;
             output << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig);
         }
 

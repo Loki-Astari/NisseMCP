@@ -22,15 +22,15 @@ class ActionTransport
             : transport{transport}
         {}
 
-        template<typename Request>
-        void sendRequest(Request const& request, ResponseCB<typename Request::Response>&& action) const
+        template<typename Action>
+        void sendRequest(typename Action::Request const& request, ResponseCB<typename Action::Response>&& action) const
         {
-            transport.sendRequest(request, std::move(action));
+            transport.sendRequest<Action>(request, std::move(action));
         }
-        template<typename Request>
-        void sendNotification(Request const& request)    const
+        template<typename Action>
+        void sendNotification(typename Action::Request const& request)    const
         {
-            transport.sendNotification(request);
+            transport.sendNotification<Action>(request);
         }
 };
 
@@ -47,12 +47,13 @@ class Reactor
 
         bool isRunning() const {return running;}
 
-        template<typename Request>
-        void addAction(std::function<typename Request::Response(Request&&, ActionTransport const&)>&& func)
+        template<typename Action>
+        void addAction(std::function<typename Action::Response(typename Action::Request&&, ActionTransport const&)>&& func)
         {
-            actionMap[Request::method] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
+            actionMap[Action::method] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
             {
-                using Response = typename Request::Response;
+                using Request  = typename Action::Request;
+                using Response = typename Action::Response;
 
                 Request    request;
                 if (!(param >> ThorsAnvil::Serialize::jsonImporter(request))) {
@@ -66,7 +67,7 @@ class Reactor
 
                 if (id.has_value()) {
                     ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Sending response");
-                    transport.sendResponse(id.value(), response);
+                    transport.sendResponse<Action>(id.value(), response);
                 }
             };
         }
