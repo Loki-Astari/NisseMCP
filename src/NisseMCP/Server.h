@@ -7,6 +7,7 @@
 #include "Reactor.h"
 #include "JsonDiscovery.h"
 #include "JsonPrompt.h"
+#include "JsonResource.h"
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -41,6 +42,10 @@ class Prompt: public Json::Prompt
         virtual Json::PromptMessages execute(Json::ArgumentValues const& arguments) = 0;
 };
 
+class Resource: public Json::Resource
+{
+};
+
 class Server: public Reactor
 {
     ServerArgs              args;
@@ -50,6 +55,7 @@ class Server: public Reactor
         Server(ServerArgs&& args, Transport& transport);
 
         void addPrompt(Prompt& prompt);
+        void addResource(Resource& resource);
 
     private:
         std::optional<Json::Capability> buildCapabilityPrompt() const;

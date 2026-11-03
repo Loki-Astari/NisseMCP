@@ -18,7 +18,7 @@ struct TextContent
     //Content         type;   // => Always text
     std::string         text;
     OptAnnotations      annotations;
-    // _meta
+    OptMetaObject /*veraoff*/       _meta;
     ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::TextContent, text);
     ThorsAnvil_TypeFieldName(type);
 };
@@ -30,7 +30,7 @@ struct ImageContent
     std::string         data;
     std::string         mimeType;
     OptAnnotations      annotations;
-    // _meta
+    OptMetaObject /*veraoff*/       _meta;
     ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::ImageContent, image);
     ThorsAnvil_TypeFieldName(type);
 };
@@ -42,7 +42,7 @@ struct AudioContent
     std::string         data;
     std::string         mimeType;
     OptAnnotations      annotations;
-    // _meta
+    OptMetaObject /*veraoff*/       _meta;
     ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::AudioContent, audio);
     ThorsAnvil_TypeFieldName(type);
 };
@@ -59,7 +59,7 @@ struct ResourceLink
     OptString           mimeType;
     OptAnnotations      annotations;
     OptLong             size;
-    // _meta
+    OptMetaObject /*veraoff*/       _meta;
     ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::ResourceLink, resource_link);
     ThorsAnvil_TypeFieldName(type);
 };
@@ -70,7 +70,7 @@ struct EmbeddedResource
     //Content         type; // => Always resource
     TextBlobResourceContent    resource;
     OptAnnotations      annotations;
-    // _meta
+    OptMetaObject /*veraoff*/       _meta;
     ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::EmbeddedResource, resource);
     ThorsAnvil_TypeFieldName(type);
 };
@@ -105,6 +105,7 @@ struct Prompt
     OptString           description;
     OptIcons            icons;
     OptPromptArguments  arguments;
+    OptMetaObject       _meta;
 };
 using Prompts = std::vector<Prompt>;
 using RefPrompts = std::vector<std::reference_wrapper<Prompt>>;
@@ -118,7 +119,7 @@ struct ListPromptsResult
     OptString           nextCursor;
     long                ttlMs;
     CacheScope          cacheScope;
-    //  [key: string]: unknown;
+    // TODO [key: string]: unknown;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#getpromptresult
@@ -128,6 +129,7 @@ struct GetPromptResult
     ResultType          resultType;
     OptString           description;
     PromptMessages      messages;
+    // TODO [key: string]: unknown;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#getpromptrequestparams
@@ -166,14 +168,14 @@ struct PromptListChangedNotification
 
 }
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::TextContent,                 text, annotations);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ImageContent,                data, mimeType, annotations);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::AudioContent,                data, mimeType, annotations);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResourceLink,                icons, name, title, uri, description, mimeType, annotations, size);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::EmbeddedResource,            resource, annotations);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::TextContent,                 text, annotations, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ImageContent,                data, mimeType, annotations, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::AudioContent,                data, mimeType, annotations, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResourceLink,                icons, name, title, uri, description, mimeType, annotations, size, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::EmbeddedResource,            resource, annotations, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PromptMessage,               role, content);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PromptArgument,              name, title, description, required);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Prompt,                      name, title, description, icons, arguments);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Prompt,                      name, title, description, icons, arguments, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListPromptsResult,           _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PaginatedRequestParams,      _meta, cursor);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::GetPromptResult,             _meta, resultType, description, messages);

@@ -44,6 +44,7 @@ struct DiscoverResult
     OptStringView               instructions;
     long                        ttlMs;
     CacheScope                  cacheScope;
+    //  TODO [key: string]: unknown;
 };
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#requestparams
 struct RequestParams

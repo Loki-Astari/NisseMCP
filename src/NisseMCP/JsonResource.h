@@ -15,11 +15,11 @@ struct Resource
     std::string                 name;
     OptString                   title;
     std::string                 uri;
-    std::string                 description;
+    OptString                   description;
     OptString                   mimeType;
     Annotations                 annotations;
     OptLong                     size;
-    // OptMetaObject               _meta;
+    OptMetaObject /*veraoff*/   _meta;
 };
 using Resources = std::vector<Resource>;
 
@@ -32,7 +32,7 @@ struct ListResourcesResult
     long                        ttlMs;
     CacheScope                  cacheScope;
     Resources                   resources;
-    // [key: string]: unknown;
+    // TODO [key: string]: unknown;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#readresourcerequestparams
@@ -52,7 +52,7 @@ struct ReadResourceResult
     long                        ttlMs;
     CacheScope                  cacheScope;
     TextBlobResourceContents    contents;
-    // [key: string]: unknown;
+    // TODO [key: string]: unknown;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resourcetemplate
@@ -65,7 +65,7 @@ struct ResourceTemplate
     OptString                   description;
     OptString                   mimeType;
     OptAnnotations              annotations;
-    // _meta?: MetaObject;
+    OptMetaObject               _meta;
 };
 using ResourceTemplates = std::vector<ResourceTemplate>;
 
@@ -78,7 +78,7 @@ struct ListResourceTemplatesResult
     long                        ttlMs;
     CacheScope                  cacheScope;
     ResourceTemplates           resourceTemplates;
-    // [key: string]: unknown;
+    // TODO [key: string]: unknown;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#subscriptionfilter
@@ -101,8 +101,8 @@ struct SubscriptionsListenRequestParams
 struct SubscriptionsListenResultMetaObject
 {
     Implementation              serverInfo;     // “io.modelcontextprotocol/serverInfo”?: Implementation;
-    SerializableId              subscriptionId; // “io.modelcontextprotocol/subscriptionId”: RequestId;
-    // [key: string]: unknown;
+    RequestId                   subscriptionId; // “io.modelcontextprotocol/subscriptionId”: RequestId;
+    // TODO [key: string]: unknown;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#subscriptionslistenresult
@@ -110,7 +110,7 @@ struct SubscriptionsListenResult
 {
     ResultType                  resultType;
     SubscriptionsListenResultMetaObject _meta;
-    // [key: string]: unknown;
+    // TODO [key: string]: unknown;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Flist
@@ -154,11 +154,11 @@ struct SubscriptionsListenRequest
 
 }
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Resource,                            icons, name, title, uri, description, mimeType, annotations, size);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Resource,                            icons, name, title, uri, description, mimeType, annotations, size, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourcesResult,                 _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ReadResourceRequestParams,           _meta, inputResponses, requestState, uri);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ReadResourceResult,                  _meta, resultType, ttlMs, cacheScope, contents);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResourceTemplate,                    icons, name, title, uriTemplate, description, mimeType, annotations);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResourceTemplate,                    icons, name, title, uriTemplate, description, mimeType, annotations, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourceTemplatesResult,         _meta, resultType, nextCursor, ttlMs, cacheScope, resourceTemplates);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::SubscriptionFilter,                  toolsListChanged, promptsListChanged, resourcesListChanged, resourceSubscriptions);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::SubscriptionsListenRequestParams,    _meta, notifications);
