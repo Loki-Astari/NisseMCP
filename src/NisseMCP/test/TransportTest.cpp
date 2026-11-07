@@ -160,7 +160,8 @@ TEST(TransportTest, RoundTripSimplelyWorking)
 
     input << R"({"jsonrpc":"2.0","id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})" << "\n";
     JsonRPCInput response;
-    transport.getRequestOrNotification(response);
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
 
 
     EXPECT_TRUE(calledBack);
@@ -186,7 +187,8 @@ TEST(TransportTest, RoundTripWithInvalidJLine)
     input << R"({"jsonrpc":"2.0","id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})";
     input << R"({"jsonrpc":"2.0","id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})";
     JsonRPCInput response;
-    transport.getRequestOrNotification(response);
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
 
 
     EXPECT_FALSE(calledBack);
@@ -209,7 +211,8 @@ TEST(TransportTest, RoundTripWithInvalidJson)
     input << R"({"jsonrpc":"2.0","id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{ }})";
     // Invalid JSON                                                                                                                                              ^ Missing closing brace.
     JsonRPCInput response;
-    transport.getRequestOrNotification(response);
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
 
 
     EXPECT_FALSE(calledBack);
@@ -233,7 +236,8 @@ TEST(TransportTest, RoundTripWithInvalidRPCStrictParsing)
     input << R"({"jsonrpc":"2.0","Bob":12,"id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})";
 
     JsonRPCInput response;
-    transport.getRequestOrNotification(response);
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
 
 
     EXPECT_FALSE(calledBack);
@@ -257,7 +261,8 @@ TEST(TransportTest, RoundTripWithInvalidRPCObjectBadRPC)
     input << R"({"jsonrpc":"1.0","id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})";
 
     JsonRPCInput response;
-    transport.getRequestOrNotification(response);
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
 
 
     EXPECT_FALSE(calledBack);
@@ -281,7 +286,8 @@ TEST(TransportTest, RoundTripWithInvalidRPCObjectResultWithMethod)
     input << R"({"jsonrpc":"2.0","id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}},"method":"shouldnothavethis"})";
 
     JsonRPCInput response;
-    transport.getRequestOrNotification(response);
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
 
 
     EXPECT_FALSE(calledBack);
@@ -305,7 +311,8 @@ TEST(TransportTest, RoundTripWithInvalidRPCObjectNoDataFields)
     input << R"({"jsonrpc":"2.0","id":)" << id << R"(})";
 
     JsonRPCInput response;
-    transport.getRequestOrNotification(response);
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
 
 
     EXPECT_FALSE(calledBack);
@@ -329,7 +336,8 @@ TEST(TransportTest, RoundTripWithInvalidRPCObjectResultAndError)
     input << R"({"jsonrpc":"2.0","id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}},"error":{}})";
 
     JsonRPCInput response;
-    transport.getRequestOrNotification(response);
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
 
 
     EXPECT_FALSE(calledBack);
@@ -353,7 +361,8 @@ TEST(TransportTest, RoundTripWithInvalidRPCObjectResultAndParam)
     input << R"({"jsonrpc":"2.0","id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}},"params":{}})";
 
     JsonRPCInput response;
-    transport.getRequestOrNotification(response);
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
 
 
     EXPECT_FALSE(calledBack);
@@ -378,12 +387,14 @@ TEST(TransportTest, RoundTripUnexpecteedResultType)
     input << R"({"jsonrpc":"2.0","id":)" << id << R"(,"result":{"Notprompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})";
 
     JsonRPCInput response;
-    transport.getRequestOrNotification(response);
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
 
 
     EXPECT_FALSE(calledBack);
     EXPECT_EQ(-32602, error);
 }
+
 TEST(TransportTest, RoundTripResultHandlerCausesException)
 {
     std::stringstream   input;
@@ -403,10 +414,105 @@ TEST(TransportTest, RoundTripResultHandlerCausesException)
     input << R"({"jsonrpc":"2.0","id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})";
 
     JsonRPCInput response;
-    transport.getRequestOrNotification(response);
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
 
 
     EXPECT_TRUE(calledBack);
     EXPECT_EQ(-32603, error);
 }
+
+TEST(TransportTest, RoundTripResultHaveAnId)
+{
+    std::stringstream   input;
+    std::ostringstream  output;
+    bool                calledBack = false;
+    int                 error = 0;
+    Transport           transport(input, output, [&error](SerializableId const&, int code){error = code;});
+
+    // Send a discovery request.
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+            calledBack = true;
+            throw int{5};
+    });
+
+    // Note missing ID field.
+    input << R"({"jsonrpc":"2.0","result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})";
+
+    JsonRPCInput response;
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
+
+
+    EXPECT_FALSE(calledBack);
+    EXPECT_EQ(-32600, error);
+}
+
+TEST(TransportTest, RoundTripResultIdMustBeInteger)
+{
+    std::stringstream   input;
+    std::ostringstream  output;
+    bool                calledBack = false;
+    int                 error = 0;
+    Transport           transport(input, output, [&error](SerializableId const&, int code){error = code;});
+
+    // Send a discovery request.
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+            calledBack = true;
+            throw int{5};
+    });
+
+    // Technically JsonRPC allows strings in the id field.
+    // This Transport only send id with long so the response should also be a long.
+    // A string means that the server is not sending back the id field we sent to it.
+    input << R"({"jsonrpc":"2.0","id":")" << id << R"(","result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})";
+    std::cerr << "IN: >" << input.str() << "<\n\n";
+
+    JsonRPCInput response;
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
+
+
+    EXPECT_FALSE(calledBack);
+    EXPECT_EQ(-32600, error);
+}
+
+TEST(TransportTest, RoundTripInvalidIdThatDoesNotMatchARequest)
+{
+    ThorsLogLevelSet(9);
+    std::stringstream   input;
+    std::ostringstream  output;
+    bool                calledBack = false;
+    int                 error = 0;
+    Transport           transport(input, output, [&error](SerializableId const&, int code){error = code;});
+
+    // Send a discovery request.
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&calledBack](Json::ListPromptsResultDecode const&){
+            calledBack = true;
+    });
+
+    // Invalid ID causes issues.
+    input << R"({"jsonrpc":"2.0","id":)" << (id + 1) << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})" << "\n";
+    JsonRPCInput response;
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
+
+
+    EXPECT_FALSE(calledBack);
+    EXPECT_EQ(-32601, error);
+}
+
+TEST(TransportTest, RequestNotificationReturnsTrue)
+{
+    ThorsLogLevelSet(9);
+    std::stringstream   input;
+    std::ostringstream  output;
+    Transport           transport(input, output);
+
+    input << R"({"jsonrpc":"2.0","id":1,"method":"install","params":{}})";
+    JsonRPCInput response;
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_TRUE(check);
+}
+
 
