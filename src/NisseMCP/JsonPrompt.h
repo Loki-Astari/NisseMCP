@@ -1,7 +1,6 @@
 #ifndef THORSANVIL_NISSE_MCP_JSON_PROMPT_H
 #define THORSANVIL_NISSE_MCP_JSON_PROMPT_H
 
-#include "JsonCommon.h"
 #include "NisseMCPConfig.h"
 #include "JsonCommon.h"
 #include "ThorSerialize/Traits.h"
@@ -113,12 +112,12 @@ using RefPrompts = std::vector<std::reference_wrapper<Prompt>>;
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listpromptsresult
 struct ListPromptsResult
 {
-    OptResultMetaObject _meta;
-    ResultType          resultType;
     RefPrompts          prompts;
+    ResultType          resultType;
     OptString           nextCursor;
-    long                ttlMs;
     CacheScope          cacheScope;
+    long                ttlMs;
+    OptResultMetaObject _meta;
     // TODO [key: string]: unknown;
 };
 
@@ -148,6 +147,7 @@ struct PromptList
     static std::string const method;
     using Request  = PaginatedRequestParams;
     using Response = ListPromptsResult;
+    using List     = Prompt;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#prompts%2Fget

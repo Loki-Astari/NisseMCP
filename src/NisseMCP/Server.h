@@ -8,6 +8,7 @@
 #include "JsonDiscovery.h"
 #include "JsonPrompt.h"
 #include "JsonResource.h"
+#include "ThorSerialize/JsonThor.h"
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -20,6 +21,7 @@ struct ServerArgs
     std::vector<Version>    supported;
     long                    ttlMs;
     bool                    promptUpdateNotify;
+    bool                    resourceUpdateNotify;
 
     public:
         ServerArgs(std::string_view name, std::string_view version, std::string_view instructions = "")
@@ -33,6 +35,7 @@ struct ServerArgs
         template<typename Rep, typename Period>
         ServerArgs&& setTTL(std::chrono::duration<Rep, Period> time)    {ttlMs = std::chrono::duration_cast<std::chrono::milliseconds>(time).count(); return std::move(*this);}
         ServerArgs&& disablePromptUpdateNotify()                        {promptUpdateNotify=false;return std::move(*this);}
+        ServerArgs&& disableResourceUpdateNotify()                      {resourceUpdateNotify=false;return std::move(*this);}
 };
 
 class Prompt: public Json::Prompt
@@ -51,6 +54,7 @@ class Server: public Reactor
     ServerArgs              args;
     ActionTransport         transport;
     std::vector<Prompt*>    prompts;
+    std::vector<Resource*>  resources;
     public:
         Server(ServerArgs&& args, Transport& transport);
 
@@ -59,6 +63,26 @@ class Server: public Reactor
 
     private:
         std::optional<Json::Capability> buildCapabilityPrompt() const;
+
+
+        template<typename Action, typename Source>
+        typename Action::Response getList(Json::PaginatedRequestParams const& param, std::vector<Source*> const& source)
+        {
+            std::size_t cursor = 0;
+            if (param.cursor.has_value()) {
+                cursor = std::stoul(param.cursor.value());
+            }
+            std::vector<std::reference_wrapper<typename Action::List>>   local;
+            static const std::size_t localBlockSize = 5;
+
+            const std::size_t start = cursor * localBlockSize;
+            const std::size_t end   = std::min(start + localBlockSize, source.size());
+            std::size_t loop = start;
+            for (; loop < end; ++loop) {
+                local.emplace_back(*source[loop]);
+            }
+            return {local, Json::ResultType::complete, loop >= prompts.size() ? "" : std::to_string(cursor + 1), Json::CacheScope::Public, 600000, {}};
+        }
 };
 
 }

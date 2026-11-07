@@ -22,16 +22,17 @@ struct Resource
     OptMetaObject /*veraoff*/   _meta;
 };
 using Resources = std::vector<Resource>;
+using RefResources = std::vector<std::reference_wrapper<Resource>>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listresourcesresult
 struct ListResourcesResult
 {
-    OptResultMetaObject         _meta;
+    RefResources                resources;
     ResultType                  resultType;
     OptString                   nextCursor;
-    long                        ttlMs;
     CacheScope                  cacheScope;
-    Resources                   resources;
+    long                        ttlMs;
+    OptResultMetaObject         _meta;
     // TODO [key: string]: unknown;
 };
 
@@ -119,6 +120,7 @@ struct ListResourcesRequest
     static std::string const method;
     using Request  = PaginatedRequestParams;
     using Response = ListResourcesResult;
+    using List     = Resource;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Fread
