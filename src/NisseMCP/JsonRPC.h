@@ -5,51 +5,42 @@
 #include "SerializableId.h"
 #include "ThorSerialize/Traits.h"
 #include <string>
+#include <string_view>
 
 namespace ThorsAnvil::Nisse::MCP
 {
 
-using Generic = ThorsAnvil::Serialize::AnyBlock;
+using Generic       = ThorsAnvil::Serialize::AnyBlock;
+using JsonId        = long;
+using OptJsonId     = std::optional<JsonId>;
 
+// Used for outgoing requests.
 template<typename Param>
 struct JsonRPCRequest
 {
-    std::string                         jsonrpc;
-    OptSerializableId                   id;         // id can be number / string / null
+    std::string_view                    jsonrpc;
+    OptJsonId                           id;         // id can be number / null
                                                     // Note: A notification can be sent either way and does not have an id.
                                                     //       As a result there is no response for a notification.
-    std::string                         method;
-    std::reference_wrapper<Param>       params;
+    std::reference_wrapper<std::string const> method;
+    std::reference_wrapper<Param const>       params;
 
     public:
-        JsonRPCRequest(SerializableId id, std::string method, Param& params)
+        JsonRPCRequest(JsonId id, std::string const& method, Param const& params)
             : jsonrpc{"2.0"}
             , id{std::move(id)}
-            , method{std::move(method)}
+            , method{method}
             , params{params}
         {}
-        JsonRPCRequest(std::string method, Param& params)
+        JsonRPCRequest(std::string const& method, Param const& params)
             : jsonrpc{"2.0"}
             , id{}
-            , method{std::move(method)}
-            , params{params}
-        {}
-        // Used when reading a request.
-        // Initialize empty get ready to read data.
-        JsonRPCRequest(Param& params)
-            : jsonrpc{""}
-            , id{}
-            , method{}
+            , method{method}
             , params{params}
         {}
 };
 
-struct JsonRPCInput: public JsonRPCRequest<Generic>
-{
-    std::optional<Generic>              result;
-    using JsonRPCRequest<Generic>::JsonRPCRequest;
-};
-
+// Used for outgoing response
 template<typename Param>
 struct JsonRPCResponse
 {
@@ -64,10 +55,32 @@ struct JsonRPCResponse
         {}
 };
 
+// Used for incoming messages.
+// These may be request/notifications/response
+struct JsonRPCInput
+{
+    std::string                         jsonrpc;
+    OptSerializableId                   id;         // id can be number / string / null  (not support incoming Id's with String).
+                                                    // Note: A notification can be sent either way and does not have an id.
+                                                    //       As a result there is no response for a notification.
+    std::string                         method;
+    std::reference_wrapper<Generic>     params;
+    std::optional<Generic>              result;
+    public:
+        JsonRPCInput(Generic& params)
+            : jsonrpc{""}
+            , id{}
+            , method{}
+            , params{params}
+            , result{}
+        {}
+};
+
+
 }
 
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCRequest, jsonrpc, id, method, params);
-ThorsAnvil_ExpandTrait(ThorsAnvil::Nisse::MCP::JsonRPCRequest<ThorsAnvil::Nisse::MCP::Generic>          , ThorsAnvil::Nisse::MCP::JsonRPCInput, result);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::JsonRPCInput, jsonrpc, id, method, params, result);
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCResponse, jsonrpc, id, result);
 
 #endif

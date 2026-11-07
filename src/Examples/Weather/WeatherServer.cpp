@@ -1,16 +1,45 @@
 #include "WeatherServer.h"
+#include <chrono>
 #include "NisseMCP/JsonDiscovery.h"
+#include "NisseMCP/JsonPrompt.h"
 #include "NisseMCP/Server.h"
 
 WeatherServer::WeatherServer(ThorsAnvil::Nisse::MCP::Transport& transport)
-    : Server(transport)
+    : Server(ThorsAnvil::Nisse::MCP::ServerArgs{"Weather", "1.0.0", "This server provides weather and resource utilities."}
+            .addSupportedVersion(ThorsAnvil::Nisse::MCP::Version::v2026_07_28)
+            .setTTL(std::chrono::hours{1}),
+            transport)
 {
-    using ThorsAnvil::Nisse::MCP::JsonRequestDiscovery;
-    using ThorsAnvil::Nisse::MCP::JsonResponseDiscovery;
-    using ThorsAnvil::Nisse::MCP::ActionTransport;
+    addPrompt(planVacation);
+}
 
-    addAction<JsonRequestDiscovery, JsonResponseDiscovery>("server/discover", [](JsonRequestDiscovery&& /*param*/, ActionTransport const& /*transport*/) -> JsonResponseDiscovery
+PlanVacationPrompt::PlanVacationPrompt()
+{
+    name        = "plan-vacation";
+    title       = "Plan a vacation";
+    description = "Guide through vacation planning process";
+    //icons;
+    arguments   =
     {
-        return JsonResponseDiscovery{.resultType = "complete", .supportedVersions = {"2026-07-28"}, .capabilities = {.tools = {}, .resources = {}}, ._meta = {.serverInfo = {.name = "Weather", .version = "1.0.0"}}, .instructions = "This server provides weather and resource utilities.", .ttlMs = 3600000, .cacheScope = "public"};
-    });
+        ThorsAnvil::Nisse::MCP::Json::PromptArgument{.name = "destination", /*.type = "string",*/ .required = true},
+        ThorsAnvil::Nisse::MCP::Json::PromptArgument{.name = "duration",    /*.type = "number",*/ .description = "days"},
+        ThorsAnvil::Nisse::MCP::Json::PromptArgument{.name = "budget",      /*.type = "number",*/ .required = false},
+        ThorsAnvil::Nisse::MCP::Json::PromptArgument{.name = "interest",    /*.type = "array",*/  /*.items = {.type = "string"}*/}
+    };
+}
+
+ThorsAnvil::Nisse::MCP::Json::PromptMessages PlanVacationPrompt::execute(ThorsAnvil::Nisse::MCP::Json::ArgumentValues const& /*arguments*/)
+{
+    using ThorsAnvil::Nisse::MCP::Json::Role;
+    using ThorsAnvil::Nisse::MCP::Json::TextContent;
+    using ThorsAnvil::Nisse::MCP::Json::AudioContent;
+    using ThorsAnvil::Nisse::MCP::Json::ResourceLink;
+    using ThorsAnvil::Nisse::MCP::Json::EmbeddedResource;
+
+      return {
+                {.role = Role::user,      .content = TextContent{.text = "Some Text"}},
+                {.role = Role::assistant, .content = AudioContent{.data = "Some Data", .mimeType = "audio/hi"}},
+                {.role = Role::user,      .content = ResourceLink{.name = "fred", .uri = "http://resource.com/stuff", .description ="fred thinks", .mimeType = "text/url"}},
+                {.role = Role::assistant, .content = EmbeddedResource{.resource = {.uri = "https://resource.com/other", .mimeType = "text/other", .text = "More text"}}}
+             };
 }

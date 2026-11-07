@@ -3,8 +3,16 @@
 
 #include "NisseMCP/Server.h"
 
+class PlanVacationPrompt: public ThorsAnvil::Nisse::MCP::Prompt
+{
+    public:
+        PlanVacationPrompt();
+        virtual ThorsAnvil::Nisse::MCP::Json::PromptMessages execute(ThorsAnvil::Nisse::MCP::Json::ArgumentValues const& arguments) override;
+};
+
 class WeatherServer: public ThorsAnvil::Nisse::MCP::Server
 {
+    PlanVacationPrompt      planVacation;
     public:
         WeatherServer(ThorsAnvil::Nisse::MCP::Transport& transport);
 };
