@@ -52,7 +52,7 @@ class Resource: public Json::Resource
 class Server: public Reactor
 {
     ServerArgs              args;
-    ActionTransport         transport;
+    Transport&              transport;
     std::vector<Prompt*>    prompts;
     std::vector<Resource*>  resources;
     public:

@@ -76,11 +76,42 @@ struct JsonRPCInput
         {}
 };
 
+struct NoData {};
+template<typename ErrorData = std::optional<NoData>>
+struct Error
+{
+    int                                 code;
+    std::string_view                    message;
+    ErrorData                           data;
+    public:
+        Error(int code, std::string_view message, ErrorData data)
+            : code{code}
+            , message{message}
+            , data{std::move(data)}
+        {}
+};
+template<typename ErrorData = std::optional<NoData>>
+struct JsonRPCError
+{
+    std::string                         jsonrpc;
+    SerializableId                      id;
+    Error<ErrorData>                    error;
+    public:
+        JsonRPCError(SerializableId id, int code, std::string_view message, ErrorData data = {})
+            : jsonrpc("2.0")
+            , id{id}
+            , error(code, message, std::move(data))
+        {}
+};
+
 
 }
 
-ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCRequest, jsonrpc, id, method, params);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::JsonRPCInput, jsonrpc, id, method, params, result);
-ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCResponse, jsonrpc, id, result);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCRequest,    jsonrpc, id, method, params);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::JsonRPCInput,                  jsonrpc, id, method, params, result);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCResponse,   jsonrpc, id, result);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::NoData);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Error,             code, message, data);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCError,      jsonrpc, id, error);
 
 #endif

@@ -75,6 +75,11 @@ class Transport
             using Response = typename Action::Response;
             output << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig);
         }
+        template<typename ErrorData>
+        void sendError(SerializableId id, int code, std::string_view message, ErrorData data)
+        {
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCError<ErrorData>{id, code, message, std::move(data)}, outputConfig);
+        }
 
         bool getRequestOrNotification(JsonRPCInput& request);
 };
