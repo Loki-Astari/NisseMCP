@@ -75,14 +75,15 @@ template<typename ErrorData = std::optional<NoData>>
 struct Error
 {
     int                                 code;
-    // TODO: Make this a string_view for outgoing. string for incomming.
+    // TODO: Make this a string_view for outgoing. string for incoming.
     std::string                         message;
+    // TODO: Make this a reference for outgoing and an object for incoming.
     ErrorData                           data;
     public:
-        Error(int code, std::string_view message, ErrorData data)
+        Error(int code, std::string_view message, ErrorData const& data)
             : code{code}
             , message{message}
-            , data{std::move(data)}
+            , data{data}
         {}
         Error()
         {}
@@ -94,10 +95,10 @@ struct JsonRPCError
     SerializableId                      id;
     Error<ErrorData>                    error;
     public:
-        JsonRPCError(SerializableId id, int code, std::string_view message, ErrorData data = {})
+        JsonRPCError(SerializableId id, int code, std::string_view message, ErrorData const& data)
             : jsonrpc("2.0")
             , id{id}
-            , error(code, message, std::move(data))
+            , error(code, message, data)
         {}
 };
 
