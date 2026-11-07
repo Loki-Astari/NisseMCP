@@ -40,15 +40,16 @@ struct DiscoverResult
     ResultType                  resultType;
     CRefVersions                supportedVersions;
     ServerCapabilities          capabilities;
-    OptResponseMeta             _meta;
+    OptResultMetaObject         _meta;
     OptStringView               instructions;
     long                        ttlMs;
     CacheScope                  cacheScope;
+    //  TODO [key: string]: unknown;
 };
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#requestparams
 struct RequestParams
 {
-    RequestMeta                 _meta;
+    RequestMetaObject           _meta;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#server%2Fdiscover
@@ -65,7 +66,6 @@ struct DiscoverRequest
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Capability,          listChanged);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::CapabilityResource,  subscribe, listChanged);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ServerCapabilities,  prompts, tools, resources);
-
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestParams,       _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::DiscoverResult,      resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
 

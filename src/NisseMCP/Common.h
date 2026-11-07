@@ -14,13 +14,7 @@ namespace ThorsAnvil::Nisse::MCP
     using RefVersions = std::reference_wrapper<Versions>;
     using CRefVersions = std::reference_wrapper<Versions const>;
 
-    // https://modelcontextprotocol.io/specification/2026-07-28/schema#logginglevel
-    enum class LoggingLevel { debug, info, notice, warning, error, critical, alert, emergency };
-    using OptLoggingLevel = std::optional<LoggingLevel>;
-
     enum class Type {Invalid, Local, Server};
-
-    enum class Theme {light, dark};
 
     using OptString     = std::optional<std::string>;
     using Strings       = std::vector<std::string>;

@@ -26,7 +26,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
                 .tools = {},
                 .resources = {}
             },
-            ._meta              = Json::ResponseMeta{
+            ._meta              = Json::ResultMetaObject{
                 .serverInfo = Json::Implementation{
                     .name = args.name,
                     .version = args.version
@@ -41,19 +41,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
 
     addAction<Json::PromptList>([&](Json::PaginatedRequestParams&& param, ActionTransport const& /*transport*/) -> Json::ListPromptsResult
     {
-        std::size_t cursor = 0;
-        if (param.cursor.has_value()) {
-            cursor = std::stoul(param.cursor.value());
-        }
-        std::vector<std::reference_wrapper<Json::Prompt>>   localPrompt;
-        static const std::size_t localPromptBlockSize = 5;
-
-        const std::size_t start = cursor * localPromptBlockSize;
-        const std::size_t end   = std::min(start + localPromptBlockSize, prompts.size());
-        for (std::size_t loop = start; loop < end; ++loop) {
-            localPrompt.emplace_back(*prompts[loop]);
-        }
-        return Json::ListPromptsResult{{}, Json::ResultType::complete, localPrompt, localPrompt.size() == 0 ? "" : std::to_string(cursor + 1), 600000, Json::CacheScope::Public};
+        return getList<Json::PromptList, Prompt>(param, prompts);
     });
 
     addAction<Json::PromptGet>([&](Json::GetPromptRequestParams&& param, ActionTransport const& /*transport*/) -> Json::GetPromptResult
@@ -68,6 +56,11 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         return Json::GetPromptResult{{}, Json::ResultType::complete, prompt.description, prompt.execute(param.arguments.value())};
     });
 
+    addAction<Json::ListResourcesRequest>([&](Json::PaginatedRequestParams&& param, ActionTransport const& /*transport*/) -> Json::ListResourcesResult
+    {
+        return getList<Json::ListResourcesRequest, Resource>(param, resources);
+    });
+
 }
 
 void Server::addPrompt(Prompt& prompt)
@@ -75,6 +68,14 @@ void Server::addPrompt(Prompt& prompt)
     prompts.emplace_back(&prompt);
     if (args.promptUpdateNotify && isRunning()) {
         transport.sendNotification<Json::PromptListChangedNotification>(Json::NotificationParams{});
+    }
+}
+
+void Server::addResource(Resource& prompt)
+{
+    resources.emplace_back(&prompt);
+    if (args.resourceUpdateNotify && isRunning()) {
+        transport.sendNotification<Json::ResourceListChangedNotification>(Json::NotificationParams{});
     }
 }
 
