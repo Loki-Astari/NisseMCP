@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_JSON_RPC_H
 
 #include "NisseMCPConfig.h"
+#include "Common.h"
 #include "SerializableId.h"
 #include "ThorSerialize/Traits.h"
 #include <string>
@@ -63,7 +64,7 @@ struct JsonRPCInput
     OptSerializableId                   id;         // id can be number / string / null  (not support incoming Id's with String).
                                                     // Note: A notification can be sent either way and does not have an id.
                                                     //       As a result there is no response for a notification.
-    std::string                         method;
+    OptString                           method;
     std::optional<Generic>              params;
     std::optional<Generic>              result;
     std::optional<Generic>              error;

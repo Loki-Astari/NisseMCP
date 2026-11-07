@@ -34,7 +34,8 @@ TEST(TransportTest, SendRequest)
     ASSERT_TRUE(check.id.has_value());
     ASSERT_TRUE(std::holds_alternative<long>(check.id.value()));
     EXPECT_NE(0, std::get<long>(check.id.value()));
-    EXPECT_NE("", check.method);
+    ASSERT_TRUE(check.method.has_value());
+    EXPECT_NE("", check.method.value());
     EXPECT_TRUE(check.params.has_value());
     EXPECT_FALSE(check.result.has_value());
     EXPECT_FALSE(check.error.has_value());
@@ -98,7 +99,7 @@ TEST(TransportTest, sendResponse)
     ASSERT_TRUE(check.id.has_value());
     ASSERT_TRUE(std::holds_alternative<long>(check.id.value()));
     EXPECT_EQ(101, std::get<long>(check.id.value()));
-    EXPECT_EQ("", check.method);
+    ASSERT_FALSE(check.method.has_value());
     EXPECT_FALSE(check.params.has_value());
     EXPECT_TRUE(check.result.has_value());
     EXPECT_FALSE(check.error.has_value());
@@ -125,14 +126,13 @@ TEST(TransportTest, sendError)
 
 
     JsonRPCInput    check;
-    std::cerr << "R: >" << result << "<\n";
     result >> ThorsAnvil::Serialize::jsonImporter(check);
 
     EXPECT_EQ("2.0", check.jsonrpc);
     ASSERT_TRUE(check.id.has_value());
     ASSERT_TRUE(std::holds_alternative<long>(check.id.value()));
     EXPECT_EQ(102, std::get<long>(check.id.value()));
-    EXPECT_EQ("", check.method);
+    ASSERT_FALSE(check.method.has_value());
     EXPECT_FALSE(check.params.has_value());
     EXPECT_FALSE(check.result.has_value());
     EXPECT_TRUE(check.error.has_value());
@@ -142,5 +142,26 @@ TEST(TransportTest, sendError)
     EXPECT_EQ(22, error.code);
     EXPECT_EQ("Sound of music", error.message);
     EXPECT_TRUE(error.data.has_value());
+}
+
+TEST(TransportTest, RoundTrip)
+{
+    std::stringstream         input;
+    std::ostringstream        output;
+
+    Transport           transport(input, output);
+
+    // Send a discovery request.
+    bool calledBack = false;
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+            calledBack = true;
+    });
+
+    input << R"({"jsonrpc":"2.0","id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})";
+    JsonRPCInput response;
+    transport.getRequestOrNotification(response);
+
+
+    EXPECT_TRUE(calledBack);
 }
 

@@ -49,7 +49,7 @@ class Transport
         virtual ~Transport()    {}
 
         template<typename Action>
-        void sendRequest(typename Action::Request const& request, ResponseCB<typename Action::ClientResponse>&& action)
+        long sendRequest(typename Action::Request const& request, ResponseCB<typename Action::ClientResponse>&& action)
         {
             using Request = typename Action::Request;
             using Resonse = typename Action::ClientResponse;
@@ -62,6 +62,7 @@ class Transport
                 action(response);
             };
             output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Action::method, request}, outputConfig) << "\n";
+            return id;
         }
         template<typename Action>
         void sendNotification(typename Action::Request const& request)

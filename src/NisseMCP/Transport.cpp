@@ -9,7 +9,7 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
 {
     std::string    line;
     jsonRPCrequest.id.reset();
-    jsonRPCrequest.method.clear();
+    jsonRPCrequest.method.reset();
     jsonRPCrequest.params.reset();
     jsonRPCrequest.result.reset();
     jsonRPCrequest.error.reset();
