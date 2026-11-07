@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_JSON_RPC_H
 
 #include "NisseMCPConfig.h"
+#include "Common.h"
 #include "SerializableId.h"
 #include "ThorSerialize/Traits.h"
 #include <string>
@@ -63,24 +64,52 @@ struct JsonRPCInput
     OptSerializableId                   id;         // id can be number / string / null  (not support incoming Id's with String).
                                                     // Note: A notification can be sent either way and does not have an id.
                                                     //       As a result there is no response for a notification.
-    std::string                         method;
-    std::reference_wrapper<Generic>     params;
+    OptString                           method;
+    std::optional<Generic>              params;
     std::optional<Generic>              result;
+    std::optional<Generic>              error;
+};
+
+struct NoData {};
+template<typename ErrorData = std::optional<NoData>>
+struct Error
+{
+    int                                 code;
+    // TODO: Make this a string_view for outgoing. string for incoming.
+    std::string                         message;
+    // TODO: Make this a reference for outgoing and an object for incoming.
+    ErrorData                           data;
     public:
-        JsonRPCInput(Generic& params)
-            : jsonrpc{""}
-            , id{}
-            , method{}
-            , params{params}
-            , result{}
+        Error(int code, std::string_view message, ErrorData const& data)
+            : code{code}
+            , message{message}
+            , data{data}
+        {}
+        Error()
+        {}
+};
+template<typename ErrorData = std::optional<NoData>>
+struct JsonRPCError
+{
+    std::string                         jsonrpc;
+    SerializableId                      id;
+    Error<ErrorData>                    error;
+    public:
+        JsonRPCError(SerializableId id, int code, std::string_view message, ErrorData const& data)
+            : jsonrpc("2.0")
+            , id{id}
+            , error(code, message, data)
         {}
 };
 
 
 }
 
-ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCRequest, jsonrpc, id, method, params);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::JsonRPCInput, jsonrpc, id, method, params, result);
-ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCResponse, jsonrpc, id, result);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCRequest,    jsonrpc, id, method, params);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::JsonRPCInput,                  jsonrpc, id, method, params, result, error);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCResponse,   jsonrpc, id, result);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::NoData);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Error,             code, message, data);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCError,      jsonrpc, id, error);
 
 #endif

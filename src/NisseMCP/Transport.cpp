@@ -1,42 +1,80 @@
 #include "Transport.h"
+#include "ThorSerialize/JsonThor.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
 
 ThorsAnvil::Serialize::PrinterConfig        Transport::outputConfig{ThorsAnvil::Serialize::OutputType::Stream};
+ThorsAnvil::Serialize::ParserConfig         Transport::inputConfig{ThorsAnvil::Serialize::ParserConfig{ThorsAnvil::Serialize::ParseType::Strict}.setValidateNoTrailingData()};
 std::atomic<long>                           Transport::count{0};
+
+bool Transport::isValidRequest(JsonRPCInput const& request)
+{
+    if (request.jsonrpc != "2.0") {
+        ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "isValidRequest", "jsonrpc is not 2.0");
+        return false;
+    }
+    if (request.result.has_value() && request.method.has_value()) {
+        ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "isValidRequest", "Result with method");
+        return false;
+    }
+    int info = 0;
+    info += request.params.has_value() ? 1 :0;
+    info += request.result.has_value() ? 1 :0;
+    info += request.error.has_value() ? 1 :0;
+    if (info != 1) {
+        ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "isValidRequest", "only one of params/result/error expected");
+        return false;
+    }
+    return true;
+}
 
 bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
 {
     std::string    line;
     jsonRPCrequest.id.reset();
-    jsonRPCrequest.method.clear();
-    jsonRPCrequest.params.get().reset();
+    jsonRPCrequest.method.reset();
+    jsonRPCrequest.params.reset();
+    jsonRPCrequest.result.reset();
+    jsonRPCrequest.error.reset();
     while (std::getline(input, line))
     {
-        if (!(line >> ThorsAnvil::Serialize::jsonImporter(jsonRPCrequest))) {
-            ThorsLogError("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Input line is not valid JsonRPC: >", line, "<");
+        if (!(line >> ThorsAnvil::Serialize::jsonImporter(jsonRPCrequest, inputConfig))) {
+            LogInfoInternal     log{"me", line};
+            sendError<LogInfo>(0, -32700, "Parse Error", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Parse Error");
             continue;
         }
+        // Check we have a valid JsonRPC request.
+        if (!isValidRequest(jsonRPCrequest)) {
+            LogInfoInternal     log{"me", line};
+            sendError<LogInfo>(jsonRPCrequest.id.has_value() ? jsonRPCrequest.id.value() : 0, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request");
+            continue;
+        }
+
         // Does not contain a result then we have a request or a notification.
         // Return to caller.
         if (!jsonRPCrequest.result.has_value()) {
+            // Return true so that these are handeled in the Reactor level.
+            ThorsLogInfo("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Returning to reactor to handle request or notification");
             return true;
         }
 
         // We have a result on the input stream.
         // We handle these in the transport layer.
         if (!jsonRPCrequest.id.has_value()) {
-            ThorsLogError("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "This is a response but does not have an ID field");
+            LogInfoInternal     log{"me", line};
+            sendError<LogInfo>(jsonRPCrequest.id.has_value() ? jsonRPCrequest.id.value() : 0, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request missing ID in result");
             continue;
         }
         if (!std::holds_alternative<long>(jsonRPCrequest.id.value())) {
-            ThorsLogError("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Nisse::MCP use long for the JsonRPC ID field but a string was used");
+            LogInfoInternal     log{"me", line};
+            sendError<LogInfo>(jsonRPCrequest.id.has_value() ? jsonRPCrequest.id.value() : 0, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request ID is not valid");
             continue;
         }
         long id = std::get<long>(jsonRPCrequest.id.value());
         auto find = responseMap.find(id);
         if (find == responseMap.end()) {
-            ThorsLogError("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "No Callback function was found for the response object");
+            LogInfoInternal     log{"me", line};
+            sendError<LogInfo>(jsonRPCrequest.id.has_value() ? jsonRPCrequest.id.value() : 0, -32601, "Method not found", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request method not found");
             continue;
         }
         // Found the action we have to execute for this response.

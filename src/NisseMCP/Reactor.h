@@ -14,23 +14,56 @@ namespace ThorsAnvil::Nisse::MCP
 {
 
 class Transport;
+template<typename Action>
 class ActionTransport
 {
-    Transport&      transport;
+    Transport&          transport;
+    OptSerializableId   id;
+    bool                replied;
     public:
-        ActionTransport(Transport& transport)
+        ActionTransport(Transport& transport, OptSerializableId const& id)
             : transport{transport}
+            , id{id}
+            , replied{false}
         {}
+        ~ActionTransport()
+        {
+            if (id.has_value() && !replied) {
+                std::cerr << "TODO: Action Function has not replied\n";
+            }
+        }
 
-        template<typename Action>
         void sendRequest(typename Action::Request const& request, ResponseCB<typename Action::Response>&& action) const
         {
             transport.sendRequest<Action>(request, std::move(action));
         }
-        template<typename Action>
         void sendNotification(typename Action::Request const& request)    const
         {
             transport.sendNotification<Action>(request);
+        }
+        template<typename ErrorData = std::optional<NoData>>
+        void sendError(int code, std::string_view message, ErrorData data = {})
+        {
+            if (checkValue()) {
+                transport.sendError(id.value(), code, message, std::move(data));
+                replied = true;
+            }
+        }
+        void sendResponse(typename Action::Response const& response)
+        {
+            if (checkValue()) {
+                transport.sendResponse<Action>(id.value(), response);
+                replied = true;
+            }
+        }
+    private:
+        bool checkValue()
+        {
+            if (!id.has_value()) {
+                std::cerr << "TODO: Sending error or reply to a notification. Action function not set up correctly.\n";
+                return false;
+            }
+            return true;
         }
 };
 
@@ -48,12 +81,12 @@ class Reactor
         bool isRunning() const {return running;}
 
         template<typename Action>
-        void addAction(std::function<typename Action::Response(typename Action::Request&&, ActionTransport const&)>&& func)
+        void addAction(std::function<void(typename Action::Request&&, ActionTransport<Action>&)>&& func)
         {
             actionMap[Action::method] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
             {
                 using Request  = typename Action::Request;
-                using Response = typename Action::Response;
+                //using Response = typename Action::Response;
 
                 Request    request;
                 if (!(param >> ThorsAnvil::Serialize::jsonImporter(request))) {
@@ -62,13 +95,9 @@ class Reactor
                 }
 
                 ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Handling request");
-                Response response = func(std::move(request), ActionTransport{transport});
+                ActionTransport<Action>     localTransport{transport, id};
+                /*Response response =*/func(std::move(request), localTransport);
                 ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Handling request DONE");
-
-                if (id.has_value()) {
-                    ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Sending response");
-                    transport.sendResponse<Action>(id.value(), response);
-                }
             };
         }
 };

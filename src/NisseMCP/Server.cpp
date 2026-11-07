@@ -15,7 +15,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     }
     std::sort(std::begin(args.supported), std::end(args.supported));
 
-    addAction<Json::DiscoverRequest>([&](Json::RequestParams&& /*param*/, ActionTransport const& /*transport*/) -> Json::DiscoverResult
+    addAction<Json::DiscoverRequest>([&](Json::RequestParams&& /*param*/, ActionTransport<Json::DiscoverRequest>& transport)
     {
         static Json::DiscoverResult    result
         {
@@ -36,29 +36,28 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
             .ttlMs              = args.ttlMs,
             .cacheScope         = Json::CacheScope::Public
         };
-        return result;
+        transport.sendResponse(result);
     });
 
-    addAction<Json::PromptList>([&](Json::PaginatedRequestParams&& param, ActionTransport const& /*transport*/) -> Json::ListPromptsResult
+    addAction<Json::PromptList>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::PromptList>& transport)
     {
-        return getList<Json::PromptList, Prompt>(param, prompts);
+        transport.sendResponse(getList<Json::PromptList, Prompt>(param, prompts));
     });
 
-    addAction<Json::PromptGet>([&](Json::GetPromptRequestParams&& param, ActionTransport const& /*transport*/) -> Json::GetPromptResult
+    addAction<Json::PromptGet>([&](Json::GetPromptRequestParams&& param, ActionTransport<Json::PromptGet>& transport)
     {
         auto find = std::find_if(std::begin(prompts), std::end(prompts), [&](Prompt const* prompt){return prompt->name == param.name;});
         if (find == std::end(prompts)) {
             // Error;
-            // TODO
-            return Json::GetPromptResult{};
+            // TODO transport.sendError
         }
         Prompt& prompt = *(*find);
-        return Json::GetPromptResult{{}, Json::ResultType::complete, prompt.description, prompt.execute(param.arguments.value())};
+        transport.sendResponse(Json::GetPromptResult{{}, Json::ResultType::complete, prompt.description, prompt.execute(param.arguments.value())});
     });
 
-    addAction<Json::ListResourcesRequest>([&](Json::PaginatedRequestParams&& param, ActionTransport const& /*transport*/) -> Json::ListResourcesResult
+    addAction<Json::ListResourcesRequest>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::ListResourcesRequest>& transport)
     {
-        return getList<Json::ListResourcesRequest, Resource>(param, resources);
+        transport.sendResponse(getList<Json::ListResourcesRequest, Resource>(param, resources));
     });
 
 }

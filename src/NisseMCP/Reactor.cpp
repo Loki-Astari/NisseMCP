@@ -26,16 +26,15 @@ void Reactor::run()
 {
     Active                      active{running};
 
-    Generic                     request;
-    JsonRPCInput                jsonRPCrequest{request};
+    JsonRPCInput                jsonRPCrequest;
     while (transport.getRequestOrNotification(jsonRPCrequest))
     {
-        auto find = actionMap.find(jsonRPCrequest.method);
+        auto find = actionMap.find(jsonRPCrequest.method.value());
         if (find == actionMap.end()) {
-            ThorsLogError("ThorsAnvil::Nisse::MCP::Reactor", "run", "Uknown method called: >", jsonRPCrequest.method, "<");
+            ThorsLogError("ThorsAnvil::Nisse::MCP::Reactor", "run", "Uknown method called: >", jsonRPCrequest.method.value(), "<");
             continue;
         }
-        ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "run", "Handling Request: ", jsonRPCrequest.method);
-        find->second(jsonRPCrequest.id, request.getView());
+        ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "run", "Handling Request: ", jsonRPCrequest.method.value());
+        find->second(jsonRPCrequest.id, jsonRPCrequest.params.value().getView());
     }
 }
