@@ -49,36 +49,36 @@ class Transport
         virtual ~Transport()    {}
 
         template<typename Action>
-        void sendRequest(typename Action::Request const& request, ResponseCB<typename Action::Response>&& action)
+        void sendRequest(typename Action::Request const& request, ResponseCB<typename Action::ClientResponse>&& action)
         {
-            using Request  = typename Action::Request;
-            using Response = typename Action::Response;
+            using Request = typename Action::Request;
+            using Resonse = typename Action::ClientResponse;
 
             long id = getNextId();
             responseMap[id] = [action = std::move(action)](std::string_view result)
             {
-                Response        response;
+                Resonse        response;
                 result >> ThorsAnvil::Serialize::jsonImporter(response);
                 action(response);
             };
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Action::method, request}, outputConfig);
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Action::method, request}, outputConfig) << "\n";
         }
         template<typename Action>
         void sendNotification(typename Action::Request const& request)
         {
             using Request  = typename Action::Request;
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{Action::method, request}, outputConfig);
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{Action::method, request}, outputConfig) << "\n";
         }
         template<typename Action>
         void sendResponse(SerializableId id, typename Action::Response const& response)
         {
             using Response = typename Action::Response;
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig);
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig) << "\n";
         }
         template<typename ErrorData>
         void sendError(SerializableId id, int code, std::string_view message, ErrorData data)
         {
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCError<ErrorData>{id, code, message, std::move(data)}, outputConfig);
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCError<ErrorData>{id, code, message, std::move(data)}, outputConfig) << "\n";
         }
 
         bool getRequestOrNotification(JsonRPCInput& request);

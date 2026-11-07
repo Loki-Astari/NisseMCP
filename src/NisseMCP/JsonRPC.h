@@ -64,16 +64,9 @@ struct JsonRPCInput
                                                     // Note: A notification can be sent either way and does not have an id.
                                                     //       As a result there is no response for a notification.
     std::string                         method;
-    std::reference_wrapper<Generic>     params;
+    std::optional<Generic>              params;
     std::optional<Generic>              result;
-    public:
-        JsonRPCInput(Generic& params)
-            : jsonrpc{""}
-            , id{}
-            , method{}
-            , params{params}
-            , result{}
-        {}
+    std::optional<Generic>              error;
 };
 
 struct NoData {};
@@ -81,13 +74,16 @@ template<typename ErrorData = std::optional<NoData>>
 struct Error
 {
     int                                 code;
-    std::string_view                    message;
+    // TODO: Make this a string_view for outgoing. string for incomming.
+    std::string                         message;
     ErrorData                           data;
     public:
         Error(int code, std::string_view message, ErrorData data)
             : code{code}
             , message{message}
             , data{std::move(data)}
+        {}
+        Error()
         {}
 };
 template<typename ErrorData = std::optional<NoData>>
@@ -108,7 +104,7 @@ struct JsonRPCError
 }
 
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCRequest,    jsonrpc, id, method, params);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::JsonRPCInput,                  jsonrpc, id, method, params, result);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::JsonRPCInput,                  jsonrpc, id, method, params, result, error);
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCResponse,   jsonrpc, id, result);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::NoData);
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Error,             code, message, data);

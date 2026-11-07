@@ -120,6 +120,16 @@ struct ListPromptsResult
     OptResultMetaObject _meta;
     // TODO [key: string]: unknown;
 };
+struct ListPromptsResultDecode
+{
+    Prompts             prompts;
+    ResultType          resultType;
+    OptString           nextCursor;
+    CacheScope          cacheScope;
+    long                ttlMs;
+    OptResultMetaObject _meta;
+    // TODO [key: string]: unknown;
+};
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#getpromptresult
 struct GetPromptResult
@@ -145,8 +155,9 @@ struct GetPromptRequestParams
 struct PromptList
 {
     static std::string const method;
-    using Request  = PaginatedRequestParams;
-    using Response = ListPromptsResult;
+    using Request           = PaginatedRequestParams;
+    using Response          = ListPromptsResult;
+    using ClientResponse    = ListPromptsResultDecode;
     using List     = Prompt;
 };
 
@@ -177,6 +188,7 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PromptMessage,               
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PromptArgument,              name, title, description, required);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Prompt,                      name, title, description, icons, arguments, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListPromptsResult,           _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListPromptsResultDecode,     _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PaginatedRequestParams,      _meta, cursor);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::GetPromptResult,             _meta, resultType, description, messages);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::GetPromptRequestParams,      _meta, inputResponses, requestState, name, arguments);

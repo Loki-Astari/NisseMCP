@@ -26,8 +26,7 @@ void Reactor::run()
 {
     Active                      active{running};
 
-    Generic                     request;
-    JsonRPCInput                jsonRPCrequest{request};
+    JsonRPCInput                jsonRPCrequest;
     while (transport.getRequestOrNotification(jsonRPCrequest))
     {
         auto find = actionMap.find(jsonRPCrequest.method);
@@ -36,6 +35,6 @@ void Reactor::run()
             continue;
         }
         ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "run", "Handling Request: ", jsonRPCrequest.method);
-        find->second(jsonRPCrequest.id, request.getView());
+        find->second(jsonRPCrequest.id, jsonRPCrequest.params.value().getView());
     }
 }

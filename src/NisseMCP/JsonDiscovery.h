@@ -46,6 +46,18 @@ struct DiscoverResult
     CacheScope                  cacheScope;
     //  TODO [key: string]: unknown;
 };
+struct DiscoverResultDecode
+{
+    // Variant used on the client end to decode the result.
+    ResultType                  resultType;
+    Versions                    supportedVersions;
+    ServerCapabilities          capabilities;
+    OptResultMetaObject         _meta;
+    OptString                   instructions;
+    long                        ttlMs;
+    CacheScope                  cacheScope;
+    //  TODO [key: string]: unknown;
+};
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#requestparams
 struct RequestParams
 {
@@ -56,8 +68,9 @@ struct RequestParams
 struct DiscoverRequest
 {
     static std::string const method;
-    using Request  = RequestParams;
-    using Response = DiscoverResult;
+    using Request           = RequestParams;
+    using Response          = DiscoverResult;
+    using ClientResponse    = DiscoverResultDecode;
 };
 
 
@@ -68,5 +81,6 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::CapabilityResource,  subscrib
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ServerCapabilities,  prompts, tools, resources);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestParams,       _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::DiscoverResult,      resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::DiscoverResultDecode,resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
 
 #endif
