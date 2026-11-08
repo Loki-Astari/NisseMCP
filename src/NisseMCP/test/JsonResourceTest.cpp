@@ -86,7 +86,7 @@ TEST(JsonResourceTest, ListResourcesResponse)
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";
-    EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","nextCursor":"Next1","ttlMs":30000,"cacheScope":"private","resources":[{"icons":[{"src":"R","mimeType":"r/r1","sizes":["1"],"theme":"light"}],"name":"resource1","title":"Resource One","uri":"file://resource1","description":"The first resource","mimeType":"text/plain","annotations":{"audience":"user","priority":5,"lastModified":"2026-01-01"},"size":1024},{"name":"resource2","uri":"file://resource2","annotations":{}}]})", output.str());
+    EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","nextCursor":"Next1","ttlMs":30000,"cacheScope":"private","resources":[{"icons":[{"src":"R","mimeType":"r/r1","sizes":["1"],"theme":"light"}],"name":"resource1","title":"Resource One","uri":"file://resource1","description":"The first resource","mimeType":"text/plain","annotations":{"audience":"user","priority":5,"lastModified":"2026-01-01"},"size":1024},{"name":"resource2","uri":"file://resource2"}]})", output.str());
 }
 
 TEST(JsonResourceTest, ReadResourceRequest)
@@ -232,7 +232,7 @@ TEST(JsonResourceTest, ResourceListChangedNotification)
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";
-    EXPECT_EQ(R"({"_meta":{"subscriptionId":202}})", output.str());
+    EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/subscriptionId":202}})", output.str());
 
     Json::NotificationParams    result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);

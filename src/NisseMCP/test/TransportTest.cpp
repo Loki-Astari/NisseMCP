@@ -422,6 +422,33 @@ TEST(TransportTest, RoundTripResultHandlerCausesException)
     EXPECT_EQ(-32603, error);
 }
 
+TEST(TransportTest, RoundTripResultHandlerCausesExceptionRuntime)
+{
+    std::stringstream   input;
+    std::ostringstream  output;
+    bool                calledBack = false;
+    int                 error = 0;
+    Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
+
+    // Send a discovery request.
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+            calledBack = true;
+            throw std::runtime_error("Error");
+    });
+
+    // The sendRequest() call above. Sets up a callback that expects "Json::ListPromptsResultDecode" in the result object.
+    // Note: The 'Json::ListPromptsResultDecode' does not have a member "Notprompts" so it should fail trying to decode this.
+    input << R"({"jsonrpc":"2.0","id":)" << id << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})";
+
+    JsonRPCInput response;
+    bool check = transport.getRequestOrNotification(response);
+    EXPECT_FALSE(check);
+
+
+    EXPECT_TRUE(calledBack);
+    EXPECT_EQ(-32603, error);
+}
+
 TEST(TransportTest, RoundTripResultHaveAnId)
 {
     std::stringstream   input;
@@ -466,7 +493,6 @@ TEST(TransportTest, RoundTripResultIdMustBeInteger)
     // This Transport only send id with long so the response should also be a long.
     // A string means that the server is not sending back the id field we sent to it.
     input << R"({"jsonrpc":"2.0","id":")" << id << R"(","result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})";
-    std::cerr << "IN: >" << input.str() << "<\n\n";
 
     JsonRPCInput response;
     bool check = transport.getRequestOrNotification(response);

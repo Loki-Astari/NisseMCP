@@ -86,7 +86,7 @@ TEST(JsonPrompTest, PromptListResponse)
                                         }}
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
-    std::cerr << ">" << output.str() << "<\n";
+    //std::cerr << ">" << output.str() << "<\n";
     EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","prompts":[{"name":"prompt1","title":"Prompt One","description":"The first prompt","icons":[{"src":"P","mimeType":"p/p1","sizes":["1"],"theme":"light"}],"arguments":[{"name":"arg1","title":"Arg One","description":"First arg","required":true},{"name":"arg2","required":false}]},{"name":"prompt2"}],"nextCursor":"Next1","ttlMs":30000,"cacheScope":"private"})", output.str());
 
     Json::ListPromptsResultDecode   result;
