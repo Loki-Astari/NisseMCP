@@ -27,7 +27,7 @@ using ResponseCB    = std::function<void(Response const&)>;
 using ResponseFunc  = std::function<void(std::string_view)>;
 using ResponseMap   = std::map<long, ResponseFunc>;
 using ActionFunc    = std::function<void(OptSerializableId const&, std::string_view)>;
-using ErrorAction   = std::function<void(SerializableId const&, int)>;
+using ErrorAction   = std::function<void(OptSerializableId const&, int)>;
 using ActionMap     = std::map<std::string, ActionFunc>;
 
 struct LogInfo
@@ -42,23 +42,31 @@ struct LogInfo
 struct LogInfoInternal: public LogInfo
 {
     std::string_view    input;
+    OptStringView       exception;
     public:
         LogInfoInternal(std::string_view user, std::string_view input)
             : LogInfo{user}
             , input{input}
         {}
+        LogInfoInternal(std::string_view user, std::string_view input, std::string_view exception)
+            : LogInfo{user}
+            , input{input}
+            , exception{exception}
+        {}
 };
 
 }
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::LogInfo,           user, timestamp);
-ThorsAnvil_ExpandTrait(ThorsAnvil::Nisse::MCP::LogInfo, ThorsAnvil::Nisse::MCP::LogInfoInternal, input);
+ThorsAnvil_ExpandTrait(ThorsAnvil::Nisse::MCP::LogInfo, ThorsAnvil::Nisse::MCP::LogInfoInternal, input, exception);
 
 namespace ThorsAnvil::Nisse::MCP
 {
 class Transport
 {
-    static ThorsAnvil::Serialize::PrinterConfig     outputConfig;
-    static ThorsAnvil::Serialize::ParserConfig      inputConfig;
+    public:
+        static ThorsAnvil::Serialize::PrinterConfig     outputConfig;
+        static ThorsAnvil::Serialize::ParserConfig      inputConfig;
+    public:
 
     static std::atomic<long>                        count;
 
@@ -76,7 +84,7 @@ class Transport
     bool isValidRequest(JsonRPCInput const& request);
 
     public:
-        Transport(std::istream& in, std::ostream& out, ErrorAction&& errorCB = [](SerializableId const&, int){})
+        Transport(std::istream& in, std::ostream& out, ErrorAction&& errorCB = [](OptSerializableId const&, int){})
             : input{in}
             , output{out}
             , errorCB{std::move(errorCB)}
@@ -93,20 +101,24 @@ class Transport
             responseMap[id] = [&, id, action = std::move(action)](std::string_view result)
             {
                 Resonse        response;
-                if (result >> ThorsAnvil::Serialize::jsonImporter(response, inputConfig)) {
-                    try
-                    {
-                        action(response);
-                    }
-                    catch (...)
-                    {
-                        LogInfoInternal     log{"me", result};
-                        sendError<LogInfo>(id, -32603, "Invalid Params", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
-                    }
-                }
-                else {
+                if (!(result >> ThorsAnvil::Serialize::jsonImporter(response, inputConfig))) {
                     LogInfoInternal     log{"me", result};
-                    sendError<LogInfo>(id, -32602, "Invalid Params", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Invalid Request missing ID in result");
+                    sendError<LogInfo>(id, -32602, "Invalid Params", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Result shape is not the same as expected");
+                    return;
+                }
+                try
+                {
+                    action(response);
+                }
+                catch (std::exception const& e)
+                {
+                    LogInfoInternal     log{"me", result, e.what()};
+                    sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
+                }
+                catch (...)
+                {
+                    LogInfoInternal     log{"me", result, "unknown"};
+                    sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
                 }
             };
             output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Action::method, request}, outputConfig) << "\n";
@@ -125,11 +137,16 @@ class Transport
             output << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig) << "\n";
         }
         template<typename ErrorData>
-        void sendError(SerializableId id, int code, std::string_view message, ErrorData const& data, std::string_view logClass, std::string_view logMethod, std::string_view logMessage)
+        void sendError(OptSerializableId const& id, int code, std::string_view message, ErrorData const& data)
         {
-            ThorsLogInfoWithData(data, logClass, logMethod, logMessage);
             errorCB(id, code);
             output << ThorsAnvil::Serialize::jsonExporter(JsonRPCError<ErrorData>{id, code, message, data}, outputConfig) << "\n";
+        }
+        template<typename ErrorData>
+        void sendError(OptSerializableId const& id, int code, std::string_view message, ErrorData const& data, std::string_view logClass, std::string_view logMethod, std::string_view logMessage)
+        {
+            ThorsLogInfoWithData(data, logClass, logMethod, logMessage);
+            sendError(id, code, message, data);
         }
 
         bool getRequestOrNotification(JsonRPCInput& request);

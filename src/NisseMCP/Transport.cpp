@@ -46,7 +46,7 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
         // Check we have a valid JsonRPC request.
         if (!isValidRequest(jsonRPCrequest)) {
             LogInfoInternal     log{"me", line};
-            sendError<LogInfo>(jsonRPCrequest.id.has_value() ? jsonRPCrequest.id.value() : 0, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request");
+            sendError<LogInfo>(jsonRPCrequest.id, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request");
             continue;
         }
 
@@ -62,19 +62,19 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
         // We handle these in the transport layer.
         if (!jsonRPCrequest.id.has_value()) {
             LogInfoInternal     log{"me", line};
-            sendError<LogInfo>(jsonRPCrequest.id.has_value() ? jsonRPCrequest.id.value() : 0, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request missing ID in result");
+            sendError<LogInfo>(jsonRPCrequest.id, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request missing ID in result");
             continue;
         }
         if (!std::holds_alternative<long>(jsonRPCrequest.id.value())) {
             LogInfoInternal     log{"me", line};
-            sendError<LogInfo>(jsonRPCrequest.id.has_value() ? jsonRPCrequest.id.value() : 0, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request ID is not valid");
+            sendError<LogInfo>(jsonRPCrequest.id, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request ID is not valid");
             continue;
         }
         long id = std::get<long>(jsonRPCrequest.id.value());
         auto find = responseMap.find(id);
         if (find == responseMap.end()) {
             LogInfoInternal     log{"me", line};
-            sendError<LogInfo>(jsonRPCrequest.id.has_value() ? jsonRPCrequest.id.value() : 0, -32601, "Method not found", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request method not found");
+            sendError<LogInfo>(jsonRPCrequest.id, -32601, "Method not found", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request method not found");
             continue;
         }
         // Found the action we have to execute for this response.

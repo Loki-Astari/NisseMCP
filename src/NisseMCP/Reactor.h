@@ -89,14 +89,28 @@ class Reactor
                 //using Response = typename Action::Response;
 
                 Request    request;
-                if (!(param >> ThorsAnvil::Serialize::jsonImporter(request))) {
-                    ThorsLogError("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Failed to decode a request: >", param, "<");
+                if (!(param >> ThorsAnvil::Serialize::jsonImporter(request, Transport::inputConfig))) {
+                    LogInfoInternal     log{"me", param};
+                    transport.sendError<LogInfo>(id, -32602, "Invalid Params", log, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Result shape is not the same as expected");
                     return;
                 }
 
                 ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Handling request");
                 ActionTransport<Action>     localTransport{transport, id};
-                /*Response response =*/func(std::move(request), localTransport);
+                try
+                {
+                    func(std::move(request), localTransport);
+                }
+                catch (std::exception const& e)
+                {
+                    LogInfoInternal     log{"me", param, e.what()};
+                    transport.sendError<LogInfo>(id, -32603, "Internal Error", log, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Application Code Exception");
+                }
+                catch (...)
+                {
+                    LogInfoInternal     log{"me", param, "unknown"};
+                    transport.sendError<LogInfo>(id, -32603, "Internal Error", log, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Application Code Exception");
+                }
                 ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Handling request DONE");
             };
         }

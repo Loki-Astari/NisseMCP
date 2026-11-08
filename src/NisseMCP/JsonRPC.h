@@ -92,10 +92,10 @@ template<typename ErrorData = std::optional<NoData>>
 struct JsonRPCError
 {
     std::string                         jsonrpc;
-    SerializableId                      id;
+    OptSerializableId                   id;
     Error<ErrorData>                    error;
     public:
-        JsonRPCError(SerializableId id, int code, std::string_view message, ErrorData const& data)
+        JsonRPCError(OptSerializableId const& id, int code, std::string_view message, ErrorData const& data)
             : jsonrpc("2.0")
             , id{id}
             , error(code, message, data)
