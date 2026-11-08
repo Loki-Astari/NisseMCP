@@ -17,7 +17,7 @@ struct Resource
     std::string                 uri;
     OptString                   description;
     OptString                   mimeType;
-    Annotations                 annotations;
+    OptAnnotations              annotations;
     OptLong                     size;
     OptMetaObject /*veraoff*/   _meta;
 };

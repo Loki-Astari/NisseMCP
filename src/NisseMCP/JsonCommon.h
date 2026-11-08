@@ -152,9 +152,9 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Icon,                        
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Implementation,              icons, name, title, version, description, websiteUrl);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ClientCapabilities);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestMetaObject,           progressToken, protocolVersion, clientInfo, clientCapabilities, logLevel);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PaginatedRequestParams,      _meta, cursor);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResultMetaObject,            serverInfo);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Annotations,                 audience, priority, lastModified);
-ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::InputResponses);
 ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::TextBlobResourceContent,    uri, mimeType, text, blob, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::NotificationMetaObject,      subscriptionId);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::NotificationParams,          _meta);

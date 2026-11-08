@@ -29,7 +29,8 @@ class ActionTransport
         ~ActionTransport()
         {
             if (id.has_value() && !replied) {
-                std::cerr << "TODO: Action Function has not replied\n";
+                ThorsLogError("ThorsAnvil::Nisse::MCP::ActionTransport", "~ActionTransport", "No response was sent to the client. Generating error");
+                transport.sendError(id.value(), -32603, "Internal error", LogInfo{"me"});
             }
         }
 
@@ -44,23 +45,33 @@ class ActionTransport
         template<typename ErrorData = std::optional<NoData>>
         void sendError(int code, std::string_view message, ErrorData data = {})
         {
-            if (checkValue()) {
+            if (replied) {
+                ThorsLogError("ThorsAnvil::Nisse::MCP::ActionTransport", "sendError", "Reply has already been sent to client");
+                return;
+            }
+            using namespace std::literals;
+            if (checkValue("error"sv)) {
                 transport.sendError(id.value(), code, message, std::move(data));
                 replied = true;
             }
         }
         void sendResponse(typename Action::Response const& response)
         {
-            if (checkValue()) {
+            if (replied) {
+                ThorsLogError("ThorsAnvil::Nisse::MCP::ActionTransport", "sendResponse", "Reply has already been sent to client");
+                return;
+            }
+            using namespace std::literals;
+            if (checkValue("response"sv)) {
                 transport.sendResponse<Action>(id.value(), response);
                 replied = true;
             }
         }
     private:
-        bool checkValue()
+        bool checkValue(std::string_view action)
         {
             if (!id.has_value()) {
-                std::cerr << "TODO: Sending error or reply to a notification. Action function not set up correctly.\n";
+                ThorsLogError("ThorsAnvil::Nisse::MCP::ActionTransport", "checkValue", "Sending ", action, " from a notification is not allowed");
                 return false;
             }
             return true;
@@ -89,14 +100,28 @@ class Reactor
                 //using Response = typename Action::Response;
 
                 Request    request;
-                if (!(param >> ThorsAnvil::Serialize::jsonImporter(request))) {
-                    ThorsLogError("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Failed to decode a request: >", param, "<");
+                if (!(param >> ThorsAnvil::Serialize::jsonImporter(request, Transport::inputConfig))) {
+                    LogInfoInternal     log{"me", param};
+                    transport.sendError<LogInfo>(id, -32602, "Invalid Params", log, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Result shape is not the same as expected");
                     return;
                 }
 
                 ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Handling request");
                 ActionTransport<Action>     localTransport{transport, id};
-                /*Response response =*/func(std::move(request), localTransport);
+                try
+                {
+                    func(std::move(request), localTransport);
+                }
+                catch (std::exception const& e)
+                {
+                    LogInfoInternal     log{"me", param, e.what()};
+                    transport.sendError<LogInfo>(id, -32603, "Internal Error", log, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Application Code Exception");
+                }
+                catch (...)
+                {
+                    LogInfoInternal     log{"me", param, "unknown"};
+                    transport.sendError<LogInfo>(id, -32603, "Internal Error", log, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Application Code Exception");
+                }
                 ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Handling request DONE");
             };
         }
