@@ -2,34 +2,119 @@
 #define THORSANVIL_NISSE_MCP_CLIENT_H
 
 #include "NisseMCPConfig.h"
-#include "Common.h"
+#include "Reactor.h"
+#include "SerializableId.h"
+#include "Transport.h"
+
+#include "JsonDiscovery.h"
+
+#include "ThorsSocket/SocketStream.h"
+
+#include <chrono>
+#include <initializer_list>
 #include <string_view>
 #include <functional>
+#include <thread>
 
 namespace ThorsAnvil::Nisse::MCP
 {
 
-struct ClientArgs
+class Client;
+class ClientArgs
 {
+    friend class Client;
     Type                type = Type::Invalid;
-    std::string_view    appPath;
+    std::string         appPath;
+    Strings             appArgs;
     std::string_view    host;
     int                 port;
     std::string_view    token;
+
+    Versions            supportedVersions;
+    bool                autoUpdateExpiredCache;
+
+    public:
+        ClientArgs(std::string_view appPath, std::initializer_list<std::string> arguments)
+            : appPath{std::move(appPath)}
+            , appArgs{arguments}
+            , autoUpdateExpiredCache{true}
+        {}
+        ClientArgs(std::string host, int port, std::string_view token)
+            : host{std::move(host)}
+            , port{port}
+            , token{std::move(token)}
+            , autoUpdateExpiredCache{true}
+        {}
+        ClientArgs&& addSupportedVersion(Version v) {supportedVersions.emplace_back(v);return std::move(*this);}
+        ClientArgs&& disableAutoUpdate()            {autoUpdateExpiredCache = false;return std::move(*this);}
 };
+
+// For simplicity this Client is designed for a single use scenarios.
+// Once I understand MCP better I may add a "MultiClient" class to handle scenarios where a client
+// handles multiple "authorization contexts".
+
+struct ServerInfo
+{
+    using DurationMilliSecs = std::chrono::milliseconds;
+
+    Json::Icons                 icons;
+    std::string                 name;
+    std::string                 title;
+    std::string                 version;
+    std::string                 description;
+    std::string                 websiteUrl;
+    std::string                 instructions;
+    bool                        prompts;
+    bool                        tools;
+    bool                        resources;
+    DurationMilliSecs           ttl;
+};
+enum CahceState {NotDiscovered, Discovered, DiscoveredButOutdated};
+enum CachedData {Discovery, Prompts, Tools, Resources};
+using Time = std::chrono::time_point<std::chrono::system_clock>;
+struct CacheInfo
+{
+    bool        retrieved       = false;
+    bool        serverNotify;
+    bool        forceUpdate;
+    Time        expires;
+};
+using CacheInfos = std::array<CacheInfo, 4>;
+
 
 class Client
 {
-    public:
-        Client(ClientArgs const& args);
+    // Connection.
+    ThorsAnvil::ThorsSocket::SocketStream   application;
+    Transport                   transport;
+    Reactor                     reactor;
+    std::thread                 reactorThread;
 
-        template<typename Request>
-        void send(Request const& request, std::function<void(typename Request::Response)>&& cb)
-        {
-            ((void)request);
-            using Response = typename Request::Response;
-            cb(Response{});
-        }
+
+    Versions                    requestedVersion;
+    Version                     currentVersion;
+
+    // Cache State of serverInfo
+    CacheInfos                  cacheState;
+
+    ServerInfo                  serverInfo;
+
+    public:
+        Client(ClientArgs&& args);
+        ~Client();
+
+        CahceState            checkState(CachedData data)   const   {return !cacheState[data].retrieved ? NotDiscovered : cacheExpired(data) ? DiscoveredButOutdated : Discovered;}
+        ServerInfo const&     getServerInfo()               const   {return serverInfo;}
+        ServerInfo const&     getServerInfo()                       {if (needsUpdate(Discovery)){retrieveFromServer(Discovery);}return serverInfo;}
+
+        void retrieveFromServer(CachedData data, std::function<void()>&& followup = [](){});
+    private:
+        Version findMaximumSharedVersion(Versions const& client, Versions const& server);
+        void error(OptSerializableId id, int code);
+        bool cacheExpired(CachedData data)      const   {return cacheState[data].expires >= std::chrono::system_clock::now();}
+        bool needsUpdate(CachedData data)       const   {return !cacheState[data].retrieved || cacheExpired(data);}
+
+        void retrieveFromServerDiscovery(std::function<void()>&& followup);
 };
 
 }
