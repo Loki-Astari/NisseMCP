@@ -13,10 +13,6 @@ bool Transport::isValidRequest(JsonRPCInput const& request)
         ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "isValidRequest", "jsonrpc is not 2.0");
         return false;
     }
-    if (request.result.has_value() && request.method.has_value()) {
-        ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "isValidRequest", "Result with method");
-        return false;
-    }
     int info = 0;
     info += request.params.has_value() ? 1 :0;
     info += request.result.has_value() ? 1 :0;
@@ -25,19 +21,33 @@ bool Transport::isValidRequest(JsonRPCInput const& request)
         ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "isValidRequest", "only one of params/result/error expected");
         return false;
     }
+    if (request.params.has_value()) {
+        if (!request.method.has_value()) {
+            ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "isValidRequest", "Request/Notification without method");
+            return false;
+        }
+    }
+    else {
+        if (request.method.has_value()) {
+            ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "isValidRequest", "Result/Error with method");
+            return false;
+        }
+    }
     return true;
 }
 
 bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
 {
     std::string    line;
-    jsonRPCrequest.id.reset();
-    jsonRPCrequest.method.reset();
-    jsonRPCrequest.params.reset();
-    jsonRPCrequest.result.reset();
-    jsonRPCrequest.error.reset();
     while (std::getline(input, line))
     {
+        jsonRPCrequest.id.reset();
+        jsonRPCrequest.method.reset();
+        jsonRPCrequest.params.reset();
+        jsonRPCrequest.result.reset();
+        jsonRPCrequest.error.reset();
+        jsonRPCrequest.result.reset();
+
         if (!(line >> ThorsAnvil::Serialize::jsonImporter(jsonRPCrequest, inputConfig))) {
             LogInfoInternal     log{"me", line};
             sendError<LogInfo>(0, -32700, "Parse Error", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Parse Error");
@@ -52,7 +62,7 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
 
         // Does not contain a result then we have a request or a notification.
         // Return to caller.
-        if (!jsonRPCrequest.result.has_value()) {
+        if (jsonRPCrequest.params.has_value()) {
             // Return true so that these are handeled in the Reactor level.
             ThorsLogInfo("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Returning to reactor to handle request or notification");
             return true;
@@ -74,15 +84,21 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
         auto find = responseMap.find(id);
         if (find == responseMap.end()) {
             LogInfoInternal     log{"me", line};
-            sendError<LogInfo>(jsonRPCrequest.id, -32601, "Method not found", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request method not found");
+            ThorsLogInfo("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Response to an unknown request. Ignoring");
             continue;
         }
         // Found the action we have to execute for this response.
-        ThorsLogInfo("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Response: Id:", id, " >", line, "<");
-        find->second(jsonRPCrequest.result.value().getView());
+
+        if (jsonRPCrequest.error.has_value()) {
+            ThorsLogInfo("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "ERROR handling");
+            // TODO
+        }
+        else {
+            ThorsLogInfo("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Response: Id:", id, " >", line, "<");
+            find->second(jsonRPCrequest.result.value().getView());
+        }
         // No need to keep track of this request anymore.
         responseMap.erase(find);
-        jsonRPCrequest.result.reset();
     }
     return false;
 }
