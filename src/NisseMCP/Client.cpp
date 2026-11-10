@@ -1,4 +1,7 @@
 #include "Client.h"
+#include "JsonDiscovery.h"
+#include <condition_variable>
+#include <mutex>
 
 using namespace ThorsAnvil::Nisse::MCP;
 
@@ -6,6 +9,7 @@ Client::Client(ClientArgs&& args)
     : application{}
     , transport{application, application, [&](OptSerializableId id, int code){error(id, code);}}
     , reactor{transport}
+    , state{Init}
 {
     if (args.appPath != "") {
         // Create the appropriate stream (Connected to an application)
@@ -23,21 +27,54 @@ Client::Client(ClientArgs&& args)
     cacheState[Tools].forceUpdate       = args.autoUpdateExpiredCache;
     cacheState[Resources].forceUpdate   = args.autoUpdateExpiredCache;
 
-    retrieveFromServerDiscovery([&]()
+    std::mutex              lock;
+    std::unique_lock        guard{lock};
+    std::condition_variable cond;
+    int                     count = 1;
+
+    retrieveFromServer(Discovery, [&]()
     {
-        if (serverInfo.prompts) {
-            retrieveFromServer(Prompts);
+        std::unique_lock        guard{lock};
+        --count;
+        if (state == Init) {
+            if (serverInfo.prompts) {
+                ++count;
+                retrieveFromServer(Prompts, [&](){
+                    std::unique_lock        guard{lock};
+                    --count;
+                    cond.notify_all();
+                });
+            }
+            if (serverInfo.tools) {
+                ++count;
+                retrieveFromServer(Tools, [&](){
+                    std::unique_lock        guard{lock};
+                    --count;
+                    cond.notify_all();
+                });
+            }
+            if (serverInfo.resources) {
+                ++count;
+                retrieveFromServer(Resources, [&](){
+                    std::unique_lock        guard{lock};
+                    --count;
+                    cond.notify_all();
+                });
+            }
         }
-        if (serverInfo.tools) {
-            retrieveFromServer(Tools);
-        }
-        if (serverInfo.resources) {
-            retrieveFromServer(Resources);
-        }
+        cond.notify_all();
     });
 
     // Start a thread running the reactor.
     reactorThread = std::thread{[&](){reactor.run();}};
+
+    cond.wait(guard, [&](){return count == 0;});
+    if (state == Init) {
+        state = OK;
+    }
+    else {
+        throw std::runtime_error("Failed to correctly initialize");
+    }
 }
 
 Client::~Client()
@@ -62,7 +99,8 @@ Version Client::findMaximumSharedVersion(Versions const& client, Versions const&
 
         ++((client[c] > server[s]) ? c : s);
     }
-    throw std::runtime_error("Server and client don't support a shared protocol");
+    state = NoVersionOverlap;
+    return Version::v2026_07_28;
 }
 
 void Client::retrieveFromServer(CachedData data, std::function<void()>&& followup)
@@ -71,14 +109,26 @@ void Client::retrieveFromServer(CachedData data, std::function<void()>&& followu
     {
         case Discovery: retrieveFromServerDiscovery(std::move(followup));break;
         case Prompts:
+        {
             std::cerr << "TODO: Implement retrieve Prompts\n";
+            std::thread doWork1{std::move(followup)};
+            doWork1.detach();
             break;
+        }
         case Tools:
+        {
             std::cerr << "TODO: Implement retrieve Tools\n";
+            std::thread doWork2{std::move(followup)};
+            doWork2.detach();
             break;
+        }
         case Resources:
+        {
             std::cerr << "TODO: Implement retrieve Resources\n";
+            std::thread doWork3{std::move(followup)};
+            doWork3.detach();
             break;
+        }
     }
 }
 
@@ -90,22 +140,21 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
             // Error
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.
-            std::cerr << "Throwing: Not Complete\n";
-            throw std::runtime_error("Discover not complete not handled");
+            state = ResultTypeNotComplete;
+            return;
         }
         if (response.cacheScope != Json::CacheScope::Public) {
             // ????
             // TODO: Handle Private context
             //       This is a future todo.
-            std::cerr << "Not Public\n";
         }
-        serverInfo.prompts                  = response.capabilities.prompts.has_value();
-        serverInfo.tools                    = response.capabilities.tools.has_value();
-        serverInfo.resources                = response.capabilities.resources.has_value();
+        serverInfo.prompts                  = response.capabilities.prompts.value_or(Json::Capability{}).listChanged.value_or(false);
+        serverInfo.tools                    = response.capabilities.tools.value_or(Json::Capability{}).listChanged.value_or(false);
+        serverInfo.resources                = response.capabilities.resources.value_or(Json::CapabilityResource{}).listChanged.value_or(false);
 
-        cacheState[Prompts].serverNotify    = serverInfo.prompts    && response.capabilities.prompts.value().listChanged.value_or(true);
-        cacheState[Tools].serverNotify      = serverInfo.tools      && response.capabilities.tools.value().listChanged.value_or(true);
-        cacheState[Resources].serverNotify  = serverInfo.resources  && response.capabilities.resources.value().listChanged.value_or(true);
+        cacheState[Prompts].serverNotify    = serverInfo.prompts    && response.capabilities.prompts.value().listChanged.value_or(false);
+        cacheState[Tools].serverNotify      = serverInfo.tools      && response.capabilities.tools.value().listChanged.value_or(false);
+        cacheState[Resources].serverNotify  = serverInfo.resources  && response.capabilities.resources.value().listChanged.value_or(false);
 
 
         Versions    serverVersions{response.supportedVersions};

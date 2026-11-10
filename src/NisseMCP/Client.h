@@ -34,18 +34,19 @@ class ClientArgs
     bool                autoUpdateExpiredCache;
 
     public:
-        ClientArgs(std::string_view appPath, std::initializer_list<std::string> arguments)
+        ClientArgs(std::initializer_list<Version> versions, std::string_view appPath, std::initializer_list<std::string> arguments)
             : appPath{std::move(appPath)}
             , appArgs{arguments}
+            , supportedVersions(versions)
             , autoUpdateExpiredCache{true}
         {}
-        ClientArgs(std::string host, int port, std::string_view token)
+        ClientArgs(std::initializer_list<Version> versions, std::string host, int port, std::string_view token)
             : host{std::move(host)}
             , port{port}
             , token{std::move(token)}
+            , supportedVersions(versions)
             , autoUpdateExpiredCache{true}
         {}
-        ClientArgs&& addSupportedVersion(Version v) {supportedVersions.emplace_back(v);return std::move(*this);}
         ClientArgs&& disableAutoUpdate()            {autoUpdateExpiredCache = false;return std::move(*this);}
 };
 
@@ -81,7 +82,7 @@ struct CacheInfo
 };
 using CacheInfos = std::array<CacheInfo, 4>;
 
-
+enum ClientFailState {OK, Init, ResultTypeNotComplete, NoVersionOverlap};
 class Client
 {
     // Connection.
@@ -98,6 +99,7 @@ class Client
     CacheInfos                  cacheState;
 
     ServerInfo                  serverInfo;
+    ClientFailState             state;
 
     public:
         Client(ClientArgs&& args);

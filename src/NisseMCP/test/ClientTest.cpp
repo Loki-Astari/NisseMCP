@@ -1,13 +1,273 @@
 #include <gtest/gtest.h>
 #include "Client.h"
 #include "Common.h"
+#include "JsonCommon.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
 
-TEST(ClientTest, Construct)
+TEST(ClientTest, ConstructNoCapabilities)
 {
-    ThorsLogLevelSet(9);
-    Client      client{ClientArgs{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "true", "true"}}.addSupportedVersion(Version::v2026_07_28)};
-    std::cerr << "Client Running\n";
-    std::cerr << "Test Done\n";
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")"}}};
+
+    auto const& serverInfo = client.getServerInfo();
+
+    EXPECT_FALSE(serverInfo.prompts);
+    EXPECT_FALSE(serverInfo.tools);
+    EXPECT_FALSE(serverInfo.resources);
+
+    EXPECT_EQ(serverInfo.name,        "Test Server");
+    EXPECT_EQ(serverInfo.title,       "Serve Test Data");
+    EXPECT_EQ(serverInfo.version,     "1.2.3.4");
+    EXPECT_EQ(serverInfo.description, "A server that we can test");
+    EXPECT_EQ(serverInfo.websiteUrl,  "A web");
+    EXPECT_EQ(serverInfo.instructions,"This is a test server dont do anything");
+    EXPECT_EQ(serverInfo.ttl,          std::chrono::milliseconds{60000});
+
+    ASSERT_EQ(serverInfo.icons.size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].src, "A");
+    EXPECT_EQ(serverInfo.icons[1].src, "B");
+    EXPECT_EQ(serverInfo.icons[2].src, "C");
+    EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
+    EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
+    EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
+    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
 }
+TEST(ClientTest, ConstructPrompt)
+{
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "true"}}};
+
+    auto const& serverInfo = client.getServerInfo();
+
+    EXPECT_TRUE(serverInfo.prompts);
+    EXPECT_FALSE(serverInfo.tools);
+    EXPECT_FALSE(serverInfo.resources);
+
+    EXPECT_EQ(serverInfo.name,        "Test Server");
+    EXPECT_EQ(serverInfo.title,       "Serve Test Data");
+    EXPECT_EQ(serverInfo.version,     "1.2.3.4");
+    EXPECT_EQ(serverInfo.description, "A server that we can test");
+    EXPECT_EQ(serverInfo.websiteUrl,  "A web");
+    EXPECT_EQ(serverInfo.instructions,"This is a test server dont do anything");
+    EXPECT_EQ(serverInfo.ttl,          std::chrono::milliseconds{60000});
+
+    ASSERT_EQ(serverInfo.icons.size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].src, "A");
+    EXPECT_EQ(serverInfo.icons[1].src, "B");
+    EXPECT_EQ(serverInfo.icons[2].src, "C");
+    EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
+    EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
+    EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
+    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+}
+TEST(ClientTest, ConstructTool)
+{
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "", "true"}}};
+
+    auto const& serverInfo = client.getServerInfo();
+
+    EXPECT_FALSE(serverInfo.prompts);
+    EXPECT_TRUE(serverInfo.tools);
+    EXPECT_FALSE(serverInfo.resources);
+
+    EXPECT_EQ(serverInfo.name,        "Test Server");
+    EXPECT_EQ(serverInfo.title,       "Serve Test Data");
+    EXPECT_EQ(serverInfo.version,     "1.2.3.4");
+    EXPECT_EQ(serverInfo.description, "A server that we can test");
+    EXPECT_EQ(serverInfo.websiteUrl,  "A web");
+    EXPECT_EQ(serverInfo.instructions,"This is a test server dont do anything");
+    EXPECT_EQ(serverInfo.ttl,          std::chrono::milliseconds{60000});
+
+    ASSERT_EQ(serverInfo.icons.size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].src, "A");
+    EXPECT_EQ(serverInfo.icons[1].src, "B");
+    EXPECT_EQ(serverInfo.icons[2].src, "C");
+    EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
+    EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
+    EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
+    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+}
+TEST(ClientTest, ConstructResources)
+{
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "false", "", "true"}}};
+
+    auto const& serverInfo = client.getServerInfo();
+
+    EXPECT_FALSE(serverInfo.prompts);
+    EXPECT_FALSE(serverInfo.tools);
+    EXPECT_TRUE(serverInfo.resources);
+
+    EXPECT_EQ(serverInfo.name,        "Test Server");
+    EXPECT_EQ(serverInfo.title,       "Serve Test Data");
+    EXPECT_EQ(serverInfo.version,     "1.2.3.4");
+    EXPECT_EQ(serverInfo.description, "A server that we can test");
+    EXPECT_EQ(serverInfo.websiteUrl,  "A web");
+    EXPECT_EQ(serverInfo.instructions,"This is a test server dont do anything");
+    EXPECT_EQ(serverInfo.ttl,          std::chrono::milliseconds{60000});
+
+    ASSERT_EQ(serverInfo.icons.size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].src, "A");
+    EXPECT_EQ(serverInfo.icons[1].src, "B");
+    EXPECT_EQ(serverInfo.icons[2].src, "C");
+    EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
+    EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
+    EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
+    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+}
+TEST(ClientTest, ConstructPromptTool)
+{
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "true", "true"}}};
+
+    auto const& serverInfo = client.getServerInfo();
+
+    EXPECT_TRUE(serverInfo.prompts);
+    EXPECT_TRUE(serverInfo.tools);
+    EXPECT_FALSE(serverInfo.resources);
+
+    EXPECT_EQ(serverInfo.name,        "Test Server");
+    EXPECT_EQ(serverInfo.title,       "Serve Test Data");
+    EXPECT_EQ(serverInfo.version,     "1.2.3.4");
+    EXPECT_EQ(serverInfo.description, "A server that we can test");
+    EXPECT_EQ(serverInfo.websiteUrl,  "A web");
+    EXPECT_EQ(serverInfo.instructions,"This is a test server dont do anything");
+    EXPECT_EQ(serverInfo.ttl,          std::chrono::milliseconds{60000});
+
+    ASSERT_EQ(serverInfo.icons.size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].src, "A");
+    EXPECT_EQ(serverInfo.icons[1].src, "B");
+    EXPECT_EQ(serverInfo.icons[2].src, "C");
+    EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
+    EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
+    EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
+    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+}
+TEST(ClientTest, ConstructPromptResource)
+{
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "true"}}};
+
+    auto const& serverInfo = client.getServerInfo();
+
+    EXPECT_TRUE(serverInfo.prompts);
+    EXPECT_FALSE(serverInfo.tools);
+    EXPECT_TRUE(serverInfo.resources);
+
+    EXPECT_EQ(serverInfo.name,        "Test Server");
+    EXPECT_EQ(serverInfo.title,       "Serve Test Data");
+    EXPECT_EQ(serverInfo.version,     "1.2.3.4");
+    EXPECT_EQ(serverInfo.description, "A server that we can test");
+    EXPECT_EQ(serverInfo.websiteUrl,  "A web");
+    EXPECT_EQ(serverInfo.instructions,"This is a test server dont do anything");
+    EXPECT_EQ(serverInfo.ttl,          std::chrono::milliseconds{60000});
+
+    ASSERT_EQ(serverInfo.icons.size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].src, "A");
+    EXPECT_EQ(serverInfo.icons[1].src, "B");
+    EXPECT_EQ(serverInfo.icons[2].src, "C");
+    EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
+    EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
+    EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
+    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+}
+TEST(ClientTest, ConstructToolResource)
+{
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "false", "true", "true"}}};
+
+    auto const& serverInfo = client.getServerInfo();
+
+    EXPECT_FALSE(serverInfo.prompts);
+    EXPECT_TRUE(serverInfo.tools);
+    EXPECT_TRUE(serverInfo.resources);
+
+    EXPECT_EQ(serverInfo.name,        "Test Server");
+    EXPECT_EQ(serverInfo.title,       "Serve Test Data");
+    EXPECT_EQ(serverInfo.version,     "1.2.3.4");
+    EXPECT_EQ(serverInfo.description, "A server that we can test");
+    EXPECT_EQ(serverInfo.websiteUrl,  "A web");
+    EXPECT_EQ(serverInfo.instructions,"This is a test server dont do anything");
+    EXPECT_EQ(serverInfo.ttl,          std::chrono::milliseconds{60000});
+
+    ASSERT_EQ(serverInfo.icons.size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].src, "A");
+    EXPECT_EQ(serverInfo.icons[1].src, "B");
+    EXPECT_EQ(serverInfo.icons[2].src, "C");
+    EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
+    EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
+    EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
+    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+}
+TEST(ClientTest, ConstructAllCap)
+{
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "true", "true", "true"}}};
+
+    auto const& serverInfo = client.getServerInfo();
+
+    EXPECT_TRUE(serverInfo.prompts);
+    EXPECT_TRUE(serverInfo.tools);
+    EXPECT_TRUE(serverInfo.resources);
+
+    EXPECT_EQ(serverInfo.name,        "Test Server");
+    EXPECT_EQ(serverInfo.title,       "Serve Test Data");
+    EXPECT_EQ(serverInfo.version,     "1.2.3.4");
+    EXPECT_EQ(serverInfo.description, "A server that we can test");
+    EXPECT_EQ(serverInfo.websiteUrl,  "A web");
+    EXPECT_EQ(serverInfo.instructions,"This is a test server dont do anything");
+    EXPECT_EQ(serverInfo.ttl,          std::chrono::milliseconds{60000});
+
+    ASSERT_EQ(serverInfo.icons.size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].src, "A");
+    EXPECT_EQ(serverInfo.icons[1].src, "B");
+    EXPECT_EQ(serverInfo.icons[2].src, "C");
+    EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
+    EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
+    EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
+    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+}
+
+
+#if 0
+    {
+        "resultType":"complete",
+        "supportedVersions":['${version}'],
+        "cacheScope":"public",
+        }
+    }
+#endif
