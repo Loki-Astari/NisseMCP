@@ -262,6 +262,32 @@ TEST(ClientTest, ConstructAllCap)
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
 }
 
+TEST(ClientTest, IncompatableVersion)
+{
+    auto action = [](){
+        Client      client{ClientArgs{{Version::v2024_11_05}, "./test/data/clientDiscovery", {R"("2026-07-28")", "true", "true", "true"}}};
+    };
+    EXPECT_THROW(action(), std::runtime_error);
+}
+
+TEST(ClientTest, FindVersionInOptions)
+{
+    Client      client{ClientArgs{{Version::v2024_11_05}, "./test/data/clientDiscovery", {R"("2026-07-28", "2025-06-18", "2024-11-05")", "true", "true", "true"}}};
+
+    EXPECT_EQ(Version::v2024_11_05, client.getProtocolVersion());
+}
+TEST(ClientTest, FindVersionBestVersion)
+{
+    Client      client{ClientArgs{{Version::v2025_06_18, Version::v2024_11_05}, "./test/data/clientDiscovery", {R"("2026-07-28", "2025-06-18", "2024-11-05")", "true", "true", "true"}}};
+
+    EXPECT_EQ(Version::v2025_06_18, client.getProtocolVersion());
+}
+TEST(ClientTest, FindVersionBestVersionUnsortedOptions)
+{
+    Client      client{ClientArgs{{Version::v2024_11_05, Version::v2025_06_18}, "./test/data/clientDiscovery", {R"("2024-11-05", "2026-07-28", "2025-06-18")", "true", "true", "true"}}};
+
+    EXPECT_EQ(Version::v2025_06_18, client.getProtocolVersion());
+}
 
 #if 0
     {

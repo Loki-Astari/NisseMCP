@@ -108,6 +108,7 @@ class Client
         CahceState            checkState(CachedData data)   const   {return !cacheState[data].retrieved ? NotDiscovered : cacheExpired(data) ? DiscoveredButOutdated : Discovered;}
         ServerInfo const&     getServerInfo()               const   {return serverInfo;}
         ServerInfo const&     getServerInfo()                       {if (needsUpdate(Discovery)){retrieveFromServer(Discovery);}return serverInfo;}
+        Version               getProtocolVersion()                  {return currentVersion;}
 
         void retrieveFromServer(CachedData data, std::function<void()>&& followup = [](){});
     private:

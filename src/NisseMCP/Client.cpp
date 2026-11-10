@@ -20,7 +20,7 @@ Client::Client(ClientArgs&& args)
     }
 
     requestedVersion = std::move(args.supportedVersions);
-    std::sort(std::begin(requestedVersion), std::end(requestedVersion));
+    std::sort(std::begin(requestedVersion), std::end(requestedVersion), std::greater<Version>());
 
     cacheState[Discovery].forceUpdate   = args.autoUpdateExpiredCache;
     cacheState[Prompts].forceUpdate     = args.autoUpdateExpiredCache;
@@ -73,6 +73,8 @@ Client::Client(ClientArgs&& args)
         state = OK;
     }
     else {
+        application.close();
+        reactorThread.join();
         throw std::runtime_error("Failed to correctly initialize");
     }
 }
@@ -158,7 +160,7 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
 
 
         Versions    serverVersions{response.supportedVersions};
-        std::sort(std::begin(serverVersions), std::end(serverVersions));
+        std::sort(std::begin(serverVersions), std::end(serverVersions), std::greater<Version>());
         currentVersion  = findMaximumSharedVersion(requestedVersion, serverVersions);
 
         if (response._meta.has_value()) {
