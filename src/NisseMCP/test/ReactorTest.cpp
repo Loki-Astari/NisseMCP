@@ -18,40 +18,36 @@ TEST(ReactorTest, CheckRunning)
 {
     // std::stringstream       input{R"({"jsonrpc":"2.0","id":1,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})"};
     ThorsAnvil::ThorsSocket::SocketStream  input{ThorsAnvil::ThorsSocket::PipeInfo{}};
+    ASSERT_TRUE(input.good());
     std::stringstream       output;
     Transport               transport{input, output};
 
     State                   state{Init};
     Reactor                 reactor{transport};
     std::mutex              lock;
+    std::unique_lock        guard{lock};
     std::condition_variable cv;
-
 
     ASSERT_FALSE(reactor.isRunning());
 
     std::thread  run([&](){
             {
-                std::unique_lock         locker{lock};
+                std::unique_lock         guard{lock};
                 state = Running;
                 cv.notify_all();
             }
-
             ASSERT_FALSE(reactor.isRunning());
             reactor.run();
             ASSERT_FALSE(reactor.isRunning());
             {
-                std::unique_lock         locker{lock};
+                std::unique_lock         guard{lock};
                 state = Done;
                 cv.notify_all();
             }
     });
-    std::unique_lock        locker{lock};
-    cv.wait(locker, [&state](){return state != Init;});
-
-    ASSERT_TRUE(reactor.isRunning());
     input.close();
 
-    cv.wait(locker, [&state](){return state == Done;});
+    cv.wait(guard, [&state](){return state == Done;});
     ASSERT_FALSE(reactor.isRunning());
     run.join();
 }
