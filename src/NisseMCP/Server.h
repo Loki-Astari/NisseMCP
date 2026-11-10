@@ -68,10 +68,7 @@ class Server: public Reactor
         template<typename Action, typename Source>
         typename Action::Response getList(Json::PaginatedRequestParams const& param, std::vector<Source*> const& source)
         {
-            std::size_t cursor = 0;
-            if (param.cursor.has_value()) {
-                cursor = std::stoul(param.cursor.value());
-            }
+            std::size_t cursor = std::stoul(param.cursor.value_or("0"));
             std::vector<std::reference_wrapper<typename Action::List>>   local;
             static const std::size_t localBlockSize = 5;
 

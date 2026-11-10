@@ -30,7 +30,7 @@ void Reactor::run()
     JsonRPCInput                jsonRPCrequest;
     while (transport.getRequestOrNotification(jsonRPCrequest))
     {
-        if (!jsonRPCrequest.method.has_value() || jsonRPCrequest.method.value().starts_with("rpc.")) {
+        if (jsonRPCrequest.method.value_or("").starts_with("rpc.")) {
             std::stringstream   message;
             message << ThorsAnvil::Serialize::jsonExporter(jsonRPCrequest, Transport::outputConfig);
             LogInfoInternal     log{"me", message.str()};
