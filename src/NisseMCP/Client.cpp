@@ -143,6 +143,7 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.
             state = ResultTypeNotComplete;
+            followup();
             return;
         }
         if (response.cacheScope != Json::CacheScope::Public) {

@@ -32,6 +32,11 @@ if [[ $4 != "" ]]; then
     resources='"resources":{"listChanged":'${4}${subscribe}'}'
 fi
 
+resultType="complete"
+if [[ $6 != "" ]]; then
+    resultType=${6}
+fi
+
 capability='{'${prompts}${promptsSuffix}${tools}${toolsSuffix}${resources}'}'
 # echo "V: ${version}"    >&2
 # echo "C: ${capability}" >&2
@@ -46,5 +51,5 @@ else
 fi
 # echo "I: ${id}"         >&2
 
-# echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"complete","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"public","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}' >&2
-echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"complete","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"public","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}'
+# echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"public","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}' >&2
+echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"public","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}'
