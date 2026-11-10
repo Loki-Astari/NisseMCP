@@ -291,9 +291,13 @@ TEST(ClientTest, FindVersionBestVersionUnsortedOptions)
 TEST(ClientTest, ResultTypeNotComplete)
 {
     auto action = [](){
-        Client      client{ClientArgs{{Version::v2024_11_05, Version::v2025_06_18}, "./test/data/clientDiscovery", {R"("2024-11-05", "2026-07-28", "2025-06-18")", "", "", "", "", "input_required"}}};
+        Client      client{ClientArgs{{Version::v2025_06_18}, "./test/data/clientDiscovery", {R"("2025-06-18")", "", "", "", "", "input_required"}}};
     };
     EXPECT_THROW(action(), std::runtime_error);
+}
+TEST(ClientTest, CacheScopePrivate)
+{
+    Client      client{ClientArgs{{Version::v2025_06_18}, "./test/data/clientDiscovery", {R"("2025-06-18")", "", "", "", "", "", "private"}}};
 }
 
 #if 0
