@@ -51,12 +51,14 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
         if (!(line >> ThorsAnvil::Serialize::jsonImporter(jsonRPCrequest, inputConfig))) {
             LogInfoInternal     log{"me", line};
             sendError<LogInfo>(0, -32700, "Parse Error", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Parse Error");
+            ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "-32700: Parse Error: >", line, "<");
             continue;
         }
         // Check we have a valid JsonRPC request.
         if (!isValidRequest(jsonRPCrequest)) {
             LogInfoInternal     log{"me", line};
             sendError<LogInfo>(jsonRPCrequest.id, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request");
+            ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "-32600: Invalid Request: >", line, "<");
             continue;
         }
 
@@ -73,11 +75,13 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
         if (!jsonRPCrequest.id.has_value()) {
             LogInfoInternal     log{"me", line};
             sendError<LogInfo>(jsonRPCrequest.id, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request missing ID in result");
+            ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "-32600: Invalid Request: No ID >", line, "<");
             continue;
         }
         if (!std::holds_alternative<long>(jsonRPCrequest.id.value())) {
             LogInfoInternal     log{"me", line};
             sendError<LogInfo>(jsonRPCrequest.id, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Invalid Request ID is not valid");
+            ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "-32600: Invalid Request: ID not integer >", line, "<");
             continue;
         }
         long id = std::get<long>(jsonRPCrequest.id.value());
