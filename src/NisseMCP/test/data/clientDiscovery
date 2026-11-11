@@ -2,6 +2,7 @@
 
 defVersion='"2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"'
 version=${1:-${defVersion}}
+shift
 
 prompts=''
 promptsSuffix=''
@@ -9,19 +10,20 @@ tools=''
 toolsSuffix=''
 resources=''
 
-if [[ $2 != "" ]]; then
-    prompts='"prompts":{"listChanged":'$2'}'
+if [[ ${1} != "" ]]; then
+    prompts='"prompts":{"listChanged":'${1}'}'
 fi
-if [[ $3 != "" ]]; then
+shift
+
+if [[ ${1} != "" ]]; then
     if [[ ${prompts} != "" ]]; then
         promptsSuffix=','
     fi
-    tools='"tools":{"listChanged":'$3'}'
+    tools='"tools":{"listChanged":'${1}'}'
 fi
-if [[ $5 != "" ]]; then
-    subscribe=',"subscribe":'$5
-fi
-if [[ $4 != "" ]]; then
+shift
+
+if [[ ${1} != "" ]]; then
     if [[ ${tools} != "" ]]; then
         toolsSuffix=','
     else
@@ -29,18 +31,25 @@ if [[ $4 != "" ]]; then
             promptsSuffix=','
         fi
     fi
-    resources='"resources":{"listChanged":'${4}${subscribe}'}'
+    if [[ ${2} != "" ]]; then
+        subscribe=',"subscribe":'${2}
+    fi
+    resources='"resources":{"listChanged":'${1}${subscribe}'}'
+    shift
 fi
+shift
 
 resultType="complete"
-if [[ $6 != "" ]]; then
-    resultType=${6}
+if [[ ${1} != "" ]]; then
+    resultType=${1}
 fi
+shift
 
 cacheScope="public"
-if [[ $7 != "" ]]; then
-    cacheScope=$7
+if [[ ${1} != "" ]]; then
+    cacheScope=${1}
 fi
+shift
 
 capability='{'${prompts}${promptsSuffix}${tools}${toolsSuffix}${resources}'}'
 # echo "V: ${version}"    >&2
@@ -56,5 +65,5 @@ else
 fi
 # echo "I: ${id}"         >&2
 
-# echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}' >&2
+echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}' >&2
 echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}'
