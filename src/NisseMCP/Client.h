@@ -118,6 +118,8 @@ class Client
         bool needsUpdate(CachedData data)       const   {return !cacheState[data].retrieved || cacheExpired(data);}
 
         void retrieveFromServerDiscovery(std::function<void()>&& followup);
+
+        static ThorsAnvil::ThorsSocket::SocketStream buildApplication(ClientArgs& args);
 };
 
 }

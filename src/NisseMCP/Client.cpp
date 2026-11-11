@@ -5,19 +5,21 @@
 
 using namespace ThorsAnvil::Nisse::MCP;
 
+ThorsAnvil::ThorsSocket::SocketStream Client::buildApplication(ClientArgs& args)
+{
+    if (args.appPath != "") {
+        // Create the appropriate stream (Connected to an application)
+        return ThorsAnvil::ThorsSocket::SocketStream{ThorsAnvil::ThorsSocket::ExecutableFile{args.appPath, args.appArgs}};
+    }
+    throw std::runtime_error("Only support local application");
+}
+
 Client::Client(ClientArgs&& args)
-    : application{}
+    : application{buildApplication(args)}
     , transport{application, application, [&](OptSerializableId id, int code){error(id, code);}}
     , reactor{transport}
     , state{Init}
 {
-    if (args.appPath != "") {
-        // Create the appropriate stream (Connected to an application)
-        application = ThorsAnvil::ThorsSocket::SocketStream{ThorsAnvil::ThorsSocket::ExecutableFile{args.appPath, args.appArgs}};
-    }
-    else {
-        throw std::runtime_error("Only support local application");
-    }
 
     requestedVersion = std::move(args.supportedVersions);
     std::sort(std::begin(requestedVersion), std::end(requestedVersion), std::greater<Version>());
