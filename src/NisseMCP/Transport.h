@@ -18,6 +18,7 @@
 #include <functional>
 #include <utility>
 #include <chrono>
+#include <mutex>
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -70,6 +71,7 @@ class Transport
 
     static std::atomic<long>                        count;
 
+    std::mutex          responseLock;
     ResponseMap         responseMap;
     std::istream&       input;
     std::ostream&       output;
@@ -98,29 +100,32 @@ class Transport
             using Resonse = typename Action::ClientResponse;
 
             long id = getNextId();
-            responseMap[id] = [&, id, action = std::move(action)](std::string_view result)
             {
-                Resonse        response;
-                if (!(result >> ThorsAnvil::Serialize::jsonImporter(response, inputConfig))) {
-                    LogInfoInternal     log{"me", result};
-                    sendError<LogInfo>(id, -32602, "Invalid Params", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Result shape is not the same as expected");
-                    return;
-                }
-                try
+                std::unique_lock    guard(responseLock);
+                responseMap[id] = [&, id, action = std::move(action)](std::string_view result)
                 {
-                    action(response);
-                }
-                catch (std::exception const& e)
-                {
-                    LogInfoInternal     log{"me", result, e.what()};
-                    sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
-                }
-                catch (...)
-                {
-                    LogInfoInternal     log{"me", result, "unknown"};
-                    sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
-                }
-            };
+                    Resonse        response;
+                    if (!(result >> ThorsAnvil::Serialize::jsonImporter(response, inputConfig))) {
+                        LogInfoInternal     log{"me", result};
+                        sendError<LogInfo>(id, -32602, "Invalid Params", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Result shape is not the same as expected");
+                        return;
+                    }
+                    try
+                    {
+                        action(response);
+                    }
+                    catch (std::exception const& e)
+                    {
+                        LogInfoInternal     log{"me", result, e.what()};
+                        sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
+                    }
+                    catch (...)
+                    {
+                        LogInfoInternal     log{"me", result, "unknown"};
+                        sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
+                    }
+                };
+            }
             // std::cerr << "sendRequest: " << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Action::method, request}, outputConfig) << "\n";
             output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Action::method, request}, outputConfig) << std::endl;
             return id;

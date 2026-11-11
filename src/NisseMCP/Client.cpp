@@ -68,7 +68,21 @@ Client::Client(ClientArgs&& args)
     });
 
     // Start a thread running the reactor.
-    reactorThread = std::thread{[&](){reactor.run();}};
+    reactorThread = std::thread([&]()
+    {
+        try
+        {
+            reactor.run();
+        }
+        catch (std::exception const& e)
+        {
+            ThorsLogError("ThorsAnvil::ThorsSocket::SocketStream Client::Client", "reactorThread (thread)", "Reactor Thread Exiting with Exception: ", e.what());
+        }
+        catch (...)
+        {
+            ThorsLogError("ThorsAnvil::ThorsSocket::SocketStream Client::Client", "reactorThread (thread)", "Reactor Thread Exiting with Exception: unknown");
+        }
+    });
 
     cond.wait(guard, [&](){return count == 0;});
     if (state == Init) {
@@ -115,22 +129,22 @@ void Client::retrieveFromServer(CachedData data, std::function<void()>&& followu
         case Prompts:
         {
             std::cerr << "TODO: Implement retrieve Prompts\n";
-            std::thread doWork1{std::move(followup)};
-            doWork1.detach();
+            std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
+            doWork.detach();
             break;
         }
         case Tools:
         {
             std::cerr << "TODO: Implement retrieve Tools\n";
-            std::thread doWork2{std::move(followup)};
-            doWork2.detach();
+            std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
+            doWork.detach();
             break;
         }
         case Resources:
         {
             std::cerr << "TODO: Implement retrieve Resources\n";
-            std::thread doWork3{std::move(followup)};
-            doWork3.detach();
+            std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
+            doWork.detach();
             break;
         }
     }

@@ -81,6 +81,7 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
             continue;
         }
         long id = std::get<long>(jsonRPCrequest.id.value());
+        std::unique_lock    guard(responseLock);
         auto find = responseMap.find(id);
         if (find == responseMap.end()) {
             LogInfoInternal     log{"me", line};
