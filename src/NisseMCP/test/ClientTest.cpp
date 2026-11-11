@@ -107,7 +107,7 @@ TEST(ClientTest, ConstructResources)
 
     auto const& serverInfo = client.getServerInfo();
 
-    EXPECT_FALSE(serverInfo.prompts);
+    EXPECT_TRUE(serverInfo.prompts);
     EXPECT_FALSE(serverInfo.tools);
     EXPECT_TRUE(serverInfo.resources);
 
@@ -203,7 +203,7 @@ TEST(ClientTest, ConstructToolResource)
 
     auto const& serverInfo = client.getServerInfo();
 
-    EXPECT_FALSE(serverInfo.prompts);
+    EXPECT_TRUE(serverInfo.prompts);
     EXPECT_TRUE(serverInfo.tools);
     EXPECT_TRUE(serverInfo.resources);
 

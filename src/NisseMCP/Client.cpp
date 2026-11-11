@@ -167,9 +167,9 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
             // TODO: Handle Private context
             //       This is a future todo.
         }
-        serverInfo.prompts                  = response.capabilities.prompts.value_or(Json::Capability{}).listChanged.value_or(false);
-        serverInfo.tools                    = response.capabilities.tools.value_or(Json::Capability{}).listChanged.value_or(false);
-        serverInfo.resources                = response.capabilities.resources.value_or(Json::CapabilityResource{}).listChanged.value_or(false);
+        serverInfo.prompts                  = response.capabilities.prompts.has_value();
+        serverInfo.tools                    = response.capabilities.tools.has_value();
+        serverInfo.resources                = response.capabilities.resources.has_value();
 
         cacheState[Prompts].serverNotify    = serverInfo.prompts    && response.capabilities.prompts.value().listChanged.value_or(false);
         cacheState[Tools].serverNotify      = serverInfo.tools      && response.capabilities.tools.value().listChanged.value_or(false);
