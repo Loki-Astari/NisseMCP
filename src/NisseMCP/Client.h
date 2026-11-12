@@ -115,6 +115,7 @@ class Client
 
         // async retrieval
         void retrieveFromServerDiscovery(std::function<void()>&& followup);
+        void retrieveFromServerPrompt(std::function<void()>&& followup, OptString cursor = {});
     private:
         Version findMaximumSharedVersion(Versions const& client, Versions const& server);
         void error(OptSerializableId id, int code);

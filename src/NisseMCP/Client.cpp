@@ -1,5 +1,6 @@
 #include "Client.h"
 #include "JsonDiscovery.h"
+#include "JsonPrompt.h"
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
@@ -126,14 +127,8 @@ void Client::retrieveFromServer(CachedData data, std::function<void()>&& followu
 {
     switch (data)
     {
-        case Discovery: retrieveFromServerDiscovery(std::move(followup));break;
-        case Prompts:
-        {
-            std::cerr << "TODO: Implement retrieve Prompts\n";
-            std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
-            doWork.detach();
-            break;
-        }
+        case Discovery: retrieveFromServerDiscovery(std::move(followup));   break;
+        case Prompts:   retrieveFromServerPrompt(std::move(followup));      break;
         case Tools:
         {
             std::cerr << "TODO: Implement retrieve Tools\n";
@@ -200,5 +195,19 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
         });
 
         followup();
+    });
+}
+
+void Client::retrieveFromServerPrompt(std::function<void()>&& followup, OptString cursor)
+{
+    transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListPromptsResultDecode const& response) mutable
+    {
+        std::cerr << "Response: " << ThorsAnvil::Serialize::jsonExporter(response) << "\n";
+        if (response.nextCursor.has_value()) {
+            retrieveFromServerPrompt(std::move(followup), response.nextCursor.value());
+        }
+        else {
+            followup();
+        }
     });
 }

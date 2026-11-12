@@ -1,5 +1,14 @@
 #!/bin/bash
 
+getId() {
+    line=""
+    while [[ ${line} == "" ]]; do
+        read line 2> /dev/null || exit 0
+    done
+    id=$(echo ${line} | jq .id)
+    echo ${id}
+}
+
 defVersion='"2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"'
 version=${1:-${defVersion}}
 shift
@@ -55,15 +64,60 @@ capability='{'${prompts}${promptsSuffix}${tools}${toolsSuffix}${resources}'}'
 # echo "V: ${version}"    >&2
 # echo "C: ${capability}" >&2
 
-read line
-# echo "L: ${line}"       >&2
-
-if [[ ${line} == "" ]]; then
-    id=1
-else
-    id=$(echo ${line} | jq .id)
-fi
-# echo "I: ${id}"         >&2
+id=$(getId)
 
 echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}' >&2
 echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}'
+
+GetIcons() {
+    pName=$1
+    count=$2
+    prefix=""
+
+    for (( loop=1; loop<=count; loop++ )); do
+        echo -n ${prefix}'{"src":"'${pNAme}'I'${loop}'","mimeType":"a/a'${loop}'","sizes":["1","2","3"],"theme":"dark"}'
+        prefix=','
+    done
+}
+GetArgs() {
+    pName=$1
+    count=$2
+    prefix=""
+
+    for ((loop = 1; loop <= count; loop++)); do
+        echo -n ${prefix}'{"name":"'${pName}'A'${loop}'","title":"'${pName}'A'${loop}'-T","description":"'${pName}'A'${loop}'-D","required":true}'
+        prefix=','
+    done
+}
+GetPrompt() {
+    pName=$1
+
+    arguments=$(GetArgs ${pName} ${2})
+    icons=$(GetIcons ${pName} ${3})
+    echo '{"name":"'${pName}'","title":"P-Title","description":"P-Description","arguments":['${arguments}'],"icons":['${icons}']}'
+}
+
+if [[ ${prompts} != "" ]]; then
+
+    blocks=0
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+    fi
+    shift
+    echo "Blocks: ${blocks} =========== >>>> " >&2
+
+    for (( loop=0; loop<blocks; loop++ )); do
+
+        id=$(getId)
+        prompt=$(GetPrompt P1 5 1)
+
+        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
+        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
+    done
+
+    id=$(getId)
+    prompt=$(GetPrompt P1 3 3)
+
+    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
+    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
+fi
