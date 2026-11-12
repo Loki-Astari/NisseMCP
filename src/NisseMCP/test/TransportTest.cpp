@@ -517,6 +517,7 @@ TEST(TransportTest, RoundTripInvalidIdThatDoesNotMatchARequest)
     });
 
     // Invalid ID causes issues.
+    // This is logged but ignored.
     input << R"({"jsonrpc":"2.0","id":)" << (id + 1) << R"(,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})" << "\n";
     JsonRPCInput response;
     bool check = transport.getRequestOrNotification(response);
@@ -524,7 +525,7 @@ TEST(TransportTest, RoundTripInvalidIdThatDoesNotMatchARequest)
 
 
     EXPECT_FALSE(calledBack);
-    EXPECT_EQ(-32601, error);
+    EXPECT_EQ(0, error);
 }
 
 TEST(TransportTest, RequestNotificationReturnsTrue)

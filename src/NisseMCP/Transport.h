@@ -18,6 +18,7 @@
 #include <functional>
 #include <utility>
 #include <chrono>
+#include <mutex>
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -70,6 +71,7 @@ class Transport
 
     static std::atomic<long>                        count;
 
+    std::mutex          responseLock;
     ResponseMap         responseMap;
     std::istream&       input;
     std::ostream&       output;
@@ -98,49 +100,56 @@ class Transport
             using Resonse = typename Action::ClientResponse;
 
             long id = getNextId();
-            responseMap[id] = [&, id, action = std::move(action)](std::string_view result)
             {
-                Resonse        response;
-                if (!(result >> ThorsAnvil::Serialize::jsonImporter(response, inputConfig))) {
-                    LogInfoInternal     log{"me", result};
-                    sendError<LogInfo>(id, -32602, "Invalid Params", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Result shape is not the same as expected");
-                    return;
-                }
-                try
+                std::unique_lock    guard(responseLock);
+                responseMap[id] = [&, id, action = std::move(action)](std::string_view result)
                 {
-                    action(response);
-                }
-                catch (std::exception const& e)
-                {
-                    LogInfoInternal     log{"me", result, e.what()};
-                    sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
-                }
-                catch (...)
-                {
-                    LogInfoInternal     log{"me", result, "unknown"};
-                    sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
-                }
-            };
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Action::method, request}, outputConfig) << "\n";
+                    Resonse        response;
+                    if (!(result >> ThorsAnvil::Serialize::jsonImporter(response, inputConfig))) {
+                        LogInfoInternal     log{"me", result};
+                        sendError<LogInfo>(id, -32602, "Invalid Params", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Result shape is not the same as expected");
+                        return;
+                    }
+                    try
+                    {
+                        action(response);
+                    }
+                    catch (std::exception const& e)
+                    {
+                        LogInfoInternal     log{"me", result, e.what()};
+                        sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
+                    }
+                    catch (...)
+                    {
+                        LogInfoInternal     log{"me", result, "unknown"};
+                        sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
+                    }
+                };
+            }
+            // std::cerr << "sendRequest: " << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Action::method, request}, outputConfig) << "\n";
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{id, Action::method, request}, outputConfig) << std::endl;
             return id;
         }
         template<typename Action>
         void sendNotification(typename Action::Request const& request)
         {
             using Request  = typename Action::Request;
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{Action::method, request}, outputConfig) << "\n";
+            // std::cerr << "sendNotification: " << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{Action::method, request}, outputConfig) << "\n";
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{Action::method, request}, outputConfig) << std::endl;
         }
         template<typename Action>
         void sendResponse(SerializableId id, typename Action::Response const& response)
         {
             using Response = typename Action::Response;
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig) << "\n";
+            // std::cerr << "sendResponse: " << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig) << "\n";
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig) << std::endl;
         }
         template<typename ErrorData>
         void sendError(OptSerializableId const& id, int code, std::string_view message, ErrorData const& data)
         {
             errorCB(id, code);
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCError<ErrorData>{id, code, message, data}, outputConfig) << "\n";
+            // std::cerr << "sendError: " << ThorsAnvil::Serialize::jsonExporter(JsonRPCError<ErrorData>{id, code, message, data}, outputConfig) << "\n";
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCError<ErrorData>{id, code, message, data}, outputConfig) << std::endl;
         }
         template<typename ErrorData>
         void sendError(OptSerializableId const& id, int code, std::string_view message, ErrorData const& data, std::string_view logClass, std::string_view logMethod, std::string_view logMessage)
