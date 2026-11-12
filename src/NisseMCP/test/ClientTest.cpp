@@ -4,6 +4,7 @@
 #include "JsonCommon.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
+//ThorsLogLevelSet(9);
 
 TEST(ClientTest, ConstructNoCapabilities)
 {
