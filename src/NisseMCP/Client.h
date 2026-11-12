@@ -71,7 +71,7 @@ struct ServerInfo
     DurationMilliSecs           ttl;
 };
 enum CahceState {Discovered, DiscoveredButOutdated};
-enum CachedData {Discovery, Prompts, Tools, Resources};
+enum CachedData {Discovery, PromptList, ToolList, ResourceList};
 using Time = std::chrono::time_point<std::chrono::system_clock>;
 struct CacheInfo
 {

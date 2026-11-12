@@ -27,9 +27,9 @@ Client::Client(ClientArgs&& args)
     std::sort(std::begin(requestedVersion), std::end(requestedVersion), std::greater<Version>());
 
     cacheState[Discovery].forceUpdate   = args.autoUpdateExpiredCache;
-    cacheState[Prompts].forceUpdate     = args.autoUpdateExpiredCache;
-    cacheState[Tools].forceUpdate       = args.autoUpdateExpiredCache;
-    cacheState[Resources].forceUpdate   = args.autoUpdateExpiredCache;
+    cacheState[PromptList].forceUpdate  = args.autoUpdateExpiredCache;
+    cacheState[ToolList].forceUpdate    = args.autoUpdateExpiredCache;
+    cacheState[ResourceList].forceUpdate= args.autoUpdateExpiredCache;
 
     std::mutex              lock;
     std::unique_lock        guard{lock};
@@ -43,7 +43,7 @@ Client::Client(ClientArgs&& args)
         if (state == Init) {
             if (serverInfo.prompts) {
                 ++count;
-                retrieveFromServer(Prompts, [&](){
+                retrieveFromServer(PromptList, [&](){
                     std::unique_lock        guard{lock};
                     --count;
                     cond.notify_all();
@@ -51,7 +51,7 @@ Client::Client(ClientArgs&& args)
             }
             if (serverInfo.tools) {
                 ++count;
-                retrieveFromServer(Tools, [&](){
+                retrieveFromServer(ToolList, [&](){
                     std::unique_lock        guard{lock};
                     --count;
                     cond.notify_all();
@@ -59,7 +59,7 @@ Client::Client(ClientArgs&& args)
             }
             if (serverInfo.resources) {
                 ++count;
-                retrieveFromServer(Resources, [&](){
+                retrieveFromServer(ResourceList, [&](){
                     std::unique_lock        guard{lock};
                     --count;
                     cond.notify_all();
@@ -127,16 +127,16 @@ void Client::retrieveFromServer(CachedData data, std::function<void()>&& followu
 {
     switch (data)
     {
-        case Discovery: retrieveFromServerDiscovery(std::move(followup));   break;
-        case Prompts:   retrieveFromServerPrompt(std::move(followup));      break;
-        case Tools:
+        case Discovery:     retrieveFromServerDiscovery(std::move(followup));   break;
+        case PromptList:    retrieveFromServerPrompt(std::move(followup));      break;
+        case ToolList:
         {
             std::cerr << "TODO: Implement retrieve Tools\n";
             std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
             doWork.detach();
             break;
         }
-        case Resources:
+        case ResourceList:
         {
             std::cerr << "TODO: Implement retrieve Resources\n";
             std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
@@ -163,15 +163,15 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
             // TODO: Handle Private context
             //       This is a future todo.
         }
-        cacheState[Discovery].expires       = std::chrono::system_clock::now() + std::chrono::milliseconds{response.ttlMs};
+        cacheState[Discovery].expires           = std::chrono::system_clock::now() + std::chrono::milliseconds{response.ttlMs};
 
-        serverInfo.prompts                  = response.capabilities.prompts.has_value();
-        serverInfo.tools                    = response.capabilities.tools.has_value();
-        serverInfo.resources                = response.capabilities.resources.has_value();
+        serverInfo.prompts                      = response.capabilities.prompts.has_value();
+        serverInfo.tools                        = response.capabilities.tools.has_value();
+        serverInfo.resources                    = response.capabilities.resources.has_value();
 
-        cacheState[Prompts].serverNotify    = serverInfo.prompts    && response.capabilities.prompts.value().listChanged.value_or(false);
-        cacheState[Tools].serverNotify      = serverInfo.tools      && response.capabilities.tools.value().listChanged.value_or(false);
-        cacheState[Resources].serverNotify  = serverInfo.resources  && response.capabilities.resources.value().listChanged.value_or(false);
+        cacheState[PromptList].serverNotify     = serverInfo.prompts    && response.capabilities.prompts.value().listChanged.value_or(false);
+        cacheState[ToolList].serverNotify       = serverInfo.tools      && response.capabilities.tools.value().listChanged.value_or(false);
+        cacheState[ResourceList].serverNotify   = serverInfo.resources  && response.capabilities.resources.value().listChanged.value_or(false);
 
 
         Versions    serverVersions{response.supportedVersions};
