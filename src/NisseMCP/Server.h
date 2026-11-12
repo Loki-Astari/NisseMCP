@@ -38,6 +38,8 @@ struct ServerArgs
         ServerArgs&& disableResourceUpdateNotify()                      {resourceUpdateNotify=false;return std::move(*this);}
 };
 
+namespace ServerType
+{
 class Prompt: public Json::Prompt
 {
     public:
@@ -48,18 +50,19 @@ class Prompt: public Json::Prompt
 class Resource: public Json::Resource
 {
 };
+}
 
 class Server: public Reactor
 {
-    ServerArgs              args;
-    Transport&              transport;
-    std::vector<Prompt*>    prompts;
-    std::vector<Resource*>  resources;
+    ServerArgs                          args;
+    Transport&                          transport;
+    std::vector<ServerType::Prompt*>    prompts;
+    std::vector<ServerType::Resource*>  resources;
     public:
         Server(ServerArgs&& args, Transport& transport);
 
-        void addPrompt(Prompt& prompt);
-        void addResource(Resource& resource);
+        void addPrompt(ServerType::Prompt& prompt);
+        void addResource(ServerType::Resource& resource);
 
     private:
         std::optional<Json::Capability> buildCapabilityPrompt() const;

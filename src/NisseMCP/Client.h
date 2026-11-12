@@ -54,6 +54,8 @@ class ClientArgs
 // Once I understand MCP better I may add a "MultiClient" class to handle scenarios where a client
 // handles multiple "authorization contexts".
 
+namespace ClientType
+{
 struct ServerInfo
 {
     using DurationMilliSecs = std::chrono::milliseconds;
@@ -70,6 +72,8 @@ struct ServerInfo
     bool                        resources;
     DurationMilliSecs           ttl;
 };
+}
+
 enum CahceState {Discovered, DiscoveredButOutdated};
 enum CachedData {Discovery, PromptList, ToolList, ResourceList};
 using Time = std::chrono::time_point<std::chrono::system_clock>;
@@ -97,18 +101,20 @@ class Client
     // Cache State of serverInfo
     CacheInfos                  cacheState;
 
-    ServerInfo                  serverInfo;
+    ClientType::ServerInfo      serverInfo;
     ClientFailState             state;
 
     public:
         Client(ClientArgs&& args);
         ~Client();
 
-        CahceState            checkState(CachedData data)   const   {return cacheExpired(data) ? DiscoveredButOutdated : Discovered;}
-        // Note the non-const version has a parameter so you can't accidently call it expecting the const version.
-        ServerInfo const&     getServerInfo()               const   {return serverInfo;}
-        ServerInfo const&     getServerInfo(bool force)             {if (force || cacheExpired(Discovery)){retrieveFromServer(Discovery);}return serverInfo;}
-        Version               getProtocolVersion()                  {return currentVersion;}
+        CahceState                      checkState(CachedData data)   const   {return cacheExpired(data) ? DiscoveredButOutdated : Discovered;}
+        Version                         getProtocolVersion()                  {return currentVersion;}
+        // Const verions of getters simply return reference to the data.
+        ClientType::ServerInfo const&   getServerInfo()               const   {return serverInfo;}
+        // Note the non-const version has a parameter so you can't accidentally call it expecting the const version.
+        // But they may also retrieve the data from the server.
+        ClientType::ServerInfo const&   getServerInfo(bool force)             {if (force || cacheExpired(Discovery))  {retrieveFromServer(Discovery);}return serverInfo;}
 
         // sync retrieval TODO
         void retrieveFromServer(CachedData data, std::function<void()>&& followup = [](){});
