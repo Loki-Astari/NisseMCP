@@ -1,5 +1,18 @@
 #!/bin/bash
 
+# Input Parameters:
+#   1:      Version: deafault => [<List of all valid versions>]
+#   2:      Empty (no prompts   on server), or true|false => prompts available the true or false indicate listChanged updates.
+#   3:      Empty (no tools     on server), or true|false => tools   available the true or false indicate listChanged updates.
+#   4:      Empty (no resources on server), or true|false Empty or true|false true|false  the second value is used for subscriptions the first listChanged.
+#   5:      ResultType:  Empty use default => "complete"
+#   6:      CacheScope:  Empty use default => "public"
+#
+# If Prompts are available
+#           Empty:      Send one PrompListResult no "nextCursor" (3 Prompts)
+#           number:     Sends "number" PronmptList results with "nextCursor" set followied by one with no "nextCursor" ((5 * number) + 3 prompts)
+#
+
 getId() {
     echo "Getting ID" >&2
     line=""
