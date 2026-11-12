@@ -84,13 +84,19 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
             ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "-32600: Invalid Request: ID not integer >", line, "<");
             continue;
         }
-        long id = std::get<long>(jsonRPCrequest.id.value());
-        std::unique_lock    guard(responseLock);
-        auto find = responseMap.find(id);
-        if (find == responseMap.end()) {
-            LogInfoInternal     log{"me", line};
-            ThorsLogInfo("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Response to an unknown request. Ignoring");
-            continue;
+
+        ResponseCB<std::string_view> handler;
+        long                         id = std::get<long>(jsonRPCrequest.id.value());
+        {
+            std::unique_lock    guard(responseLock);
+            auto find = responseMap.find(id);
+            if (find == responseMap.end()) {
+                LogInfoInternal     log{"me", line};
+                ThorsLogInfo("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Response to an unknown request. Ignoring");
+                continue;
+            }
+            handler = std::move(find->second);
+            responseMap.erase(find);
         }
         // Found the action we have to execute for this response.
 
@@ -100,10 +106,8 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
         }
         else {
             ThorsLogInfo("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Response: Id:", id, " >", line, "<");
-            find->second(jsonRPCrequest.result.value().getView());
+            handler(jsonRPCrequest.result.value().getView());
         }
-        // No need to keep track of this request anymore.
-        responseMap.erase(find);
     }
     return false;
 }
