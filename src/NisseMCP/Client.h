@@ -70,15 +70,14 @@ struct ServerInfo
     bool                        resources;
     DurationMilliSecs           ttl;
 };
-enum CahceState {NotDiscovered, Discovered, DiscoveredButOutdated};
+enum CahceState {Discovered, DiscoveredButOutdated};
 enum CachedData {Discovery, Prompts, Tools, Resources};
 using Time = std::chrono::time_point<std::chrono::system_clock>;
 struct CacheInfo
 {
-    bool        retrieved       = false;
-    bool        serverNotify;
-    bool        forceUpdate;
-    Time        expires;
+    bool        serverNotify    = false;           // If the server will notify us of changes.
+    bool        forceUpdate     = false;            // If the user has asked us to automatically fetch on expirey (TODO)
+    Time        expires         = std::chrono::system_clock::now();
 };
 using CacheInfos = std::array<CacheInfo, 4>;
 
@@ -105,19 +104,22 @@ class Client
         Client(ClientArgs&& args);
         ~Client();
 
-        CahceState            checkState(CachedData data)   const   {return !cacheState[data].retrieved ? NotDiscovered : cacheExpired(data) ? DiscoveredButOutdated : Discovered;}
+        CahceState            checkState(CachedData data)   const   {return cacheExpired(data) ? DiscoveredButOutdated : Discovered;}
+        // Note the non-const version has a parameter so you can't accidently call it expecting the const version.
         ServerInfo const&     getServerInfo()               const   {return serverInfo;}
-        ServerInfo const&     getServerInfo()                       {if (needsUpdate(Discovery)){retrieveFromServer(Discovery);}return serverInfo;}
+        ServerInfo const&     getServerInfo(bool force)             {if (force || cacheExpired(Discovery)){retrieveFromServer(Discovery);}return serverInfo;}
         Version               getProtocolVersion()                  {return currentVersion;}
 
+        // sync retrieval TODO
         void retrieveFromServer(CachedData data, std::function<void()>&& followup = [](){});
+
+        // async retrieval
+        void retrieveFromServerDiscovery(std::function<void()>&& followup);
     private:
         Version findMaximumSharedVersion(Versions const& client, Versions const& server);
         void error(OptSerializableId id, int code);
         bool cacheExpired(CachedData data)      const   {return cacheState[data].expires >= std::chrono::system_clock::now();}
-        bool needsUpdate(CachedData data)       const   {return !cacheState[data].retrieved || cacheExpired(data);}
 
-        void retrieveFromServerDiscovery(std::function<void()>&& followup);
 
         static ThorsAnvil::ThorsSocket::SocketStream buildApplication(ClientArgs& args);
 };

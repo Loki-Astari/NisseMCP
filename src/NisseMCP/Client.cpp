@@ -1,5 +1,6 @@
 #include "Client.h"
 #include "JsonDiscovery.h"
+#include <chrono>
 #include <condition_variable>
 #include <mutex>
 
@@ -167,6 +168,8 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
             // TODO: Handle Private context
             //       This is a future todo.
         }
+        cacheState[Discovery].expires       = std::chrono::system_clock::now() + std::chrono::milliseconds{response.ttlMs};
+
         serverInfo.prompts                  = response.capabilities.prompts.has_value();
         serverInfo.tools                    = response.capabilities.tools.has_value();
         serverInfo.resources                = response.capabilities.resources.has_value();
