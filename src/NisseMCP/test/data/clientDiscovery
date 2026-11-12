@@ -1,11 +1,14 @@
 #!/bin/bash
 
 getId() {
+    echo "Getting ID" >&2
     line=""
     while [[ ${line} == "" ]]; do
-        read line 2> /dev/null || exit 0
+        read line 2> /dev/null || true
     done
     id=$(echo ${line} | jq .id)
+    echo "ID: ${id}  L>${line}<" >&2
+    echo >&2
     echo ${id}
 }
 
@@ -13,6 +16,7 @@ defVersion='"2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"
 version=${1:-${defVersion}}
 shift
 
+nextPromptId=1
 prompts=''
 promptsSuffix=''
 tools=''
@@ -70,31 +74,43 @@ echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","su
 echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}'
 
 GetIcons() {
-    pName=$1
-    count=$2
-    prefix=""
+    local pName=$1
+    local count=$2
+    local prefix=""
 
     for (( loop=1; loop<=count; loop++ )); do
-        echo -n ${prefix}'{"src":"'${pNAme}'I'${loop}'","mimeType":"a/a'${loop}'","sizes":["1","2","3"],"theme":"dark"}'
+        echo -n ${prefix}'{"src":"'${pName}'I'${loop}'","mimeType":"a/a'${loop}'","sizes":["1","2","3"],"theme":"dark"}'
         prefix=','
     done
 }
 GetArgs() {
-    pName=$1
-    count=$2
-    prefix=""
+    local pName=$1
+    local count=$2
+    local prefix=""
 
-    for ((loop = 1; loop <= count; loop++)); do
+    for (( loop=1; loop<=count; loop++ )); do
         echo -n ${prefix}'{"name":"'${pName}'A'${loop}'","title":"'${pName}'A'${loop}'-T","description":"'${pName}'A'${loop}'-D","required":true}'
         prefix=','
     done
 }
+# Result is returned in the global 'prompt' (not via stdout) so that it
+# runs in the current shell and updates to 'nextPromptId' persist.
 GetPrompt() {
-    pName=$1
+    local pName=$1
+    local count=$2
+    local prefix=""
+    local loop
+    prompt=''
+    echo "Start: ${nextPromptId}" >&2
 
-    arguments=$(GetArgs ${pName} ${2})
-    icons=$(GetIcons ${pName} ${3})
-    echo '{"name":"'${pName}'","title":"P-Title","description":"P-Description","arguments":['${arguments}'],"icons":['${icons}']}'
+    for (( loop=1; loop<=count; loop++ )); do
+        local name="${pName}${nextPromptId}"
+        local arguments=$(GetArgs ${name} ${3})
+        local icons=$(GetIcons ${name} ${4})
+        prompt+=${prefix}'{"name":"'${name}'","title":"'${name}'-Title","description":"'${name}'-Description","arguments":['${arguments}'],"icons":['${icons}']}'
+        prefix=','
+        nextPromptId=$(( nextPromptId + 1 ))
+    done
 }
 
 if [[ ${prompts} != "" ]]; then
@@ -109,14 +125,14 @@ if [[ ${prompts} != "" ]]; then
     for (( loop=0; loop<blocks; loop++ )); do
 
         id=$(getId)
-        prompt=$(GetPrompt P1 5 1)
+        GetPrompt P 5 1 1
 
         echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
         echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
     done
 
     id=$(getId)
-    prompt=$(GetPrompt P1 3 3)
+    GetPrompt P 3 3 3
 
     echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
     echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'

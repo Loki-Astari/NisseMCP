@@ -301,6 +301,38 @@ TEST(ClientTest, CacheScopePrivate)
     Client      client{ClientArgs{{Version::v2025_06_18}, "./test/data/clientDiscovery", {R"("2025-06-18")", "", "", "", "", "private"}}};
 }
 
+TEST(ClientTest, ConstructCheckPromptInfo)
+{
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", ""}}};
+
+    auto const& prompts = client.getPrompts();
+
+    ASSERT_EQ(3, prompts.size());
+    EXPECT_EQ("P1", prompts[0].name);
+    EXPECT_EQ("P1-Title", prompts[0].title);
+    EXPECT_EQ("P1-Description", prompts[0].description);
+
+    EXPECT_EQ("P3", prompts[2].name);
+    EXPECT_EQ("P3-Title", prompts[2].title);
+    EXPECT_EQ("P3-Description", prompts[2].description);
+}
+
+TEST(ClientTest, ConstructCheckPromptInfoWithCursor)
+{
+    ThorsLogLevelSet(9);
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2"}}};
+
+    auto const& prompts = client.getPrompts();
+
+    ASSERT_EQ(13, prompts.size());
+    EXPECT_EQ("P1", prompts[0].name);
+    EXPECT_EQ("P1-Title", prompts[0].title);
+    EXPECT_EQ("P1-Description", prompts[0].description);
+    EXPECT_EQ("P13", prompts[12].name);
+    EXPECT_EQ("P13-Title", prompts[12].title);
+    EXPECT_EQ("P13-Description", prompts[12].description);
+}
+
 #if 0
     {
         "resultType":"complete",

@@ -1,6 +1,4 @@
 #include "Client.h"
-#include "JsonDiscovery.h"
-#include "JsonPrompt.h"
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
@@ -36,14 +34,14 @@ Client::Client(ClientArgs&& args)
     std::condition_variable cond;
     int                     count = 1;
 
-    retrieveFromServer(Discovery, [&]()
+    retrieveFromServerDiscovery([&]()
     {
         std::unique_lock        guard{lock};
         --count;
         if (state == Init) {
             if (serverInfo.prompts) {
                 ++count;
-                retrieveFromServer(PromptList, [&](){
+                retrieveFromServerPrompt([&](){
                     std::unique_lock        guard{lock};
                     --count;
                     cond.notify_all();
@@ -202,7 +200,22 @@ void Client::retrieveFromServerPrompt(std::function<void()>&& followup, OptStrin
 {
     transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListPromptsResultDecode&& response) mutable
     {
-        std::cerr << "Response: " << ThorsAnvil::Serialize::jsonExporter(response) << "\n";
+        if (response.resultType != Json::ResultType::complete) {
+            // Error
+            // TODO: If the resultType is asking for user Input then we need to get info from the user
+            //       and call again providing the inputs required.
+            state = ResultTypeNotComplete;
+            followup();
+            return;
+        }
+        if (response.cacheScope != Json::CacheScope::Public) {
+            // ????
+            // TODO: Handle Private context
+            //       This is a future todo.
+        }
+        cacheState[PromptList].expires = std::chrono::system_clock::now() + std::chrono::milliseconds{response.ttlMs};
+        std::move(std::begin(response.prompts), std::end(response.prompts), std::back_inserter(prompts));
+
         if (response.nextCursor.has_value()) {
             retrieveFromServerPrompt(std::move(followup), response.nextCursor.value());
         }

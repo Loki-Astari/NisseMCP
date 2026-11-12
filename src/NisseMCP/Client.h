@@ -7,6 +7,7 @@
 #include "Transport.h"
 
 #include "JsonDiscovery.h"
+#include "JsonPrompt.h"
 
 #include "ThorsSocket/SocketStream.h"
 
@@ -72,6 +73,32 @@ struct ServerInfo
     bool                        resources;
     DurationMilliSecs           ttl;
 };
+struct Prompt
+{
+    std::string                 name;
+    std::string                 title;
+    std::string                 description;
+    Json::Icons                 icons;
+    Json::PromptArguments       arguments;
+
+    Prompt(Json::Prompt&& from)
+        : name{std::move(from.name)}
+    {
+        if (from.title.has_value()) {
+            title   = std::move(from.title.value());
+        }
+        if (from.description.has_value()) {
+            description = std::move(from.description.value());
+        }
+        if (from.icons.has_value()) {
+            icons = std::move(from.icons.value());
+        }
+        if (from.arguments.has_value()) {
+            arguments = std::move(from.arguments.value());
+        }
+    }
+};
+using Prompts = std::vector<Prompt>;
 }
 
 enum CahceState {Discovered, DiscoveredButOutdated};
@@ -102,6 +129,7 @@ class Client
     CacheInfos                  cacheState;
 
     ClientType::ServerInfo      serverInfo;
+    ClientType::Prompts         prompts;
     ClientFailState             state;
 
     public:
@@ -112,9 +140,11 @@ class Client
         Version                         getProtocolVersion()                  {return currentVersion;}
         // Const verions of getters simply return reference to the data.
         ClientType::ServerInfo const&   getServerInfo()               const   {return serverInfo;}
+        ClientType::Prompts const&      getPrompts()                  const   {return prompts;}
         // Note the non-const version has a parameter so you can't accidentally call it expecting the const version.
         // But they may also retrieve the data from the server.
         ClientType::ServerInfo const&   getServerInfo(bool force)             {if (force || cacheExpired(Discovery))  {retrieveFromServer(Discovery);}return serverInfo;}
+        ClientType::Prompts const&      getPrompts(bool force)                {if (force || cacheExpired(PromptList)) {prompts.clear();retrieveFromServer(PromptList);}  return prompts;}
 
         // sync retrieval TODO
         void retrieveFromServer(CachedData data, std::function<void()>&& followup = [](){});
