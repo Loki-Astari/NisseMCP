@@ -15,7 +15,7 @@ TEST(TransportTest, SendRequest)
     Transport           transport(input, output);
 
     // Send a discovery request.
-    transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [](Json::ListPromptsResultDecode const&){});
+    transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [](Json::ListPromptsResultDecode&&){});
 
     std::string     result = output.str();
     // The output should be more than just one character. Because it has at least a new line.
@@ -154,7 +154,7 @@ TEST(TransportTest, RoundTripSimplelyWorking)
 
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&calledBack](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&calledBack](Json::ListPromptsResultDecode&&){
             calledBack = true;
     });
 
@@ -177,7 +177,7 @@ TEST(TransportTest, RoundTripWithInvalidJLine)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
     });
 
@@ -204,7 +204,7 @@ TEST(TransportTest, RoundTripWithInvalidJson)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
     });
 
@@ -228,7 +228,7 @@ TEST(TransportTest, RoundTripWithInvalidRPCStrictParsing)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
     });
 
@@ -253,7 +253,7 @@ TEST(TransportTest, RoundTripWithInvalidRPCObjectBadRPC)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
     });
 
@@ -278,7 +278,7 @@ TEST(TransportTest, RoundTripWithInvalidRPCObjectResultWithMethod)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
     });
 
@@ -303,7 +303,7 @@ TEST(TransportTest, RoundTripWithInvalidRPCObjectNoDataFields)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
     });
 
@@ -328,7 +328,7 @@ TEST(TransportTest, RoundTripWithInvalidRPCObjectResultAndError)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
     });
 
@@ -353,7 +353,7 @@ TEST(TransportTest, RoundTripWithInvalidRPCObjectResultAndParam)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
     });
 
@@ -378,7 +378,7 @@ TEST(TransportTest, RoundTripUnexpecteedResultType)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
     });
 
@@ -404,7 +404,7 @@ TEST(TransportTest, RoundTripResultHandlerCausesException)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
             throw int{5};
     });
@@ -431,7 +431,7 @@ TEST(TransportTest, RoundTripResultHandlerCausesExceptionRuntime)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
             throw std::runtime_error("Error");
     });
@@ -458,7 +458,7 @@ TEST(TransportTest, RoundTripResultHaveAnId)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
             throw int{5};
     });
@@ -484,7 +484,7 @@ TEST(TransportTest, RoundTripResultIdMustBeInteger)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&](Json::ListPromptsResultDecode&&){
             calledBack = true;
             throw int{5};
     });
@@ -512,7 +512,7 @@ TEST(TransportTest, RoundTripInvalidIdThatDoesNotMatchARequest)
     Transport           transport(input, output, [&error](OptSerializableId const&, int code){error = code;});
 
     // Send a discovery request.
-    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&calledBack](Json::ListPromptsResultDecode const&){
+    long id = transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{}, [&calledBack](Json::ListPromptsResultDecode&&){
             calledBack = true;
     });
 

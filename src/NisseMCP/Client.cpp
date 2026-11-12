@@ -148,7 +148,7 @@ void Client::retrieveFromServer(CachedData data, std::function<void()>&& followu
 
 void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
 {
-    transport.sendRequest<Json::DiscoverRequest>(Json::RequestParams{}, [&, followup = std::move(followup)](Json::DiscoverResultDecode const& response)
+    transport.sendRequest<Json::DiscoverRequest>(Json::RequestParams{}, [&, followup = std::move(followup)](Json::DiscoverResultDecode&& response)
     {
         if (response.resultType != Json::ResultType::complete) {
             // Error
@@ -200,7 +200,7 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
 
 void Client::retrieveFromServerPrompt(std::function<void()>&& followup, OptString cursor)
 {
-    transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListPromptsResultDecode const& response) mutable
+    transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListPromptsResultDecode&& response) mutable
     {
         std::cerr << "Response: " << ThorsAnvil::Serialize::jsonExporter(response) << "\n";
         if (response.nextCursor.has_value()) {
