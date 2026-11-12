@@ -194,6 +194,11 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
         serverInfo.instructions = response.instructions.value_or({});
         serverInfo.ttl          = std::chrono::milliseconds{response.ttlMs};
 
+        reactor.addTimer(std::chrono::milliseconds{response.ttlMs}, [&]()
+        {
+            retrieveFromServerDiscovery([](){});
+        });
+
         followup();
     });
 }

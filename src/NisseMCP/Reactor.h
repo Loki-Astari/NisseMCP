@@ -5,6 +5,7 @@
 #include "Common.h"
 #include "Transport.h"
 
+#include <chrono>
 #include <string>
 #include <string_view>
 #include <functional>
@@ -90,6 +91,13 @@ class Reactor
         void run();
 
         bool isRunning() const {return running;}
+
+        template<typename F, typename Rep, typename Period>
+            void addTimer(std::chrono::duration<Rep, Period> /*timer*/, F&& /*action*/)
+        {
+            // TODO: When we upgrade to Nisse Server.
+            //       This becomes easy. So we will pass on it until the functionality is added.
+        }
 
         template<typename Action>
         void addAction(std::function<void(typename Action::Request&&, ActionTransport<Action>&)>&& func)
