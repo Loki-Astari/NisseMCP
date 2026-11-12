@@ -147,11 +147,13 @@ class Client
         ClientType::Prompts const&      getPrompts(bool force)                {if (force || cacheExpired(PromptList)) {prompts.clear();retrieveFromServer(PromptList);}  return prompts;}
 
         // sync retrieval TODO
-        void retrieveFromServer(CachedData data, std::function<void()>&& followup = [](){});
+        void retrieveFromServer(CachedData data);
 
         // async retrieval
         void retrieveFromServerDiscovery(std::function<void()>&& followup);
-        void retrieveFromServerPrompt(std::function<void()>&& followup, OptString cursor = {});
+        void retrieveFromServerPromptList(std::function<void()>&& followup, OptString cursor = {});
+        void retrieveFromServerToolList(std::function<void()>&& followup, OptString cursor = {});
+        void retrieveFromServerResourceList(std::function<void()>&& followup, OptString cursor = {});
     private:
         Version findMaximumSharedVersion(Versions const& client, Versions const& server);
         void error(OptSerializableId id, int code);

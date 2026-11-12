@@ -126,13 +126,7 @@ GetPrompt() {
     done
 }
 
-if [[ ${prompts} != "" ]]; then
-
-    blocks=0
-    if [[ ${1} != "" ]]; then
-        blocks=${1}
-    fi
-    shift
+GetPromptList() {
     echo "Blocks: ${blocks} =========== >>>> " >&2
 
     for (( loop=0; loop<blocks; loop++ )); do
@@ -149,4 +143,22 @@ if [[ ${prompts} != "" ]]; then
 
     echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
     echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
+}
+
+if [[ ${prompts} != "" ]]; then
+
+    blocks=0
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+    fi
+    shift
+    # Always Call this as it will be requested with the Discovery
+    GetPromptList ${blocks}
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+        # Conditionally call this as we are testing a forced extra retrieval of prompt information.
+        GetPromptList ${blocks}
+    fi
+    shift
 fi
+

@@ -41,7 +41,7 @@ Client::Client(ClientArgs&& args)
         if (state == Init) {
             if (serverInfo.prompts) {
                 ++count;
-                retrieveFromServerPrompt([&](){
+                retrieveFromServerPromptList([&](){
                     std::unique_lock        guard{lock};
                     --count;
                     cond.notify_all();
@@ -49,7 +49,7 @@ Client::Client(ClientArgs&& args)
             }
             if (serverInfo.tools) {
                 ++count;
-                retrieveFromServer(ToolList, [&](){
+                retrieveFromServerToolList([&](){
                     std::unique_lock        guard{lock};
                     --count;
                     cond.notify_all();
@@ -57,7 +57,7 @@ Client::Client(ClientArgs&& args)
             }
             if (serverInfo.resources) {
                 ++count;
-                retrieveFromServer(ResourceList, [&](){
+                retrieveFromServerResourceList([&](){
                     std::unique_lock        guard{lock};
                     --count;
                     cond.notify_all();
@@ -121,27 +121,28 @@ Version Client::findMaximumSharedVersion(Versions const& client, Versions const&
     return Version::v2026_07_28;
 }
 
-void Client::retrieveFromServer(CachedData data, std::function<void()>&& followup)
+void Client::retrieveFromServer(CachedData data)
 {
+    std::mutex              lock;
+    std::unique_lock        guard{lock};
+    std::condition_variable cond;
+    bool                    finished = false;
+
+    auto followup = [&]()
+    {
+        std::unique_lock    guard(lock);
+        finished = true;
+        cond.notify_all();
+    };
+
     switch (data)
     {
         case Discovery:     retrieveFromServerDiscovery(std::move(followup));   break;
-        case PromptList:    retrieveFromServerPrompt(std::move(followup));      break;
-        case ToolList:
-        {
-            std::cerr << "TODO: Implement retrieve Tools\n";
-            std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
-            doWork.detach();
-            break;
-        }
-        case ResourceList:
-        {
-            std::cerr << "TODO: Implement retrieve Resources\n";
-            std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
-            doWork.detach();
-            break;
-        }
+        case PromptList:    retrieveFromServerPromptList(std::move(followup));  break;
+        case ToolList:      retrieveFromServerPromptList(std::move(followup));  break;
+        case ResourceList:  retrieveFromServerResourceList(std::move(followup));break;
     }
+    cond.wait(guard, [&](){return finished;});
 }
 
 void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
@@ -196,7 +197,7 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
     });
 }
 
-void Client::retrieveFromServerPrompt(std::function<void()>&& followup, OptString cursor)
+void Client::retrieveFromServerPromptList(std::function<void()>&& followup, OptString cursor)
 {
     transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListPromptsResultDecode&& response) mutable
     {
@@ -217,10 +218,22 @@ void Client::retrieveFromServerPrompt(std::function<void()>&& followup, OptStrin
         std::move(std::begin(response.prompts), std::end(response.prompts), std::back_inserter(prompts));
 
         if (response.nextCursor.has_value()) {
-            retrieveFromServerPrompt(std::move(followup), response.nextCursor.value());
+            retrieveFromServerPromptList(std::move(followup), response.nextCursor.value());
         }
         else {
             followup();
         }
     });
+}
+
+void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptString /*cursor*/)
+{
+    std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
+    doWork.detach();
+}
+
+void Client::retrieveFromServerResourceList(std::function<void()>&& followup, OptString /*cursor*/)
+{
+    std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
+    doWork.detach();
 }

@@ -266,7 +266,7 @@ TEST(ClientTest, ConstructAllCap)
 TEST(ClientTest, IncompatableVersion)
 {
     auto action = [](){
-        Client      client{ClientArgs{{Version::v2024_11_05}, "./test/data/clientDiscovery", {R"("2026-07-28")", "true", "true", "true"}}};
+        Client      client{ClientArgs{{Version::v2024_11_05}, "./test/data/clientDiscovery", {R"("2026-07-28")", "", "", ""}}};
     };
     EXPECT_THROW(action(), std::runtime_error);
 }
@@ -331,6 +331,19 @@ TEST(ClientTest, ConstructCheckPromptInfoWithCursor)
     EXPECT_EQ("P13", prompts[12].name);
     EXPECT_EQ("P13-Title", prompts[12].title);
     EXPECT_EQ("P13-Description", prompts[12].description);
+}
+
+TEST(ClientTest, ForcedCallToGetPrompts)
+{
+    ThorsLogLevelSet(9);
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2", "1"}}};
+
+    auto const& prompts1 = client.getPrompts();
+
+    ASSERT_EQ(13, prompts1.size());
+
+    auto const& prompts2 = client.getPrompts(true);
+    ASSERT_EQ(8, prompts1.size());
 }
 
 #if 0
