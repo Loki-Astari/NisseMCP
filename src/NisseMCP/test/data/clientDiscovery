@@ -20,14 +20,14 @@
 #
 
 getId() {
-    echo "Getting ID" >&2
+    # echo "Getting ID" >&2
     line=""
     while [[ ${line} == "" ]]; do
         read line 2> /dev/null || true
     done
     id=$(echo ${line} | jq .id)
-    echo "ID: ${id}  L>${line}<" >&2
-    echo >&2
+    # echo "ID: ${id}  L>${line}<" >&2
+    # echo >&2
     echo ${id}
 }
 
@@ -89,7 +89,7 @@ capability='{'${prompts}${promptsSuffix}${tools}${toolsSuffix}${resources}'}'
 
 id=$(getId)
 
-echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}' >&2
+# echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}' >&2
 echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}'
 
 GetIcons() {
@@ -120,7 +120,6 @@ GetPrompt() {
     local prefix=""
     local loop
     prompt=''
-    echo "Start: ${nextPromptId}" >&2
 
     for (( loop=1; loop<=count; loop++ )); do
         local name="${pName}${nextPromptId}"
@@ -133,21 +132,20 @@ GetPrompt() {
 }
 
 GetPromptList() {
-    echo "Prompt Blocks: ${blocks} =========== >>>> " >&2
 
     for (( loop=0; loop<blocks; loop++ )); do
 
         id=$(getId)
         GetPrompt P 5 1 1
 
-        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
+        # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
         echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
     done
 
     id=$(getId)
     GetPrompt P 3 3 3
 
-    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
+    # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
     echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
 }
 
@@ -175,34 +173,32 @@ GetResource() {
     local count=$2
     local prefix=""
     local loop
-    resources=''
-    echo "Start: ${nextPromptId}" >&2
+    resource=''
 
     for (( loop=1; loop<=count; loop++ )); do
         local name="${pName}${nextPromptId}"
         local icons=$(GetIcons ${name} ${4})
-        resources+=${prefix}'{"name":"'${name}'","uri":"file://Data'${name}'.txt","title":"'${name}'-Title","description":"'${name}'-Description","icons":['${icons}']}'
+        resource+=${prefix}'{"name":"'${name}'","uri":"file://Data'${name}'.txt","title":"'${name}'-Title","description":"'${name}'-Description","icons":['${icons}']}'
         prefix=','
         nextPromptId=$(( nextPromptId + 1 ))
     done
 }
 GetResourceList() {
-    echo "Resource Blocks: ${blocks} =========== >>>> " >&2
 
     for (( loop=0; loop<blocks; loop++ )); do
 
         id=$(getId)
         GetResource P 5 1 1
 
-        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resources}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
-        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resources}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
+        # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
+        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
     done
 
     id=$(getId)
     GetResource P 3 3 3
 
-    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resources}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
-    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resources}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
+    # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
+    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
 }
 
 if [[ ${resources} != "" ]]; then
