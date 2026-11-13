@@ -1,5 +1,6 @@
 #include "JsonDiscovery.h"
 #include "JsonPrompt.h"
+#include "JsonTool.h"
 #include "JsonResource.h"
 
 std::string const ThorsAnvil::Nisse::MCP::Json::DiscoverRequest::method                 = "server/discover";
@@ -11,3 +12,4 @@ std::string const ThorsAnvil::Nisse::MCP::Json::ResourceRead::method            
 std::string const ThorsAnvil::Nisse::MCP::Json::ResourceTemplatesList::method           = "resources/templates/list";
 std::string const ThorsAnvil::Nisse::MCP::Json::ResourceListChangedNotification::method = "notifications/resources/list_changed";
 std::string const ThorsAnvil::Nisse::MCP::Json::SubscriptionsListen::method             = "subscriptions/listen";
+std::string const ThorsAnvil::Nisse::MCP::Json::ToolList::method                        = "tools/list";

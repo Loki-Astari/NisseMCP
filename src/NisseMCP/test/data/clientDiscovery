@@ -168,6 +168,58 @@ fi
 
 # Result is returned in the global 'resource' (not via stdout) so that it
 # runs in the current shell and updates to 'nextPromptId' persist.
+GetTool() {
+    local pName=$1
+    local count=$2
+    local prefix=""
+    local loop
+    tool=''
+
+    for (( loop=1; loop<=count; loop++ )); do
+        local name="${pName}${nextPromptId}"
+        local icons=$(GetIcons ${name} ${4})
+        tool+=${prefix}'{"name":"'${name}'","title":"'${name}'-Title","description":"'${name}'-Description","icons":['${icons}']}'
+        prefix=','
+        nextPromptId=$(( nextPromptId + 1 ))
+    done
+}
+GetToolList() {
+
+    for (( loop=0; loop<blocks; loop++ )); do
+
+        id=$(getId)
+        GetTool P 5 1 1
+
+        # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"tools":['${tool}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
+        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"tools":['${tool}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
+    done
+
+    id=$(getId)
+    GetTool P 3 3 3
+
+    # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"tools":['${tool}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
+    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"tools":['${tool}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
+}
+
+if [[ ${tools} != "" ]]; then
+
+    blocks=0
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+    fi
+    shift
+    # Always Call this as it will be requested with the Discovery
+    GetToolList ${blocks}
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+        # Conditionally call this as we are testing a forced extra retrieval of prompt information.
+        GetToolList ${blocks}
+    fi
+    shift
+fi
+
+# Result is returned in the global 'resource' (not via stdout) so that it
+# runs in the current shell and updates to 'nextPromptId' persist.
 GetResource() {
     local pName=$1
     local count=$2

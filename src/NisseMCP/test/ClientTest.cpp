@@ -349,6 +349,52 @@ TEST(ClientTest, ForcedCallToGetPrompts)
     ASSERT_EQ(8, prompts1.size());
 }
 
+TEST(ClientTest, ConstructCheckToolInfo)
+{
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", ""}}};
+
+    auto const& resource = client.getTools();
+
+    ASSERT_EQ(3, resource.size());
+    EXPECT_EQ("P1", resource[0].name);
+    EXPECT_EQ("P1-Title", resource[0].title);
+    EXPECT_EQ("P1-Description", resource[0].description);
+
+    EXPECT_EQ("P3", resource[2].name);
+    EXPECT_EQ("P3-Title", resource[2].title);
+    EXPECT_EQ("P3-Description", resource[2].description);
+}
+
+TEST(ClientTest, ConstructCheckToolInfoWithCursor)
+{
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", "", "", "", "2"}}};
+
+    auto const& resource = client.getTools();
+
+    ASSERT_EQ(13, resource.size());
+    EXPECT_EQ("P1", resource[0].name);
+    EXPECT_EQ("P1-Title", resource[0].title);
+    EXPECT_EQ("P1-Description", resource[0].description);
+    EXPECT_EQ("P13", resource[12].name);
+    EXPECT_EQ("P13-Title", resource[12].title);
+    EXPECT_EQ("P13-Description", resource[12].description);
+}
+
+TEST(ClientTest, ForcedCallToGetTool)
+{
+    Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", "", "", "", "2", "1"}}};
+
+    auto const& resource1 = client.getTools();
+
+    // The "2" parameter above indicates two blocks of 5" with cursor and final block of 3 combined.
+    ASSERT_EQ(13, resource1.size());
+
+    // The "1" parameter above indicates one blocks of 5" with cursor and final block of 3 combined.
+    // In the follow up. This is a sync call so it waits for the server response.
+    auto const& resource2 = client.getTools(true);
+    ASSERT_EQ(8, resource2.size());
+}
+
 TEST(ClientTest, ConstructCheckResourceInfo)
 {
     Client      client{ClientArgs{{Version::v2026_07_28}, "./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true"}}};

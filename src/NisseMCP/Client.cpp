@@ -141,7 +141,7 @@ void Client::retrieveFromServer(CachedData data)
     {
         case Discovery:     retrieveFromServerDiscovery(std::move(followup));   break;
         case PromptList:    retrieveFromServerPromptList(std::move(followup));  break;
-        case ToolList:      retrieveFromServerPromptList(std::move(followup));  break;
+        case ToolList:      retrieveFromServerToolList(std::move(followup));    break;
         case ResourceList:  retrieveFromServerResourceList(std::move(followup));break;
     }
     cond.wait(guard, [&](){return finished;});
@@ -228,10 +228,33 @@ void Client::retrieveFromServerPromptList(std::function<void()>&& followup, OptS
     });
 }
 
-void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptString /*cursor*/)
+void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptString cursor)
 {
-    std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
-    doWork.detach();
+    transport.sendRequest<Json::ToolList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListToolsResultDecode&& response) mutable
+    {
+        if (response.resultType != Json::ResultType::complete) {
+            // Error
+            // TODO: If the resultType is asking for user Input then we need to get info from the user
+            //       and call again providing the inputs required.
+            state = ResultTypeNotComplete;
+            followup();
+            return;
+        }
+        if (response.cacheScope != Json::CacheScope::Public) {
+            // ????
+            // TODO: Handle Private context
+            //       This is a future todo.
+        }
+        cacheState[ToolList].expires = std::chrono::system_clock::now() + std::chrono::milliseconds{response.ttlMs};
+        std::move(std::begin(response.tools), std::end(response.tools), std::back_inserter(tools));
+
+        if (response.nextCursor.has_value()) {
+            retrieveFromServerToolList(std::move(followup), response.nextCursor.value());
+        }
+        else {
+            followup();
+        }
+    });
 }
 
 void Client::retrieveFromServerResourceList(std::function<void()>&& followup, OptString cursor)
