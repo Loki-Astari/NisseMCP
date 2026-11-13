@@ -187,10 +187,43 @@ struct Resource
     }
 };
 using Resources = std::vector<Resource>;
+struct ResTemplate
+{
+    Json::Icons                 icons;
+    std::string                 name;
+    std::string                 title;
+    std::string                 uriTemplate;
+    std::string                 description;
+    std::string                 mimeType;
+    Json::Annotations           annotations;
+
+    ResTemplate(Json::ResourceTemplate&& from)
+        : name{std::move(from.name)}
+        , uriTemplate{std::move(from.uriTemplate)}
+    {
+        if (from.icons.has_value()) {
+            icons = std::move(from.icons.value());
+        }
+        if (from.title.has_value()) {
+            title = std::move(from.title.value());
+        }
+        if (from.description.has_value()) {
+            description = std::move(from.description.value());
+        }
+        if (from.mimeType.has_value()) {
+            mimeType = std::move(from.mimeType.value());
+        }
+        if (from.annotations.has_value()) {
+            annotations = std::move(from.annotations.value());
+        }
+    }
+};
+using ResTemplates = std::vector<ResTemplate>;
 }
 
 enum CahceState {Discovered, DiscoveredButOutdated};
-enum CachedData {Discovery, PromptList, ToolList, ResourceList};
+// Note: If you update this update the 5 in CacheInfos
+enum CachedData {Discovery, PromptList, ToolList, ResourceList, ResTemplateList};
 using Time = std::chrono::time_point<std::chrono::system_clock>;
 struct CacheInfo
 {
@@ -198,7 +231,7 @@ struct CacheInfo
     bool        forceUpdate     = false;            // If the user has asked us to automatically fetch on expirey (TODO)
     Time        expires         = std::chrono::system_clock::now();
 };
-using CacheInfos = std::array<CacheInfo, 4>;
+using CacheInfos = std::array<CacheInfo, 5>;
 
 enum ClientFailState {OK, Init, ResultTypeNotComplete, NoVersionOverlap};
 class Client
@@ -220,6 +253,7 @@ class Client
     ClientType::Prompts         prompts;
     ClientType::Tools           tools;
     ClientType::Resources       resources;
+    ClientType::ResTemplates    resTemplate;
     ClientFailState             state;
 
     public:
@@ -233,12 +267,14 @@ class Client
         ClientType::Prompts const&      getPrompts()                  const   {return prompts;}
         ClientType::Tools const&        getTools()                    const   {return tools;}
         ClientType::Resources const&    getResources()                const   {return resources;}
+        ClientType::ResTemplates const& getResTemplate()              const   {return resTemplate;}
         // Note the non-const version has a parameter so you can't accidentally call it expecting the const version.
         // But they may also retrieve the data from the server.
-        ClientType::ServerInfo const&   getServerInfo(bool force)             {if (force || cacheExpired(Discovery))    {retrieveFromServer(Discovery);}                        return serverInfo;}
-        ClientType::Prompts const&      getPrompts(bool force)                {if (force || cacheExpired(PromptList))   {prompts.clear();   retrieveFromServer(PromptList);}    return prompts;}
-        ClientType::Tools const&        getTools(bool force)                  {if (force || cacheExpired(ToolList))     {tools.clear();     retrieveFromServer(ToolList);}      return tools;}
-        ClientType::Resources const&    getResources(bool force)              {if (force || cacheExpired(ResourceList)) {resources.clear(); retrieveFromServer(ResourceList);}  return resources;}
+        ClientType::ServerInfo const&   getServerInfo(bool force)             {if (force || cacheExpired(Discovery))        {retrieveFromServer(Discovery);}                            return serverInfo;}
+        ClientType::Prompts const&      getPrompts(bool force)                {if (force || cacheExpired(PromptList))       {prompts.clear();   retrieveFromServer(PromptList);}        return prompts;}
+        ClientType::Tools const&        getTools(bool force)                  {if (force || cacheExpired(ToolList))         {tools.clear();     retrieveFromServer(ToolList);}          return tools;}
+        ClientType::Resources const&    getResources(bool force)              {if (force || cacheExpired(ResourceList))     {resources.clear(); retrieveFromServer(ResourceList);}      return resources;}
+        ClientType::ResTemplates const& getResTemplate(bool force)            {if (force || cacheExpired(ResTemplateList))  {resTemplate.clear(); retrieveFromServer(ResTemplateList);} return resTemplate;}
 
         // sync retrieval TODO
         void retrieveFromServer(CachedData data);
@@ -248,6 +284,7 @@ class Client
         void retrieveFromServerPromptList(std::function<void()>&& followup, OptString cursor = {});
         void retrieveFromServerToolList(std::function<void()>&& followup, OptString cursor = {});
         void retrieveFromServerResourceList(std::function<void()>&& followup, OptString cursor = {});
+        void retrieveFromServerResTemplateList(std::function<void()>&& followup, OptString cursor = {});
     private:
         Version findMaximumSharedVersion(Versions const& client, Versions const& server);
         void error(OptSerializableId id, int code);

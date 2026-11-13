@@ -26,10 +26,11 @@ Client::Client(ClientArgs&& args)
     requestedVersion = std::move(args.supportedVersions);
     std::sort(std::begin(requestedVersion), std::end(requestedVersion), std::greater<Version>());
 
-    cacheState[Discovery].forceUpdate   = args.autoUpdateExpiredCache;
-    cacheState[PromptList].forceUpdate  = args.autoUpdateExpiredCache;
-    cacheState[ToolList].forceUpdate    = args.autoUpdateExpiredCache;
-    cacheState[ResourceList].forceUpdate= args.autoUpdateExpiredCache;
+    cacheState[Discovery].forceUpdate       = args.autoUpdateExpiredCache;
+    cacheState[PromptList].forceUpdate      = args.autoUpdateExpiredCache;
+    cacheState[ToolList].forceUpdate        = args.autoUpdateExpiredCache;
+    cacheState[ResourceList].forceUpdate    = args.autoUpdateExpiredCache;
+    cacheState[ResTemplateList].forceUpdate = args.autoUpdateExpiredCache;
 
     std::mutex              lock;
     std::unique_lock        guard{lock};
@@ -60,6 +61,12 @@ Client::Client(ClientArgs&& args)
             if (serverInfo.resources) {
                 ++count;
                 retrieveFromServerResourceList([&](){
+                    std::unique_lock        guard{lock};
+                    --count;
+                    cond.notify_all();
+                });
+                ++count;
+                retrieveFromServerResTemplateList([&](){
                     std::unique_lock        guard{lock};
                     --count;
                     cond.notify_all();
@@ -139,10 +146,11 @@ void Client::retrieveFromServer(CachedData data)
 
     switch (data)
     {
-        case Discovery:     retrieveFromServerDiscovery(std::move(followup));   break;
-        case PromptList:    retrieveFromServerPromptList(std::move(followup));  break;
-        case ToolList:      retrieveFromServerToolList(std::move(followup));    break;
-        case ResourceList:  retrieveFromServerResourceList(std::move(followup));break;
+        case Discovery:         retrieveFromServerDiscovery(std::move(followup));       break;
+        case PromptList:        retrieveFromServerPromptList(std::move(followup));      break;
+        case ToolList:          retrieveFromServerToolList(std::move(followup));        break;
+        case ResourceList:      retrieveFromServerResourceList(std::move(followup));    break;
+        case ResTemplateList:   retrieveFromServerResTemplateList(std::move(followup)); break;
     }
     cond.wait(guard, [&](){return finished;});
 }
@@ -173,6 +181,7 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
         cacheState[PromptList].serverNotify     = serverInfo.prompts    && response.capabilities.prompts.value().listChanged.value_or(false);
         cacheState[ToolList].serverNotify       = serverInfo.tools      && response.capabilities.tools.value().listChanged.value_or(false);
         cacheState[ResourceList].serverNotify   = serverInfo.resources  && response.capabilities.resources.value().listChanged.value_or(false);
+        cacheState[ResTemplateList].serverNotify= serverInfo.resources  && response.capabilities.resources.value().listChanged.value_or(false);
 
 
         Versions    serverVersions{response.supportedVersions};
@@ -279,6 +288,35 @@ void Client::retrieveFromServerResourceList(std::function<void()>&& followup, Op
 
         if (response.nextCursor.has_value()) {
             retrieveFromServerResourceList(std::move(followup), response.nextCursor.value());
+        }
+        else {
+            followup();
+        }
+    });
+}
+
+void Client::retrieveFromServerResTemplateList(std::function<void()>&& followup, OptString cursor)
+{
+    transport.sendRequest<Json::ResourceTemplatesList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListResourceTemplatesResultDecode&& response) mutable
+    {
+        if (response.resultType != Json::ResultType::complete) {
+            // Error
+            // TODO: If the resultType is asking for user Input then we need to get info from the user
+            //       and call again providing the inputs required.
+            state = ResultTypeNotComplete;
+            followup();
+            return;
+        }
+        if (response.cacheScope != Json::CacheScope::Public) {
+            // ????
+            // TODO: Handle Private context
+            //       This is a future todo.
+        }
+        cacheState[ResourceList].expires = std::chrono::system_clock::now() + std::chrono::milliseconds{response.ttlMs};
+        std::move(std::begin(response.resourceTemplates), std::end(response.resourceTemplates), std::back_inserter(resTemplate));
+
+        if (response.nextCursor.has_value()) {
+            retrieveFromServerResTemplateList(std::move(followup), response.nextCursor.value());
         }
         else {
             followup();

@@ -422,9 +422,9 @@ TEST(ClientTest, ConstructCheckResourceInfoWithCursor)
     EXPECT_EQ("P1", resource[0].name);
     EXPECT_EQ("P1-Title", resource[0].title);
     EXPECT_EQ("P1-Description", resource[0].description);
-    EXPECT_EQ("P13", resource[12].name);
-    EXPECT_EQ("P13-Title", resource[12].title);
-    EXPECT_EQ("P13-Description", resource[12].description);
+    EXPECT_EQ("P23", resource[12].name);
+    EXPECT_EQ("P23-Title", resource[12].title);
+    EXPECT_EQ("P23-Description", resource[12].description);
 }
 
 TEST(ClientTest, ForcedCallToGetResource)

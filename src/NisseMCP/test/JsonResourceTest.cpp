@@ -175,34 +175,38 @@ TEST(JsonResourceTest, ListResourceTemplatesRequest)
 TEST(JsonResourceTest, ListResourceTemplatesResponse)
 {
     std::stringstream       output;
+    Json::ResourceTemplates templates{
+                                        {
+                                            .icons = {},
+                                            .name = "template1",
+                                            .title = "Template One",
+                                            .uriTemplate = "file://{path}",
+                                            .description = "The first template",
+                                            .mimeType = "text/plain",
+                                            .annotations = {{.audience = Json::Role::assistant, .priority = 3, .lastModified = {}}},
+                                            ._meta = {}
+                                        },
+                                        {
+                                            .name = "template2",
+                                            .uriTemplate = "http://{host}/{path}"
+                                        }
+                                     };
     output << ThorsAnvil::Serialize::jsonExporter(
                 Json::ListResourceTemplatesResult{
+                                        .resourceTemplates = templates,
+                                        .resultType = Json::ResultType::complete,
+                                        .nextCursor = "Next1",
+                                        .cacheScope = Json::CacheScope::Private,
+                                        .ttlMs = 30000,
                                         ._meta = {{
                                             .serverInfo = Json::Implementation{.name = "server1", .version = "4.5.6"}
                                         }},
-                                        .resultType = Json::ResultType::complete,
-                                        .nextCursor = "Next1",
-                                        .ttlMs = 30000,
-                                        .cacheScope = Json::CacheScope::Private,
-                                        .resourceTemplates = {
-                                            Json::ResourceTemplate{
-                                                .icons = {},
-                                                .name = "template1",
-                                                .title = "Template One",
-                                                .uriTemplate = "file://{path}",
-                                                .description = "The first template",
-                                                .mimeType = "text/plain",
-                                                .annotations = {{.audience = Json::Role::assistant, .priority = 3, .lastModified = {}}},
-                                                ._meta = {}
-                                            },
-                                            Json::ResourceTemplate{.name = "template2", .uriTemplate = "http://{host}/{path}"}
-                                        }
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";
     EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","nextCursor":"Next1","ttlMs":30000,"cacheScope":"private","resourceTemplates":[{"name":"template1","title":"Template One","uriTemplate":"file://{path}","description":"The first template","mimeType":"text/plain","annotations":{"audience":"assistant","priority":3}},{"name":"template2","uriTemplate":"http://{host}/{path}"}]})", output.str());
 
-    Json::ListResourceTemplatesResult   result;
+    Json::ListResourceTemplatesResultDecode   result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
     ASSERT_TRUE(result._meta.has_value());
