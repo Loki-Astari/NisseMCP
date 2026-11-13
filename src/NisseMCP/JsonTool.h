@@ -52,7 +52,7 @@ struct Tool
     OptMetaObject           _meta;
 };
 using Tools = std::vector<Tool>;
-using RefTools = std::reference_wrapper<Tools>;
+using RefTools = std::vector<std::reference_wrapper<Tool>>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listtoolsresult
 struct ListToolsResult
@@ -83,7 +83,7 @@ struct ToolList
     using Request           = PaginatedRequestParams;
     using Response          = ListToolsResult;
     using ClientResponse    = ListToolsResultDecode;
-    using List              = Tools;
+    using List              = Tool;
 };
 
 }

@@ -191,9 +191,13 @@ TEST(JsonResourceTest, ListResourceTemplatesResponse)
                                             .uriTemplate = "http://{host}/{path}"
                                         }
                                      };
+    Json::RefResourceTemplates templateHolder;
+    templateHolder.emplace_back(templates[0]);
+    templateHolder.emplace_back(templates[1]);
+
     output << ThorsAnvil::Serialize::jsonExporter(
                 Json::ListResourceTemplatesResult{
-                                        .resourceTemplates = templates,
+                                        .resourceTemplates = templateHolder,
                                         .resultType = Json::ResultType::complete,
                                         .nextCursor = "Next1",
                                         .cacheScope = Json::CacheScope::Private,

@@ -7,6 +7,7 @@
 #include "Reactor.h"
 #include "JsonDiscovery.h"
 #include "JsonPrompt.h"
+#include "JsonTool.h"
 #include "JsonResource.h"
 #include "ThorSerialize/JsonThor.h"
 
@@ -47,22 +48,36 @@ class Prompt: public Json::Prompt
         virtual Json::PromptMessages execute(Json::ArgumentValues const& arguments) = 0;
 };
 
+class Tool: public Json::Tool
+{
+};
+
 class Resource: public Json::Resource
 {
 };
+
+class ResTemplate: public Json::ResourceTemplate
+{
+};
+
 }
 
 class Server: public Reactor
 {
-    ServerArgs                          args;
-    Transport&                          transport;
-    std::vector<ServerType::Prompt*>    prompts;
-    std::vector<ServerType::Resource*>  resources;
+    ServerArgs                              args;
+    Transport&                              transport;
+    std::vector<ServerType::Prompt*>        prompts;
+    std::vector<ServerType::Tool*>          tools;
+    std::vector<ServerType::Resource*>      resources;
+    std::vector<ServerType::ResTemplate*>   resTemplates;
+
     public:
         Server(ServerArgs&& args, Transport& transport);
 
         void addPrompt(ServerType::Prompt& prompt);
+        void addTool(ServerType::Tool& tool);
         void addResource(ServerType::Resource& resource);
+        void addResTemplate(ServerType::ResTemplate& resTemplate);
 
     private:
         std::optional<Json::Capability> buildCapabilityPrompt() const;

@@ -79,7 +79,7 @@ struct ResourceTemplate
     OptMetaObject               _meta;
 };
 using ResourceTemplates = std::vector<ResourceTemplate>;
-using RefResourceTemplates = std::reference_wrapper<ResourceTemplates>;
+using RefResourceTemplates = std::vector<std::reference_wrapper<ResourceTemplate>>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listresourcetemplatesresult
 struct ListResourceTemplatesResult

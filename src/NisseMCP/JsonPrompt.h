@@ -158,7 +158,7 @@ struct PromptList
     using Request           = PaginatedRequestParams;
     using Response          = ListPromptsResult;
     using ClientResponse    = ListPromptsResultDecode;
-    using List     = Prompt;
+    using List              = Prompt;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#prompts%2Fget

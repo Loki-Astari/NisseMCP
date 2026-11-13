@@ -43,6 +43,18 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     {
         transport.sendResponse(getList<Json::PromptList, ServerType::Prompt>(param, prompts));
     });
+    addAction<Json::ToolList>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::ToolList>& transport)
+    {
+        transport.sendResponse(getList<Json::ToolList, ServerType::Tool>(param, tools));
+    });
+    addAction<Json::ResourceList>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::ResourceList>& transport)
+    {
+        transport.sendResponse(getList<Json::ResourceList, ServerType::Resource>(param, resources));
+    });
+    addAction<Json::ResourceTemplatesList>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::ResourceTemplatesList>& transport)
+    {
+        transport.sendResponse(getList<Json::ResourceTemplatesList, ServerType::ResTemplate>(param, resTemplates));
+    });
 
     addAction<Json::PromptGet>([&](Json::GetPromptRequestParams&& param, ActionTransport<Json::PromptGet>& transport)
     {
@@ -55,11 +67,6 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         transport.sendResponse(Json::GetPromptResult{{}, Json::ResultType::complete, prompt.description, prompt.execute(param.arguments.value())});
     });
 
-    addAction<Json::ResourceList>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::ResourceList>& transport)
-    {
-        transport.sendResponse(getList<Json::ResourceList, ServerType::Resource>(param, resources));
-    });
-
 }
 
 void Server::addPrompt(ServerType::Prompt& prompt)
@@ -70,9 +77,25 @@ void Server::addPrompt(ServerType::Prompt& prompt)
     }
 }
 
-void Server::addResource(ServerType::Resource& prompt)
+void Server::addTool(ServerType::Tool& tool)
 {
-    resources.emplace_back(&prompt);
+    tools.emplace_back(&tool);
+    if (args.promptUpdateNotify && isRunning()) {
+        transport.sendNotification<Json::PromptListChangedNotification>(Json::NotificationParams{});
+    }
+}
+
+void Server::addResource(ServerType::Resource& resource)
+{
+    resources.emplace_back(&resource);
+    if (args.resourceUpdateNotify && isRunning()) {
+        transport.sendNotification<Json::ResourceListChangedNotification>(Json::NotificationParams{});
+    }
+}
+
+void Server::addResTemplate(ServerType::ResTemplate& resTemplate)
+{
+    resTemplates.emplace_back(&resTemplate);
     if (args.resourceUpdateNotify && isRunning()) {
         transport.sendNotification<Json::ResourceListChangedNotification>(Json::NotificationParams{});
     }
