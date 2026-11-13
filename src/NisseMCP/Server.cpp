@@ -55,9 +55,9 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         transport.sendResponse(Json::GetPromptResult{{}, Json::ResultType::complete, prompt.description, prompt.execute(param.arguments.value())});
     });
 
-    addAction<Json::ListResourcesRequest>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::ListResourcesRequest>& transport)
+    addAction<Json::ResourceList>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::ResourceList>& transport)
     {
-        transport.sendResponse(getList<Json::ListResourcesRequest, ServerType::Resource>(param, resources));
+        transport.sendResponse(getList<Json::ResourceList, ServerType::Resource>(param, resources));
     });
 
 }

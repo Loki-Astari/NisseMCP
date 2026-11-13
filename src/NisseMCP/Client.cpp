@@ -236,7 +236,7 @@ void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptStr
 
 void Client::retrieveFromServerResourceList(std::function<void()>&& followup, OptString cursor)
 {
-    transport.sendRequest<Json::ListResourcesRequest>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListResourcesResultDecode&& response) mutable
+    transport.sendRequest<Json::ResourceList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListResourcesResultDecode&& response) mutable
     {
         if (response.resultType != Json::ResultType::complete) {
             // Error

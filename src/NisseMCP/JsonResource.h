@@ -125,7 +125,7 @@ struct SubscriptionsListenResult
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Flist
-struct ListResourcesRequest
+struct ResourceList
 {
     static std::string const method;
     using Request           = PaginatedRequestParams;
@@ -135,7 +135,7 @@ struct ListResourcesRequest
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Fread
-struct ReadResourceRequest
+struct ResourceRead
 {
     static std::string const method;
     using Request           = ReadResourceRequestParams;
@@ -143,7 +143,7 @@ struct ReadResourceRequest
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Ftemplates%2Flist
-struct ListResourceTemplatesRequest
+struct ResourceTemplatesList
 {
     static std::string const method;
     using Request           = PaginatedRequestParams;
@@ -158,7 +158,7 @@ struct ResourceListChangedNotification
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#subscriptionslistenrequest
-struct SubscriptionsListenRequest
+struct SubscriptionsListen
 {
     static std::string const method;
     using Request           = SubscriptionsListenRequestParams;
