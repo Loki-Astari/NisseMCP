@@ -23,34 +23,51 @@ namespace ThorsAnvil::Nisse::MCP
 {
 
 class Client;
+class ClientArgsBuilder;
 class ClientArgs
 {
     friend class Client;
+    friend class ClientArgsBuilder;
     Type                type = Type::Invalid;
     std::string         appPath;
     Strings             appArgs;
-    std::string_view    host;
+    std::string         host;
     int                 port;
-    std::string_view    token;
+    std::string         token;
 
     Versions            supportedVersions;
-    bool                autoUpdateExpiredCache;
+    bool                autoUpdateExpiredCache  = true;
 
+    ClientArgs(Type type)
+        : type(type)
+    {}
     public:
-        ClientArgs(std::initializer_list<Version> versions, std::string_view appPath, std::initializer_list<std::string> arguments)
-            : appPath{std::move(appPath)}
-            , appArgs{arguments}
-            , supportedVersions(versions)
-            , autoUpdateExpiredCache{true}
+        ClientArgs& operator=(ClientArgs&&) = default;
+        ClientArgs(ClientArgs&&)            = default;
+        ClientArgs()
+            : ClientArgs(Type::Invalid)
         {}
-        ClientArgs(std::initializer_list<Version> versions, std::string host, int port, std::string_view token)
-            : host{std::move(host)}
-            , port{port}
-            , token{std::move(token)}
-            , supportedVersions(versions)
-            , autoUpdateExpiredCache{true}
-        {}
-        ClientArgs&& disableAutoUpdate()            {autoUpdateExpiredCache = false;return std::move(*this);}
+};
+using VersionL = std::initializer_list<Version>;
+class ClientArgsBuilder
+{
+    ClientArgs  output;
+    public:
+        ClientArgsBuilder() = default;
+        ClientArgsBuilder&& setApp(std::string_view app, StringsIL args)    {output.type = Type::Local;output.appPath = app; output.appArgs = args;return std::move(*this);}
+        ClientArgsBuilder&& appendArgs(StringsIL args)                      {std::copy(std::begin(args), std::end(args), std::back_inserter(output.appArgs));return std::move(*this);}
+        ClientArgsBuilder&& setService(std::string_view host, int port, std::string_view token)    {output.type = Type::Server;output.host = host; output.port = port; output.token = token; return std::move(*this);}
+
+        ClientArgsBuilder&& addVersion(Version versions)            {output.supportedVersions.emplace_back(versions);   return std::move(*this);}
+        ClientArgsBuilder&& addVersion(VersionL versions)           {std::copy(std::begin(versions), std::end(versions), std::back_inserter(output.supportedVersions));  return std::move(*this);}
+        ClientArgsBuilder&& disableAutoUpdate()                     {output.autoUpdateExpiredCache = false;return std::move(*this);}
+        ClientArgs&& build()
+        {
+            if (output.type == Type::Invalid) {
+                throw std::runtime_error("Invalid Type");
+            }
+            return std::move(output);
+        }
 };
 
 // For simplicity this Client is designed for a single use scenarios.

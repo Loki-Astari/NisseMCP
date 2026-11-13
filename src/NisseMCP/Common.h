@@ -18,6 +18,8 @@ namespace ThorsAnvil::Nisse::MCP
 
     using OptString     = std::optional<std::string>;
     using Strings       = std::vector<std::string>;
+    using StringsIL     = std::initializer_list<std::string>;
+    using StringViews   = std::vector<std::string_view>;
     using OptStrings    = std::optional<Strings>;
     using OptStringView = std::optional<std::string_view>;
     using OptBool       = std::optional<bool>;

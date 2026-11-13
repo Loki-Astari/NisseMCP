@@ -3,7 +3,7 @@
 
 #include "NisseMCP/Server.h"
 
-class PlanVacationPrompt: public ThorsAnvil::Nisse::MCP::Prompt
+class PlanVacationPrompt: public ThorsAnvil::Nisse::MCP::ServerType::Prompt
 {
     public:
         PlanVacationPrompt();
