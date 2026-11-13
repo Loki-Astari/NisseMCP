@@ -24,7 +24,7 @@ namespace ThorsAnvil::Nisse::MCP
 {
 
 template<typename Response>
-using ResponseCB    = std::function<void(Response const&)>;
+using ResponseCB    = std::function<void(Response&&)>;
 using ResponseFunc  = std::function<void(std::string_view)>;
 using ResponseMap   = std::map<long, ResponseFunc>;
 using ActionFunc    = std::function<void(OptSerializableId const&, std::string_view)>;
@@ -112,7 +112,7 @@ class Transport
                     }
                     try
                     {
-                        action(response);
+                        action(std::move(response));
                     }
                     catch (std::exception const& e)
                     {

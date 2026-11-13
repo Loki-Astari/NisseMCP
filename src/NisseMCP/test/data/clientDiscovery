@@ -1,9 +1,41 @@
 #!/bin/bash
 
+# Input Parameters:
+#   1:      Version: deafault => [<List of all valid versions>]
+#   2:      Empty (no prompts   on server), or true|false => prompts available the true or false indicate listChanged updates.
+#   3:      Empty (no tools     on server), or true|false => tools   available the true or false indicate listChanged updates.
+#   4:      Empty (no resources on server), or true|false Empty or true|false true|false  the second value is used for subscriptions the first listChanged.
+#   5:      ResultType:  Empty use default => "complete"
+#   6:      CacheScope:  Empty use default => "public"
+#
+# If Prompts are available
+#           Empty:      Send one PrompListResult no "nextCursor" (3 Prompts)
+#           number:     Sends "number" PronmptListResult results with "nextCursor" set followed by one with no "nextCursor" ((5 * number) + 3 prompts)
+# Second Value is used to respond to a getPrompt(true) call after the constructor
+#
+# If Resources are available
+#           Empty:      Send one ResourceListResult no "nextCursor" (3 Prompts)
+#           number:     Sends "number" ResourceListResult results with "nextCursor" set followed by one with no "nextCursor" ((5 * number) + 3 prompts)
+# Second Value is used to respond to a getResources(true) call after the constructor
+#
+
+getId() {
+    # echo "Getting ID" >&2
+    line=""
+    while [[ ${line} == "" ]]; do
+        read line 2> /dev/null || true
+    done
+    id=$(echo ${line} | jq .id)
+    # echo "ID: ${id}  L>${line}<" >&2
+    # echo >&2
+    echo ${id}
+}
+
 defVersion='"2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"'
 version=${1:-${defVersion}}
 shift
 
+nextPromptId=1
 prompts=''
 promptsSuffix=''
 tools=''
@@ -55,15 +87,232 @@ capability='{'${prompts}${promptsSuffix}${tools}${toolsSuffix}${resources}'}'
 # echo "V: ${version}"    >&2
 # echo "C: ${capability}" >&2
 
-read line
-# echo "L: ${line}"       >&2
+id=$(getId)
 
-if [[ ${line} == "" ]]; then
-    id=1
-else
-    id=$(echo ${line} | jq .id)
-fi
-# echo "I: ${id}"         >&2
-
-echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}' >&2
+# echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}' >&2
 echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resultType":"'${resultType}'","supportedVersions":['${version}'],"capabilities":'${capability}',"instructions":"This is a test server dont do anything","ttlMs":60000,"cacheScope":"'${cacheScope}'","_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"}}}}'
+
+GetIcons() {
+    local pName=$1
+    local count=$2
+    local prefix=""
+
+    for (( loop=1; loop<=count; loop++ )); do
+        echo -n ${prefix}'{"src":"'${pName}'I'${loop}'","mimeType":"a/a'${loop}'","sizes":["1","2","3"],"theme":"dark"}'
+        prefix=','
+    done
+}
+GetArgs() {
+    local pName=$1
+    local count=$2
+    local prefix=""
+
+    for (( loop=1; loop<=count; loop++ )); do
+        echo -n ${prefix}'{"name":"'${pName}'A'${loop}'","title":"'${pName}'A'${loop}'-T","description":"'${pName}'A'${loop}'-D","required":true}'
+        prefix=','
+    done
+}
+# Result is returned in the global 'prompt' (not via stdout) so that it
+# runs in the current shell and updates to 'nextPromptId' persist.
+GetPrompt() {
+    local pName=$1
+    local count=$2
+    local prefix=""
+    local loop
+    prompt=''
+
+    for (( loop=1; loop<=count; loop++ )); do
+        local name="${pName}${nextPromptId}"
+        local arguments=$(GetArgs ${name} ${3})
+        local icons=$(GetIcons ${name} ${4})
+        prompt+=${prefix}'{"name":"'${name}'","title":"'${name}'-Title","description":"'${name}'-Description","arguments":['${arguments}'],"icons":['${icons}']}'
+        prefix=','
+        nextPromptId=$(( nextPromptId + 1 ))
+    done
+}
+
+GetPromptList() {
+
+    for (( loop=0; loop<blocks; loop++ )); do
+
+        id=$(getId)
+        GetPrompt P 5 1 1
+
+        # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
+        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
+    done
+
+    id=$(getId)
+    GetPrompt P 3 3 3
+
+    # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
+    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"prompts":['${prompt}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
+}
+
+if [[ ${prompts} != "" ]]; then
+
+    blocks=0
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+    fi
+    shift
+    # Always Call this as it will be requested with the Discovery
+    GetPromptList ${blocks}
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+        # Conditionally call this as we are testing a forced extra retrieval of prompt information.
+        GetPromptList ${blocks}
+    fi
+    shift
+fi
+
+# Result is returned in the global 'resource' (not via stdout) so that it
+# runs in the current shell and updates to 'nextPromptId' persist.
+GetTool() {
+    local pName=$1
+    local count=$2
+    local prefix=""
+    local loop
+    tool=''
+
+    for (( loop=1; loop<=count; loop++ )); do
+        local name="${pName}${nextPromptId}"
+        local icons=$(GetIcons ${name} ${4})
+        tool+=${prefix}'{"name":"'${name}'","title":"'${name}'-Title","description":"'${name}'-Description","icons":['${icons}']}'
+        prefix=','
+        nextPromptId=$(( nextPromptId + 1 ))
+    done
+}
+GetToolList() {
+
+    for (( loop=0; loop<blocks; loop++ )); do
+
+        id=$(getId)
+        GetTool P 5 1 1
+
+        # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"tools":['${tool}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
+        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"tools":['${tool}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
+    done
+
+    id=$(getId)
+    GetTool P 3 3 3
+
+    # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"tools":['${tool}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
+    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"tools":['${tool}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
+}
+
+if [[ ${tools} != "" ]]; then
+
+    blocks=0
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+    fi
+    shift
+    # Always Call this as it will be requested with the Discovery
+    GetToolList ${blocks}
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+        # Conditionally call this as we are testing a forced extra retrieval of prompt information.
+        GetToolList ${blocks}
+    fi
+    shift
+fi
+
+# Result is returned in the global 'resource' (not via stdout) so that it
+# runs in the current shell and updates to 'nextPromptId' persist.
+GetResource() {
+    local pName=$1
+    local count=$2
+    local prefix=""
+    local loop
+    resource=''
+
+    for (( loop=1; loop<=count; loop++ )); do
+        local name="${pName}${nextPromptId}"
+        local icons=$(GetIcons ${name} ${4})
+        resource+=${prefix}'{"name":"'${name}'","uri":"file://Data'${name}'.txt","title":"'${name}'-Title","description":"'${name}'-Description","icons":['${icons}']}'
+        prefix=','
+        nextPromptId=$(( nextPromptId + 1 ))
+    done
+}
+# Result is returned in the global 'resource' (not via stdout) so that it
+# runs in the current shell and updates to 'nextPromptId' persist.
+GetResTemplate() {
+    local pName=$1
+    local count=$2
+    local prefix=""
+    local loop
+    resTemplate=''
+
+    for (( loop=1; loop<=count; loop++ )); do
+        local name="${pName}${nextPromptId}"
+        local icons=$(GetIcons ${name} ${4})
+        resTemplate+=${prefix}'{"name":"'${name}'","uriTemplate":"file://Data'${name}'.txt","title":"'${name}'-Title","description":"'${name}'-Description","icons":['${icons}']}'
+        prefix=','
+        nextPromptId=$(( nextPromptId + 1 ))
+    done
+}
+GetResourceList() {
+
+    local blocks=$1
+    local doTemp=$2
+
+    echo >&2
+    echo >&2
+    echo >&2
+    echo "B ${blocks}   DT: ${doTemp}" >&2
+    echo >&2
+    echo >&2
+    echo >&2
+
+    for (( loop=0; loop<blocks; loop++ )); do
+
+        id=$(getId)
+        GetResource P 5 1 1
+        if [[ ${doTemp} != "" ]]; then
+            echo "Get Temp L" >&2
+            idT=$(getId)
+            GetResTemplate P 5 1 1
+        fi
+
+        # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
+        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
+        if [[ ${doTemp} != "" ]]; then
+            echo "Get Temp P" >&2
+            echo '{"jsonrpc":"2.0","id":'${idT}',"result":{"resourceTemplates":['${resTemplate}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
+        fi
+    done
+
+    id=$(getId)
+    GetResource P 3 3 3
+    if [[ ${doTemp} != "" ]]; then
+        echo "Get Temp A" >&2
+        idT=$(getId)
+        GetResTemplate P 3 3 3
+    fi
+
+    # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
+    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
+    if [[ ${doTemp} != "" ]]; then
+        echo "Get Temp B" >&2
+        echo '{"jsonrpc":"2.0","id":'${idT}',"result":{"resourceTemplates":['${resTemplate}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
+    fi
+}
+
+if [[ ${resources} != "" ]]; then
+
+    blocks=0
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+    fi
+    shift
+    # Always Call this as it will be requested with the Discovery
+    GetResourceList ${blocks} "Temp"
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+        # Conditionally call this as we are testing a forced extra retrieval of prompt information.
+        GetResourceList ${blocks}
+    fi
+    shift
+fi
+

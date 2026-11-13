@@ -41,28 +41,28 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
 
     addAction<Json::PromptList>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::PromptList>& transport)
     {
-        transport.sendResponse(getList<Json::PromptList, Prompt>(param, prompts));
+        transport.sendResponse(getList<Json::PromptList, ServerType::Prompt>(param, prompts));
     });
 
     addAction<Json::PromptGet>([&](Json::GetPromptRequestParams&& param, ActionTransport<Json::PromptGet>& transport)
     {
-        auto find = std::find_if(std::begin(prompts), std::end(prompts), [&](Prompt const* prompt){return prompt->name == param.name;});
+        auto find = std::find_if(std::begin(prompts), std::end(prompts), [&](ServerType::Prompt const* prompt){return prompt->name == param.name;});
         if (find == std::end(prompts)) {
             // Error;
             // TODO transport.sendError
         }
-        Prompt& prompt = *(*find);
+        ServerType::Prompt& prompt = *(*find);
         transport.sendResponse(Json::GetPromptResult{{}, Json::ResultType::complete, prompt.description, prompt.execute(param.arguments.value())});
     });
 
-    addAction<Json::ListResourcesRequest>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::ListResourcesRequest>& transport)
+    addAction<Json::ResourceList>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::ResourceList>& transport)
     {
-        transport.sendResponse(getList<Json::ListResourcesRequest, Resource>(param, resources));
+        transport.sendResponse(getList<Json::ResourceList, ServerType::Resource>(param, resources));
     });
 
 }
 
-void Server::addPrompt(Prompt& prompt)
+void Server::addPrompt(ServerType::Prompt& prompt)
 {
     prompts.emplace_back(&prompt);
     if (args.promptUpdateNotify && isRunning()) {
@@ -70,7 +70,7 @@ void Server::addPrompt(Prompt& prompt)
     }
 }
 
-void Server::addResource(Resource& prompt)
+void Server::addResource(ServerType::Resource& prompt)
 {
     resources.emplace_back(&prompt);
     if (args.resourceUpdateNotify && isRunning()) {
