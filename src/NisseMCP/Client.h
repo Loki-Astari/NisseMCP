@@ -8,6 +8,7 @@
 
 #include "JsonDiscovery.h"
 #include "JsonPrompt.h"
+#include "JsonResource.h"
 
 #include "ThorsSocket/SocketStream.h"
 
@@ -99,6 +100,42 @@ struct Prompt
     }
 };
 using Prompts = std::vector<Prompt>;
+struct Resource
+{
+    Json::Icons                 icons;
+    std::string                 name;
+    std::string                 title;
+    std::string                 uri;
+    std::string                 description;
+    std::string                 mimeType;
+    Json::Annotations           annotations;
+    long                        size;
+
+    Resource(Json::Resource&& from)
+        : name{std::move(from.name)}
+        , uri{std::move(from.uri)}
+    {
+        if (from.icons.has_value()) {
+            icons = std::move(from.icons.value());
+        }
+        if (from.title.has_value()) {
+            title = std::move(from.title.value());
+        }
+        if (from.description.has_value()) {
+            description = std::move(from.description.value());
+        }
+        if (from.mimeType.has_value()) {
+            mimeType = std::move(from.mimeType.value());
+        }
+        if (from.annotations.has_value()) {
+            annotations = std::move(from.annotations.value());
+        }
+        if (from.size.has_value()) {
+            size = std::move(from.size.value());
+        }
+    }
+};
+using Resources = std::vector<Resource>;
 }
 
 enum CahceState {Discovered, DiscoveredButOutdated};
@@ -130,6 +167,7 @@ class Client
 
     ClientType::ServerInfo      serverInfo;
     ClientType::Prompts         prompts;
+    ClientType::Resources       resources;
     ClientFailState             state;
 
     public:
@@ -141,10 +179,12 @@ class Client
         // Const verions of getters simply return reference to the data.
         ClientType::ServerInfo const&   getServerInfo()               const   {return serverInfo;}
         ClientType::Prompts const&      getPrompts()                  const   {return prompts;}
+        ClientType::Resources const&    getResources()                const   {return resources;}
         // Note the non-const version has a parameter so you can't accidentally call it expecting the const version.
         // But they may also retrieve the data from the server.
-        ClientType::ServerInfo const&   getServerInfo(bool force)             {if (force || cacheExpired(Discovery))  {retrieveFromServer(Discovery);}return serverInfo;}
-        ClientType::Prompts const&      getPrompts(bool force)                {if (force || cacheExpired(PromptList)) {prompts.clear();retrieveFromServer(PromptList);}  return prompts;}
+        ClientType::ServerInfo const&   getServerInfo(bool force)             {if (force || cacheExpired(Discovery))    {retrieveFromServer(Discovery);}                        return serverInfo;}
+        ClientType::Prompts const&      getPrompts(bool force)                {if (force || cacheExpired(PromptList))   {prompts.clear();retrieveFromServer(PromptList);}       return prompts;}
+        ClientType::Resources const&    getResources(bool force)              {if (force || cacheExpired(ResourceList)) {resources.clear();retrieveFromServer(ResourceList);}   return resources;}
 
         // sync retrieval TODO
         void retrieveFromServer(CachedData data);

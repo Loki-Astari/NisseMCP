@@ -35,6 +35,16 @@ struct ListResourcesResult
     OptResultMetaObject         _meta;
     // TODO [key: string]: unknown;
 };
+struct ListResourcesResultDecode
+{
+    Resources                   resources;
+    ResultType                  resultType;
+    OptString                   nextCursor;
+    CacheScope                  cacheScope;
+    long                        ttlMs;
+    OptResultMetaObject         _meta;
+    // TODO [key: string]: unknown;
+};
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#readresourcerequestparams
 struct ReadResourceRequestParams
@@ -118,46 +128,48 @@ struct SubscriptionsListenResult
 struct ListResourcesRequest
 {
     static std::string const method;
-    using Request  = PaginatedRequestParams;
-    using Response = ListResourcesResult;
-    using List     = Resource;
+    using Request           = PaginatedRequestParams;
+    using Response          = ListResourcesResult;
+    using ClientResponse    = ListResourcesResultDecode;
+    using List              = Resource;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Fread
 struct ReadResourceRequest
 {
     static std::string const method;
-    using Request  = ReadResourceRequestParams;
-    using Response = ReadResourceResult; // or InputRequiredResult
+    using Request           = ReadResourceRequestParams;
+    using Response          = ReadResourceResult; // or InputRequiredResult
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Ftemplates%2Flist
 struct ListResourceTemplatesRequest
 {
     static std::string const method;
-    using Request  = PaginatedRequestParams;
-    using Response = ListResourceTemplatesResult;
+    using Request           = PaginatedRequestParams;
+    using Response          = ListResourceTemplatesResult;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#notifications%2Fresources%2Flist_changed
 struct ResourceListChangedNotification
 {
     static std::string const method;
-    using Request  = NotificationParams;
+    using Request           = NotificationParams;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#subscriptionslistenrequest
 struct SubscriptionsListenRequest
 {
     static std::string const method;
-    using Request  = SubscriptionsListenRequestParams;
-    using Response = SubscriptionsListenResult;
+    using Request           = SubscriptionsListenRequestParams;
+    using Response          = SubscriptionsListenResult;
 };
 
 }
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Resource,                            icons, name, title, uri, description, mimeType, annotations, size, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourcesResult,                 _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourcesResultDecode,           _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ReadResourceRequestParams,           _meta, inputResponses, requestState, uri);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ReadResourceResult,                  _meta, resultType, ttlMs, cacheScope, contents);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResourceTemplate,                    icons, name, title, uriTemplate, description, mimeType, annotations, _meta);

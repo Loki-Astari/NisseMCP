@@ -11,6 +11,8 @@ ThorsAnvil::ThorsSocket::SocketStream Client::buildApplication(ClientArgs& args)
         // Create the appropriate stream (Connected to an application)
         return ThorsAnvil::ThorsSocket::SocketStream{ThorsAnvil::ThorsSocket::ExecutableFile{args.appPath, args.appArgs}};
     }
+    args.port = 5;
+    args.type = Type::Local;
     throw std::runtime_error("Only support local application");
 }
 
@@ -232,8 +234,31 @@ void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptStr
     doWork.detach();
 }
 
-void Client::retrieveFromServerResourceList(std::function<void()>&& followup, OptString /*cursor*/)
+void Client::retrieveFromServerResourceList(std::function<void()>&& followup, OptString cursor)
 {
-    std::thread doWork{[cb = std::move(followup)](){try {cb();}catch (...){}}};
-    doWork.detach();
+    transport.sendRequest<Json::ListResourcesRequest>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListResourcesResultDecode&& response) mutable
+    {
+        if (response.resultType != Json::ResultType::complete) {
+            // Error
+            // TODO: If the resultType is asking for user Input then we need to get info from the user
+            //       and call again providing the inputs required.
+            state = ResultTypeNotComplete;
+            followup();
+            return;
+        }
+        if (response.cacheScope != Json::CacheScope::Public) {
+            // ????
+            // TODO: Handle Private context
+            //       This is a future todo.
+        }
+        cacheState[ResourceList].expires = std::chrono::system_clock::now() + std::chrono::milliseconds{response.ttlMs};
+        std::move(std::begin(response.resources), std::end(response.resources), std::back_inserter(resources));
+
+        if (response.nextCursor.has_value()) {
+            retrieveFromServerResourceList(std::move(followup), response.nextCursor.value());
+        }
+        else {
+            followup();
+        }
+    });
 }

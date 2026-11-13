@@ -10,7 +10,13 @@
 #
 # If Prompts are available
 #           Empty:      Send one PrompListResult no "nextCursor" (3 Prompts)
-#           number:     Sends "number" PronmptList results with "nextCursor" set followied by one with no "nextCursor" ((5 * number) + 3 prompts)
+#           number:     Sends "number" PronmptListResult results with "nextCursor" set followed by one with no "nextCursor" ((5 * number) + 3 prompts)
+# Second Value is used to respond to a getPrompt(true) call after the constructor
+#
+# If Resources are available
+#           Empty:      Send one ResourceListResult no "nextCursor" (3 Prompts)
+#           number:     Sends "number" ResourceListResult results with "nextCursor" set followed by one with no "nextCursor" ((5 * number) + 3 prompts)
+# Second Value is used to respond to a getResources(true) call after the constructor
 #
 
 getId() {
@@ -127,7 +133,7 @@ GetPrompt() {
 }
 
 GetPromptList() {
-    echo "Blocks: ${blocks} =========== >>>> " >&2
+    echo "Prompt Blocks: ${blocks} =========== >>>> " >&2
 
     for (( loop=0; loop<blocks; loop++ )); do
 
@@ -158,6 +164,60 @@ if [[ ${prompts} != "" ]]; then
         blocks=${1}
         # Conditionally call this as we are testing a forced extra retrieval of prompt information.
         GetPromptList ${blocks}
+    fi
+    shift
+fi
+
+# Result is returned in the global 'resource' (not via stdout) so that it
+# runs in the current shell and updates to 'nextPromptId' persist.
+GetResource() {
+    local pName=$1
+    local count=$2
+    local prefix=""
+    local loop
+    resources=''
+    echo "Start: ${nextPromptId}" >&2
+
+    for (( loop=1; loop<=count; loop++ )); do
+        local name="${pName}${nextPromptId}"
+        local icons=$(GetIcons ${name} ${4})
+        resources+=${prefix}'{"name":"'${name}'","uri":"file://Data'${name}'.txt","title":"'${name}'-Title","description":"'${name}'-Description","icons":['${icons}']}'
+        prefix=','
+        nextPromptId=$(( nextPromptId + 1 ))
+    done
+}
+GetResourceList() {
+    echo "Resource Blocks: ${blocks} =========== >>>> " >&2
+
+    for (( loop=0; loop<blocks; loop++ )); do
+
+        id=$(getId)
+        GetResource P 5 1 1
+
+        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resources}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
+        echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resources}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
+    done
+
+    id=$(getId)
+    GetResource P 3 3 3
+
+    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resources}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
+    echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resources}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
+}
+
+if [[ ${resources} != "" ]]; then
+
+    blocks=0
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+    fi
+    shift
+    # Always Call this as it will be requested with the Discovery
+    GetResourceList ${blocks}
+    if [[ ${1} != "" ]]; then
+        blocks=${1}
+        # Conditionally call this as we are testing a forced extra retrieval of prompt information.
+        GetResourceList ${blocks}
     fi
     shift
 fi
