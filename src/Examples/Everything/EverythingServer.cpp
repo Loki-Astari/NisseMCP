@@ -12,4 +12,5 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addPrompt(promptArgs);
     addPrompt(promptCompletion);
     addPrompt(promptResource);
+    addPrompt(promptSimple);
 }
