@@ -1,16 +1,12 @@
 #include "PromptArgs.h"
+#include "Utility.h"
 #include "NisseMCP/JsonCommon.h"
-#include "ThorsCrypto/base64.h"
 
 using namespace std::string_view_literals;
 
 std::string_view constexpr lightThemeStroke = "#1F2937"sv;  /** Stroke colour of the variant drawn for a light background. */
 std::string_view constexpr darkThemeStroke  = "#F9FAFB"sv;  /** Stroke colour of the variant drawn for a dark background. */
 
-std::string base64Encode(std::string_view bytes)
-{
-    return std::string(ThorsAnvil::Crypto::make_encode64(std::begin(bytes)), ThorsAnvil::Crypto::make_encode64(std::end(bytes)));
-}
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/server/icons.ts#L29C42-L36C44
 MCP::Json::Icons themedIcons(std::string_view glyph)

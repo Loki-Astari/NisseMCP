@@ -23,9 +23,8 @@ PromptCompletion::PromptCompletion()
 
 MCP::Json::PromptMessages PromptCompletion::execute(MCP::Json::ArgumentValues const& arguments)
 {
-    static std::string constexpr locationDefault = "London"s;
-    std::string_view name = getOrDefault(arguments, "location", locationDefault);
-    std::string_view department = getOrDefault(arguments, "location", locationDefault);
+    std::string_view name = getOrDefault(arguments, "location", "");
+    std::string_view department = getOrDefault(arguments, "location", "");
     return {
                 {MCP::Json::Role::user, MCP::Json::TextContent{.text = std::format("Please promote {} to the head of the {} team", name, department)}}
            };
