@@ -2,12 +2,14 @@
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_SERVER_H
 
 #include "NisseMCP/Server.h"
+#include "PromptArgs.h"
 
 // Copy of the Everything server:
 //    https://github.com/modelcontextprotocol/servers/tree/main/src/everything
 
 class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
 {
+    PromptArgs      promptArgs;
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);
 };
