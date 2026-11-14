@@ -71,14 +71,35 @@ struct ResultMetaObject
 using OptResultMetaObject = std::optional<ResultMetaObject>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#clientcapabilities
+using JSONObject = ThorsAnvil::Serialize::AnyBlock;
+using OptJSONObject = std::optional<JSONObject>;
+using MapJSONObject = std::map<std::string, JSONObject>;
+using OptMapJSONObject = std::optional<MapJSONObject>;
+using Roots = std::map<std::string, JSONObject>;
+using OptRoots = std::optional<Roots>;
+
+struct Sampling
+{
+    OptJSONObject               context;
+    OptJSONObject               tools;
+};
+using OptSampling = std::optional<Sampling>;
+
+struct Elicitation
+{
+    OptJSONObject               form;
+    OptJSONObject               url;
+};
+using OptElicitation = std::optional<Elicitation>;
+
 struct ClientCapabilities
 {
     // TODO
-    // experimental?    { [key: string]: JSONObject };
-    // roots?           {};
-    // sampling?        { context?: JSONObject; tools?: JSONObject };
-    // elicitation?     { form?: JSONObject; url?: JSONObject };
-    // extensions?      { [key: string]: JSONObject };
+    OptMapJSONObject            experimental;       // experimental?    { [key: string]: JSONObject };
+    OptRoots                    roots;              // roots?           {};
+    OptSampling                 sampling;           // sampling?        { context?: JSONObject; tools?: JSONObject };
+    OptElicitation              elicitation;        // elicitation?     { form?: JSONObject; url?: JSONObject };
+    OptMapJSONObject            extensions;         // extensions?      { [key: string]: JSONObject };
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#requestmetaobject
@@ -150,7 +171,9 @@ ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Json::CacheScope,                
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Icon,                        src, mimeType, sizes, theme);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Implementation,              icons, name, title, version, description, websiteUrl);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ClientCapabilities);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Sampling,                    context, tools);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Elicitation,                 form, url);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ClientCapabilities,          experimental, roots, sampling, elicitation, extensions);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestMetaObject,           progressToken, protocolVersion, clientInfo, clientCapabilities, logLevel);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PaginatedRequestParams,      _meta, cursor);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResultMetaObject,            serverInfo);
