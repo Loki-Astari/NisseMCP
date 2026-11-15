@@ -3,7 +3,7 @@
 #include "Utility.h"
 #include "NisseMCP/JsonCommon.h"
 
-using namespace std::string_literals;
+using namespace std::string_view_literals;
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/prompts/completions.ts
 //   TODO: This Prompt is supposed to support completions.
@@ -16,15 +16,15 @@ PromptCompletion::PromptCompletion()
     icons = promptIcons;
 
     arguments = {
-                    {.name = "department", .description = "Choose the department"},
-                    {.name = "name", .description = "Choose a team member to lead the selected department."}
+                    {.name = "department", .description = "Choose the department", .required = true},
+                    {.name = "name", .description = "Choose a team member to lead the selected department.", .required = true}
                 };
 }
 
 MCP::Json::PromptMessages PromptCompletion::execute(MCP::Json::ArgumentValues const& arguments)
 {
-    std::string_view name = getOrDefault(arguments, "location", "");
-    std::string_view department = getOrDefault(arguments, "location", "");
+    std::string_view department = getOrDefault(arguments, "department", ""sv);
+    std::string_view name = getOrDefault(arguments, "name", ""sv);
     return {
                 {MCP::Json::Role::user, MCP::Json::TextContent{.text = std::format("Please promote {} to the head of the {} team", name, department)}}
            };

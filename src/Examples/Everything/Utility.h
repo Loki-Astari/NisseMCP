@@ -5,8 +5,8 @@
 #include <string>
 #include "ThorsCrypto/base64.h"
 
-template<typename Map, typename Key>
-auto getOrDefault(Map const& m, Key const& k, typename Map::mapped_type const& defaultValue) -> typename Map::mapped_type const&
+template<typename Map, typename Key, typename Default>
+Default getOrDefault(Map const& m, Key const& k, Default defaultValue)
 {
     auto find = m.find(k);
     if (find != std::end(m)) {

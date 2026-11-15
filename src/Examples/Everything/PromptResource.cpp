@@ -30,7 +30,7 @@ MCP::Json::TextBlobResourceContent textResource(URL uri, int resourceId)
     return {
                 .uri = uri.toString(),
                 .mimeType = "text/plain",
-                .text = std::format("Resource {}: This is a plaintext resource created at {}", resourceId, timestamp)
+                .text = std::format("Resource {}: This is a plaintext resource created at {:%FT%TZ}", resourceId, timestamp)
            };
 }
 MCP::Json::TextBlobResourceContent blobResource(URL uri, int resourceId)
@@ -38,8 +38,8 @@ MCP::Json::TextBlobResourceContent blobResource(URL uri, int resourceId)
     auto timestamp = std::chrono::system_clock::now();
     return {
                 .uri = uri.toString(),
-                .mimeType = "text/plain",
-                .blob = base64Encode(std::format("Resource {}: This is a bae64 blob created at {}", resourceId, timestamp))
+                .mimeType = "application/octet-stream",
+                .blob = base64Encode(std::format("Resource {}: This is a base64 blob created at {:%FT%TZ}", resourceId, timestamp))
            };
 }
 
@@ -54,18 +54,18 @@ PromptResource::PromptResource()
     description = "A prompt that includes an embedded resource reference";
 
     arguments = {
-                    {.name = "resourceType"},
-                    {.name = "resourceId"}
+                    {.name = "resourceType", .required = true},
+                    {.name = "resourceId", .required = true}
                 };
 }
 
 MCP::Json::PromptMessages PromptResource::execute(MCP::Json::ArgumentValues const& arguments)
 {
-    std::string_view resourceType = getOrDefault(arguments, "resourceType", "");
+    std::string_view resourceType = getOrDefault(arguments, "resourceType", ""sv);
     if (resourceType != resourceTypeText && resourceType != resourceTypeBlob) {
         throw MCP::MCPInvalidParam{MCP::ErrorMsg{std::format("Invalid resourceType: {}. Must be {} or {}.", resourceType, resourceTypeText, resourceTypeBlob)}};
     }
-    std::string_view resourceIdStr = getOrDefault(arguments, "resourceId", "");
+    std::string_view resourceIdStr = getOrDefault(arguments, "resourceId", ""sv);
     int resourceId = 0;
     auto [ptr, ec] = std::from_chars(resourceIdStr.data(), resourceIdStr.data() + resourceIdStr.size(), resourceId);
     if (ec != std::errc{} || ptr != resourceIdStr.data() + resourceIdStr.size()) {

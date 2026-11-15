@@ -1,0 +1,3 @@
+#!/bin/bash
+
+DYLD_LIBRARY_PATH=/Users/martinyork/Repo/ThorsAnvil/third/NisseMCP/build/lib:/opt/homebrew/lib ./debug/Everything.prog

@@ -3,7 +3,7 @@
 #include "ServerIcons.h"
 #include "NisseMCP/JsonCommon.h"
 
-using namespace std::string_literals;
+using namespace std::string_view_literals;
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/prompts/args.ts
 PromptArgs::PromptArgs()
@@ -14,15 +14,16 @@ PromptArgs::PromptArgs()
     icons = promptIcons;
 
     arguments = {
-                    {.name = "city", .description = "Name of the city"},
+                    {.name = "city", .description = "Name of the city", .required = true},
                     {.name = "state", .description = "Name of the state", .required = false}
                 };
 }
 
 MCP::Json::PromptMessages PromptArgs::execute(MCP::Json::ArgumentValues const& arguments)
 {
-    static std::string constexpr locationDefault = "London"s;
-    std::string_view location = getOrDefault(arguments, "location", locationDefault);
+    std::string_view city  = getOrDefault(arguments, "city", ""sv);
+    std::string_view state = getOrDefault(arguments, "state", ""sv);
+    std::string location = state.empty() ? std::string{city} : std::format("{}, {}", city, state);
     return {
                 {MCP::Json::Role::user, MCP::Json::TextContent{.text = std::format("What's weather in {}?", location)}}
            };
