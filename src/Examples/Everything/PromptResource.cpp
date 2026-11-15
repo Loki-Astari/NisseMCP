@@ -63,13 +63,13 @@ MCP::Json::PromptMessages PromptResource::execute(MCP::Json::ArgumentValues cons
 {
     std::string_view resourceType = getOrDefault(arguments, "resourceType", "");
     if (resourceType != resourceTypeText && resourceType != resourceTypeBlob) {
-        throw std::runtime_error(std::format("Invalid resourceType: {}. Must be {} or {}.", resourceType, resourceTypeText, resourceTypeBlob));
+        throw MCP::MCPInvalidParam{MCP::ErrorMsg{std::format("Invalid resourceType: {}. Must be {} or {}.", resourceType, resourceTypeText, resourceTypeBlob)}};
     }
     std::string_view resourceIdStr = getOrDefault(arguments, "resourceId", "");
     int resourceId = 0;
     auto [ptr, ec] = std::from_chars(resourceIdStr.data(), resourceIdStr.data() + resourceIdStr.size(), resourceId);
     if (ec != std::errc{} || ptr != resourceIdStr.data() + resourceIdStr.size()) {
-        throw std::runtime_error(std::format("Invalid resourceId: {}. Must be a finite positive integer.", resourceIdStr));
+        throw MCP::MCPInvalidParam{MCP::ErrorMsg{std::format("Invalid resourceId: {}. Must be a finite positive integer.", resourceIdStr)}};
     }
     MCP::Json::TextBlobResourceContent resource = resourceType == resourceTypeText ? textResource(textResourceUri(resourceId), resourceId) : blobResource(blobResourceUri(resourceId), resourceId);
     return {

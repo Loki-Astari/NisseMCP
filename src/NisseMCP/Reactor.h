@@ -30,8 +30,7 @@ class ActionTransport
         ~ActionTransport()
         {
             if (id.has_value() && !replied) {
-                ThorsLogError("ThorsAnvil::Nisse::MCP::ActionTransport", "~ActionTransport", "No response was sent to the client. Generating error");
-                transport.sendError(id.value(), -32603, "Internal error", LogInfo{"me"});
+                transport.sendError(id.value(), MCPInternalError{LogInfoInternal{"me", "Destroying"}}, "ThorsAnvil::Nisse::MCP::ActionTransport", "~ActionTransport", "No response was sent to the client. Generating error");
             }
         }
 
@@ -43,8 +42,8 @@ class ActionTransport
         {
             transport.sendNotification<Action>(request);
         }
-        template<typename ErrorData = std::optional<NoData>>
-        void sendError(int code, std::string_view message, ErrorData data = {})
+        template<typename ErrorData = LogInfoInternal>
+        void sendError(ErrorOut<ErrorData> const& error, std::string_view className = "", std::string_view method = "", std::string_view message = "")
         {
             if (replied) {
                 ThorsLogError("ThorsAnvil::Nisse::MCP::ActionTransport", "sendError", "Reply has already been sent to client");
@@ -52,7 +51,7 @@ class ActionTransport
             }
             using namespace std::literals;
             if (checkValue("error"sv)) {
-                transport.sendError(id.value(), code, message, std::move(data));
+                transport.sendError(id.value(), error, className, method, message);
                 replied = true;
             }
         }
@@ -109,8 +108,7 @@ class Reactor
 
                 Request    request;
                 if (!(param >> ThorsAnvil::Serialize::jsonImporter(request, Transport::inputConfig))) {
-                    LogInfoInternal     log{"me", param};
-                    transport.sendError<LogInfo>(id, -32602, "Invalid Params", log, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Result shape is not the same as expected");
+                    transport.sendError(id, MCPInvalidParam{LogInfoInternal{"me", param}}, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Result shape is not the same as expected");
                     return;
                 }
 
@@ -122,13 +120,11 @@ class Reactor
                 }
                 catch (std::exception const& e)
                 {
-                    LogInfoInternal     log{"me", param, e.what()};
-                    transport.sendError<LogInfo>(id, -32603, "Internal Error", log, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Application Code Exception");
+                    transport.sendError(id, MCPInternalError{LogInfoInternal{"me", param, e.what()}}, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Application Code Exception");
                 }
                 catch (...)
                 {
-                    LogInfoInternal     log{"me", param, "unknown"};
-                    transport.sendError<LogInfo>(id, -32603, "Internal Error", log, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Application Code Exception");
+                    transport.sendError(id, MCPInternalError{LogInfoInternal{"me", param, "unknown"}}, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Application Code Exception");
                 }
                 ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Handling request DONE");
             };

@@ -33,8 +33,8 @@ using ActionMap     = std::map<std::string, ActionFunc>;
 
 struct LogInfo
 {
-    std::string     user;
-    long            timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    std::string_view    user;
+    long                timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
     public:
         LogInfo(std::string_view user)
             : user{user}
@@ -42,6 +42,12 @@ struct LogInfo
 };
 struct LogInfoInternal: public LogInfo
 {
+    // When used in sendError().
+    // This will result in the LogInfoInternal object being put in the local log file (for debugging)
+    // while the 'LogInfo' is sent across the wire the Client.
+    // This is to prevent the leakage of sensative information outside the server.
+    using ReturnType = LogInfo;
+
     std::string_view    input;
     OptStringView       exception;
     public:
@@ -55,6 +61,7 @@ struct LogInfoInternal: public LogInfo
             , exception{exception}
         {}
 };
+
 
 }
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::LogInfo,           user, timestamp);
@@ -106,8 +113,7 @@ class Transport
                 {
                     Resonse        response;
                     if (!(result >> ThorsAnvil::Serialize::jsonImporter(response, inputConfig))) {
-                        LogInfoInternal     log{"me", result};
-                        sendError<LogInfo>(id, -32602, "Invalid Params", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Result shape is not the same as expected");
+                        sendError(id, MCPInvalidParam{LogInfoInternal{"me", result}}, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Result shape is not the same as expected");
                         return;
                     }
                     try
@@ -116,13 +122,11 @@ class Transport
                     }
                     catch (std::exception const& e)
                     {
-                        LogInfoInternal     log{"me", result, e.what()};
-                        sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
+                        sendError(id, MCPInternalError{LogInfoInternal{"me", result, e.what()}} , "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
                     }
                     catch (...)
                     {
-                        LogInfoInternal     log{"me", result, "unknown"};
-                        sendError<LogInfo>(id, -32603, "Internal error", log, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
+                        sendError(id, MCPInternalError{LogInfoInternal{"me", result, "unknown"}}, "ThorsAnvil::Nisse::MCP::Transport", "sendRequest", "Application Code Exception");
                     }
                 };
             }
@@ -144,18 +148,12 @@ class Transport
             // std::cerr << "sendResponse: " << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig) << "\n";
             output << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig) << std::endl;
         }
-        template<typename ErrorData>
-        void sendError(OptSerializableId const& id, int code, std::string_view message, ErrorData const& data)
+        template<typename ErrorData = LogInfoInternal>
+        void sendError(OptSerializableId const& id, ErrorOut<ErrorData> const& error, std::string_view logClass = "", std::string_view logMethod ="", std::string_view logMessage = "")
         {
-            errorCB(id, code);
-            // std::cerr << "sendError: " << ThorsAnvil::Serialize::jsonExporter(JsonRPCError<ErrorData>{id, code, message, data}, outputConfig) << "\n";
-            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCError<ErrorData>{id, code, message, data}, outputConfig) << std::endl;
-        }
-        template<typename ErrorData>
-        void sendError(OptSerializableId const& id, int code, std::string_view message, ErrorData const& data, std::string_view logClass, std::string_view logMethod, std::string_view logMessage)
-        {
-            ThorsLogInfoWithData(data, logClass, logMethod, logMessage);
-            sendError(id, code, message, data);
+            ThorsLogInfoWithData(error.logData, logClass, logMethod, logMessage);
+            errorCB(id, error.code);
+            output << ThorsAnvil::Serialize::jsonExporter(JsonRPCErrorOut<ErrorData>{id, error}, outputConfig) << std::endl;
         }
 
         bool getRequestOrNotification(JsonRPCInput& request);
