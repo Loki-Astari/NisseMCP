@@ -113,7 +113,7 @@ TEST(TransportTest, sendError)
     Transport           transport(input, output);
 
     // Send a discovery request.
-    transport.sendError<NoData>(102, 22, "Sound of music", NoData{}, "Test", "Test", "Test");
+    transport.sendError(102, ErrorOut<NoData>{22, "Sound of music", NoData{}}, "Test", "Test", "Test");
 
     std::string     result = output.str();
     // The output should be more than just one character. Because it has at least a new line.
@@ -137,11 +137,11 @@ TEST(TransportTest, sendError)
     EXPECT_FALSE(check.result.has_value());
     EXPECT_TRUE(check.error.has_value());
 
-    Error<std::optional<NoData>>   error;
-    check.error.value().getView() >> ThorsAnvil::Serialize::jsonImporter(error);
-    EXPECT_EQ(22, error.code);
-    EXPECT_EQ("Sound of music", error.message);
-    EXPECT_TRUE(error.data.has_value());
+    ErrorIn<NoData>   errorOut;
+    check.error.value().getView() >> ThorsAnvil::Serialize::jsonImporter(errorOut);
+    EXPECT_EQ(22, errorOut.code);
+    EXPECT_EQ("Sound of music", errorOut.message);
+    EXPECT_TRUE(errorOut.data.has_value());
 }
 
 TEST(TransportTest, RoundTripSimplelyWorking)

@@ -199,7 +199,7 @@ TEST(ReactorTest, RequestWithMethodAndHandlerSendError)
     bool                    called{false};
     reactor.addAction<TestAction>([&called](TestRequest&& /*param*/, ActionTransport<TestAction>& transport){
         called = true;
-        transport.sendError<TestError>(32, "Messed Up", TestError{"Tooling"});
+        transport.sendError(ErrorOut<TestError>{32, "Messed Up", TestError{"Tooling"}});
     });
 
 
@@ -244,7 +244,7 @@ TEST(ReactorTest, NotificationWithMethodAndHandlerSendError)
     reactor.addAction<TestAction>([&called](TestRequest&& /*param*/, ActionTransport<TestAction>& transport){
         called = true;
         // This should fail
-        transport.sendError<TestError>(32, "Messed Up", TestError{"Tooling"});
+        transport.sendError(ErrorOut<TestError>{32 , "Messed Up", TestError{"Tooling"}});
     });
 
 
@@ -309,7 +309,7 @@ TEST(ReactorTest, RequestWithMethodAndHandlerSendResponseThenError)
     reactor.addAction<TestAction>([&called](TestRequest&& /*param*/, ActionTransport<TestAction>& transport){
         called = true;
         transport.sendResponse(TestResponse{});
-        transport.sendError(101, "Bad Error", TestError{"Tooling"});
+        transport.sendError(ErrorOut<TestError>{101, "Bad Error", TestError{"Tooling"}});
     });
 
 
@@ -331,7 +331,7 @@ TEST(ReactorTest, RequestWithMethodAndHandlerSendErrorThenResponse)
     bool                    called{false};
     reactor.addAction<TestAction>([&called](TestRequest&& /*param*/, ActionTransport<TestAction>& transport){
         called = true;
-        transport.sendError<TestError>(32, "Messed Up", TestError{"Tooling"});
+        transport.sendError(ErrorOut<TestError>{32 , "Messed Up", TestError{"Tooling"}});
         transport.sendResponse(TestResponse{});
     });
 
@@ -354,8 +354,8 @@ TEST(ReactorTest, RequestWithMethodAndHandlerSendErrorTwice)
     bool                    called{false};
     reactor.addAction<TestAction>([&called](TestRequest&& /*param*/, ActionTransport<TestAction>& transport){
         called = true;
-        transport.sendError<TestError>(32, "Messed Up", TestError{"Tooling"});
-        transport.sendError<TestError>(32, "Messed Up", TestError{"Tooling"});
+        transport.sendError(ErrorOut<TestError>{32 , "Messed Up", TestError{"Tooling"}});
+        transport.sendError(ErrorOut<TestError>{32 , "Messed Up", TestError{"Tooling"}});
     });
 
 
