@@ -4,6 +4,8 @@
 #include "JsonRPC.h"
 #include "Transport.h"
 #include "JsonDiscovery.h"
+#include "ResourceReader.h"
+#include "PathChecker.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
 
@@ -77,7 +79,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     });
     addAction<Json::ResourceRead>([&](Json::ReadResourceRequestParams&& param, ActionTransport<Json::ResourceRead>& transport)
     {
-        ServerType::TemplateValueMap    values;
+        TemplateValueMap    values;
 
         auto findRes = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto res){return res->checkEqual(param.uri, values);});
         if (findRes != std::end(resources)) {
@@ -127,74 +129,6 @@ void Server::addResource(ServerType::Resource& resource)
         transport.sendNotification<Json::ResourceListChangedNotification>(Json::NotificationParams{});
     }
 }
-
-class PathChecker
-{
-    std::vector<std::string>    prefix;
-    std::vector<std::string>    variable;
-
-    public:
-        PathChecker(std::string_view uri)
-        {
-            std::size_t const size = std::size(uri);
-            std::size_t next = 0;
-            std::size_t varb = std::min(size, uri.find('{', next));
-            std::size_t vare = std::min(size, uri.find('}', varb));
-            if (varb == std::size(uri)) {
-                return;
-            }
-            while (next != size) {
-
-                prefix.emplace_back(uri.substr(next, varb - next));
-                if (vare == size) {
-                    throw std::runtime_error("Invalid Template URI. No closing brace");
-                }
-                if (varb != size) {
-                    variable.emplace_back(uri.substr(varb + 1, vare - varb - 2));
-                }
-
-                next = std::min(size, vare + 1);
-                varb = std::min(size, uri.find('{', next));
-                vare = std::min(size, uri.find('}', varb));
-            }
-
-            if (std::size(prefix) == std::size(variable)) {
-                prefix.emplace_back("");
-            }
-        }
-        bool isTemplate() const
-        {
-            return prefix.size() == 0;
-        }
-        bool match(std::string_view uri, ServerType::TemplateValueMap& valueMap) const
-        {
-            if (!uri.starts_with(prefix[0])) {
-                return false;
-            }
-            if (!uri.ends_with(prefix.back())) {
-                return false;
-            }
-
-            std::size_t varb = std::size(prefix[0]);
-            ServerType::TemplateValueMap  result;
-
-            for (std::size_t loop = 0; loop < std::size(variable) - 1; ++loop) {
-
-                std::size_t vare = uri.find(prefix[loop + 1], varb + 1);
-                if (vare == std::string_view::npos) {
-                    return false;
-                }
-                result[variable[loop]] = uri.substr(varb, vare - varb);
-                varb = vare + std::size(prefix[loop + 1]);
-            }
-            std::size_t vare = std::size(uri) - std::size(prefix.back());
-            result[variable.back()] = uri.substr(varb, vare - varb);
-
-            valueMap.swap(result);
-
-            return true;
-        }
-};
 
 ServerType::Resource::Resource(std::string_view uriParam)
 {
