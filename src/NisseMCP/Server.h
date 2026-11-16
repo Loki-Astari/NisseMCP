@@ -100,15 +100,18 @@ class Tool: public Json::Tool
 {
 };
 
+using TemplateValueMap = std::map<std::string, std::string>;
 class Resource: public Json::Resource
 {
+    std::function<bool(std::string_view uri,TemplateValueMap&)>   pathMatcher;
+    bool                                        aTemplate;
     public:
+        Resource(std::string_view uri);
         virtual ~Resource()  {}
-        virtual void getResource(ResourceReader& reader) = 0;
-};
+        virtual void getResource(ResourceReader& reader, TemplateValueMap const& val) = 0;
 
-class ResTemplate: public Json::ResourceTemplate
-{
+        bool checkEqual(std::string_view uri, TemplateValueMap& valueMap)   const {return pathMatcher(uri, valueMap);}
+        bool isTemplate()                                                   const {return aTemplate;}
 };
 
 }
@@ -120,7 +123,7 @@ class Server: public Reactor
     std::vector<ServerType::Prompt*>        prompts;
     std::vector<ServerType::Tool*>          tools;
     std::vector<ServerType::Resource*>      resources;
-    std::vector<ServerType::ResTemplate*>   resTemplates;
+    std::vector<ServerType::Resource*>   resTemplates;
 
     public:
         Server(ServerArgs&& args, Transport& transport);
@@ -128,7 +131,6 @@ class Server: public Reactor
         void addPrompt(ServerType::Prompt& prompt);
         void addTool(ServerType::Tool& tool);
         void addResource(ServerType::Resource& resource);
-        void addResTemplate(ServerType::ResTemplate& resTemplate);
 
     private:
         template<typename R, typename T>

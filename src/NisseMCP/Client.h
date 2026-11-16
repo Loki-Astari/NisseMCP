@@ -164,8 +164,13 @@ struct Resource
 
     Resource(Json::Resource&& from)
         : name{std::move(from.name)}
-        , uri{std::move(from.uri)}
     {
+        if (from.uri.has_value()) {
+            uri = std::move(from.uri.value());
+        }
+        else if (from.uriTemplate.has_value()) {
+            uri = std::move(from.uriTemplate.value());
+        }
         if (from.icons.has_value()) {
             icons = std::move(from.icons.value());
         }
@@ -187,38 +192,6 @@ struct Resource
     }
 };
 using Resources = std::vector<Resource>;
-struct ResTemplate
-{
-    Json::Icons                 icons;
-    std::string                 name;
-    std::string                 title;
-    std::string                 uriTemplate;
-    std::string                 description;
-    std::string                 mimeType;
-    Json::Annotations           annotations;
-
-    ResTemplate(Json::ResourceTemplate&& from)
-        : name{std::move(from.name)}
-        , uriTemplate{std::move(from.uriTemplate)}
-    {
-        if (from.icons.has_value()) {
-            icons = std::move(from.icons.value());
-        }
-        if (from.title.has_value()) {
-            title = std::move(from.title.value());
-        }
-        if (from.description.has_value()) {
-            description = std::move(from.description.value());
-        }
-        if (from.mimeType.has_value()) {
-            mimeType = std::move(from.mimeType.value());
-        }
-        if (from.annotations.has_value()) {
-            annotations = std::move(from.annotations.value());
-        }
-    }
-};
-using ResTemplates = std::vector<ResTemplate>;
 }
 
 enum CahceState {Discovered, DiscoveredButOutdated};
@@ -253,7 +226,7 @@ class Client
     ClientType::Prompts         prompts;
     ClientType::Tools           tools;
     ClientType::Resources       resources;
-    ClientType::ResTemplates    resTemplate;
+    ClientType::Resources       resTemplate;
     ClientFailState             state;
 
     public:
@@ -267,14 +240,14 @@ class Client
         ClientType::Prompts const&      getPrompts()                  const   {return prompts;}
         ClientType::Tools const&        getTools()                    const   {return tools;}
         ClientType::Resources const&    getResources()                const   {return resources;}
-        ClientType::ResTemplates const& getResTemplate()              const   {return resTemplate;}
+        ClientType::Resources const&    getResTemplate()              const   {return resTemplate;}
         // Note the non-const version has a parameter so you can't accidentally call it expecting the const version.
         // But they may also retrieve the data from the server.
         ClientType::ServerInfo const&   getServerInfo(bool force)             {if (force || cacheExpired(Discovery))        {retrieveFromServer(Discovery);}                            return serverInfo;}
         ClientType::Prompts const&      getPrompts(bool force)                {if (force || cacheExpired(PromptList))       {prompts.clear();   retrieveFromServer(PromptList);}        return prompts;}
         ClientType::Tools const&        getTools(bool force)                  {if (force || cacheExpired(ToolList))         {tools.clear();     retrieveFromServer(ToolList);}          return tools;}
         ClientType::Resources const&    getResources(bool force)              {if (force || cacheExpired(ResourceList))     {resources.clear(); retrieveFromServer(ResourceList);}      return resources;}
-        ClientType::ResTemplates const& getResTemplate(bool force)            {if (force || cacheExpired(ResTemplateList))  {resTemplate.clear(); retrieveFromServer(ResTemplateList);} return resTemplate;}
+        ClientType::Resources const&    getResTemplate(bool force)            {if (force || cacheExpired(ResTemplateList))  {resTemplate.clear(); retrieveFromServer(ResTemplateList);} return resTemplate;}
 
         // sync retrieval TODO
         void retrieveFromServer(CachedData data);

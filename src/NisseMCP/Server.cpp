@@ -63,7 +63,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     });
     addAction<Json::ResourceTemplatesList>([&](Json::PaginatedRequestParams&& param, ActionTransport<Json::ResourceTemplatesList>& transport)
     {
-        transport.sendResponse(getList<Json::ResourceTemplatesList, ServerType::ResTemplate>(param, resTemplates));
+        transport.sendResponse(getList<Json::ResourceTemplatesList, ServerType::Resource>(param, resTemplates));
     });
 
     addAction<Json::PromptGet>([&](Json::GetPromptRequestParams&& param, ActionTransport<Json::PromptGet>& transport)
@@ -77,14 +77,27 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     });
     addAction<Json::ResourceRead>([&](Json::ReadResourceRequestParams&& param, ActionTransport<Json::ResourceRead>& transport)
     {
-        auto find = std::find_if(std::begin(resources), std::end(resources), [&](ServerType::Resource const* resource){return resource->uri == param.uri;});
-        if (find == std::end(resources)) {
-            throw MCP::MCPInvalidParam{"Resource not found"sv, LogInfoInternal{"me", param.uri}};
+        ServerType::TemplateValueMap    values;
+
+        auto findRes = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto res){return res->checkEqual(param.uri, values);});
+        if (findRes != std::end(resources)) {
+            ServerType::Resource& resource = *(*findRes);
+            SimpleResourceReader   resourceReader;
+            resource.getResource(resourceReader, values);
+            transport.sendResponse(Json::ReadResourceResult{{}, Json::ResultType::complete, 60000, Json::CacheScope::Public, std::move(resourceReader).getContent()});
+            return;
         }
-        ServerType::Resource& resource = *(*find);
-        SimpleResourceReader   resourceReader;
-        resource.getResource(resourceReader);
-        transport.sendResponse(Json::ReadResourceResult{{}, Json::ResultType::complete, 60000, Json::CacheScope::Public, std::move(resourceReader).getContent()});
+
+        auto findTemp = std::find_if(std::begin(resTemplates), std::end(resTemplates), [&param, &values](auto res){return res->checkEqual(param.uri, values);});
+        if (findTemp != std::end(resTemplates)) {
+            ServerType::Resource& resource = *(*findTemp);
+            SimpleResourceReader   resourceReader;
+            resource.getResource(resourceReader, values);
+            transport.sendResponse(Json::ReadResourceResult{{}, Json::ResultType::complete, 60000, Json::CacheScope::Public, std::move(resourceReader).getContent()});
+            return;
+        }
+
+        throw MCP::MCPInvalidParam{"Resource not found"sv, LogInfoInternal{"me", param.uri}};
     });
 
 }
@@ -107,16 +120,96 @@ void Server::addTool(ServerType::Tool& tool)
 
 void Server::addResource(ServerType::Resource& resource)
 {
-    resources.emplace_back(&resource);
+    std::vector<ServerType::Resource*>& dst = resource.isTemplate() ? resources : resTemplates;
+
+    dst.emplace_back(&resource);
     if (args.resourceUpdateNotify && isRunning()) {
         transport.sendNotification<Json::ResourceListChangedNotification>(Json::NotificationParams{});
     }
 }
 
-void Server::addResTemplate(ServerType::ResTemplate& resTemplate)
+class PathChecker
 {
-    resTemplates.emplace_back(&resTemplate);
-    if (args.resourceUpdateNotify && isRunning()) {
-        transport.sendNotification<Json::ResourceListChangedNotification>(Json::NotificationParams{});
+    std::vector<std::string>    prefix;
+    std::vector<std::string>    variable;
+
+    public:
+        PathChecker(std::string_view uri)
+        {
+            std::size_t const size = std::size(uri);
+            std::size_t next = 0;
+            std::size_t varb = std::min(size, uri.find('{', next));
+            std::size_t vare = std::min(size, uri.find('}', varb));
+            if (varb == std::size(uri)) {
+                return;
+            }
+            while (next != size) {
+
+                prefix.emplace_back(uri.substr(next, varb - next));
+                if (vare == size) {
+                    throw std::runtime_error("Invalid Template URI. No closing brace");
+                }
+                if (varb != size) {
+                    variable.emplace_back(uri.substr(varb + 1, vare - varb - 2));
+                }
+
+                next = std::min(size, vare + 1);
+                varb = std::min(size, uri.find('{', next));
+                vare = std::min(size, uri.find('}', varb));
+            }
+
+            if (std::size(prefix) == std::size(variable)) {
+                prefix.emplace_back("");
+            }
+        }
+        bool isTemplate() const
+        {
+            return prefix.size() == 0;
+        }
+        bool match(std::string_view uri, ServerType::TemplateValueMap& valueMap) const
+        {
+            if (!uri.starts_with(prefix[0])) {
+                return false;
+            }
+            if (!uri.ends_with(prefix.back())) {
+                return false;
+            }
+
+            std::size_t varb = std::size(prefix[0]);
+            ServerType::TemplateValueMap  result;
+
+            for (std::size_t loop = 0; loop < std::size(variable) - 1; ++loop) {
+
+                std::size_t vare = uri.find(prefix[loop + 1], varb + 1);
+                if (vare == std::string_view::npos) {
+                    return false;
+                }
+                result[variable[loop]] = uri.substr(varb, vare - varb);
+                varb = vare + std::size(prefix[loop + 1]);
+            }
+            std::size_t vare = std::size(uri) - std::size(prefix.back());
+            result[variable.back()] = uri.substr(varb, vare - varb);
+
+            valueMap.swap(result);
+
+            return true;
+        }
+};
+
+ServerType::Resource::Resource(std::string_view uriParam)
+{
+    PathChecker   pathChecker{uriParam};
+
+    if (!pathChecker.isTemplate()) {
+        pathMatcher = [uriName = std::string{uriParam}](std::string_view uri, TemplateValueMap&) {return uriName == uri;};
+        aTemplate = false;
+        uri = uriParam;
+        uriTemplate = {};
+    }
+    else {
+        pathMatcher = [pathChecker = std::move(pathChecker)](std::string_view uri, TemplateValueMap& valueMap) {return pathChecker.match(uri, valueMap);};
+        aTemplate = true;
+        uri = {};
+        uriTemplate = uriParam;
     }
 }
