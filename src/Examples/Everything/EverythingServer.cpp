@@ -19,4 +19,5 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
 
     localData.addResource(*this);
     addResource(resourceFile4);
+    addResource(summerSpecials);
 }

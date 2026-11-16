@@ -1,3 +1,4 @@
+#include "ServerIcons.h"
 #include "PromptArgs.h"
 #include "Utility.h"
 #include "NisseMCP/JsonCommon.h"

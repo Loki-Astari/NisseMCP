@@ -9,7 +9,7 @@ class ResourceFile: public MCP::ServerType::Resource
     std::string fileName;
     public:
         ResourceFile(std::string_view localFileName, std::string_view uri);
-        virtual void getResource(MCP::ResourceReader& reader);
+        virtual void getResource(MCP::ResourceReader& reader) override;
 
     private:
         static bool iendsWith(std::string_view localFileName, std::string_view suffix);

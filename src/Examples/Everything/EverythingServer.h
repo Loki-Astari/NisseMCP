@@ -7,6 +7,7 @@
 #include "PromptResource.h"
 #include "PromptSimple.h"
 #include "ResourceGroupDir.h"
+#include "ResourceCollection.h"
 
 #include "NisseMCP/Server.h"
 
@@ -22,6 +23,8 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
 
     ResourceGroupDir    localData;
     ResourceFile        resourceFile4;
+    ResourceCollectionCollectionItem    summerSpecials;
+
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);
 };

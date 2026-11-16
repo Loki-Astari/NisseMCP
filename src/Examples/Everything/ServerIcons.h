@@ -5,7 +5,7 @@
 
 namespace MCP = ThorsAnvil::Nisse::MCP;
 
-static const MCP::Json::Icons promptIcons;
-static const MCP::Json::Icons resourceIcons;
+extern const MCP::Json::Icons promptIcons;
+extern const MCP::Json::Icons resourceIcons;
 
 #endif
