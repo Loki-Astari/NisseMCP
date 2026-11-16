@@ -1,9 +1,18 @@
 #include "Server.h"
 #include "JsonPrompt.h"
+#include "JsonCommon.h"
 #include "Transport.h"
 #include "JsonDiscovery.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
+
+template<typename R, typename T>
+std::optional<R> Server::buildCapability(ServerArgs const& args, std::vector<T*> const& data)
+{
+    return data.empty()
+        ? std::optional<R>{}
+        : R{.listChanged = args.promptUpdateNotify};
+}
 
 Server::Server(ServerArgs&& inArgs, Transport& transport)
     : Reactor{transport}
@@ -22,9 +31,9 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
             .resultType         = Json::ResultType::complete,
             .supportedVersions  = args.supported,
             .capabilities       = {
-                .prompts = buildCapabilityPrompt(),
+                .prompts = buildCapability<Json::Capability>(args, prompts),
                 .tools = {},
-                .resources = {}
+                .resources = buildCapability<Json::CapabilityResource>(args, resources)
             },
             ._meta              = Json::ResultMetaObject{
                 .serverInfo = Json::Implementation{
@@ -66,6 +75,18 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         ServerType::Prompt& prompt = *(*find);
         transport.sendResponse(Json::GetPromptResult{{}, Json::ResultType::complete, prompt.description, prompt.execute(param.arguments.value())});
     });
+    addAction<Json::ResourceRead>([&](Json::ReadResourceRequestParams&& param, ActionTransport<Json::ResourceRead>& transport)
+    {
+        auto find = std::find_if(std::begin(resources), std::end(resources), [&](ServerType::Resource const* resource){return resource->uri == param.uri;});
+        if (find == std::end(resources)) {
+            // Error;
+            // TODO transport.sendError
+        }
+        ServerType::Resource& resource = *(*find);
+        SimpleResourceReader   resourceReader;
+        resource.getResource(resourceReader);
+        transport.sendResponse(Json::ReadResourceResult{{}, Json::ResultType::complete, 60000, Json::CacheScope::Public, std::move(resourceReader.getContent())});
+    });
 
 }
 
@@ -99,11 +120,4 @@ void Server::addResTemplate(ServerType::ResTemplate& resTemplate)
     if (args.resourceUpdateNotify && isRunning()) {
         transport.sendNotification<Json::ResourceListChangedNotification>(Json::NotificationParams{});
     }
-}
-
-std::optional<Json::Capability> Server::buildCapabilityPrompt() const
-{
-    return prompts.empty()
-        ? std::optional<Json::Capability>{}
-        : Json::Capability{.listChanged = args.promptUpdateNotify};
 }

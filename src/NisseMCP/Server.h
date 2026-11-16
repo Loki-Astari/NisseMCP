@@ -1,6 +1,7 @@
 #ifndef THORSANVIL_NISSE_MCP_SERVER_H
 #define THORSANVIL_NISSE_MCP_SERVER_H
 
+#include <sstream>
 #include <string>
 #include "NisseMCPConfig.h"
 #include "Common.h"
@@ -39,6 +40,53 @@ struct ServerArgs
         ServerArgs&& disableResourceUpdateNotify()                      {resourceUpdateNotify=false;return std::move(*this);}
 };
 
+class ResourceReader
+{
+    public:
+        virtual ~ResourceReader()   {}
+        std::ostream& getOutput(std::string_view uri, Json::ResourceContentType type)   {return getOutput(uri, type, Json::resourceContentTypeDefaultMimeType[type]);}
+        virtual std::ostream& getOutput(std::string_view uri, Json::ResourceContentType type, std::string_view mimeType)    = 0;
+};
+class SimpleResourceReader: public ResourceReader
+{
+    struct SimpleBlock
+    {
+        Json::ResourceContentType   type;
+        std::stringstream           output;
+        SimpleBlock(Json::ResourceContentType type)
+            : type{type}
+        {}
+    };
+    std::map<std::string, SimpleBlock>      streams;
+    Json::TextBlobResourceContents          contents;
+    public:
+        virtual std::ostream& getOutput(std::string_view uri, Json::ResourceContentType type, std::string_view mimeType) override
+        {
+            contents.emplace_back(Json::TextBlobResourceContent{std::string{uri}, std::string{mimeType}, {}, {}, {}});
+            auto value = streams.insert_or_assign(std::string{uri}, type);
+
+            return value.first->second.output;
+        }
+
+        Json::TextBlobResourceContents&& getContent()
+        {
+            for (auto& c: contents) {
+                auto find = streams.find(c.uri);
+                if (find == std::end(streams)) {
+                    // TODO Error
+                    break;
+                }
+                if (find->second.type == Json::Text) {
+                    c.text = std::move(find->second.output).str();
+                }
+                else {
+                    c.blob = std::move(find->second.output).str();
+                }
+            }
+            return std::move(contents);
+        }
+};
+
 namespace ServerType
 {
 class Prompt: public Json::Prompt
@@ -54,6 +102,9 @@ class Tool: public Json::Tool
 
 class Resource: public Json::Resource
 {
+    public:
+        virtual ~Resource()  {}
+        virtual void getResource(ResourceReader& reader) = 0;
 };
 
 class ResTemplate: public Json::ResourceTemplate
@@ -80,7 +131,8 @@ class Server: public Reactor
         void addResTemplate(ServerType::ResTemplate& resTemplate);
 
     private:
-        std::optional<Json::Capability> buildCapabilityPrompt() const;
+        template<typename R, typename T>
+        static std::optional<R> buildCapability(ServerArgs const& args, std::vector<T*> const& data);
 
 
         template<typename Action, typename Source>

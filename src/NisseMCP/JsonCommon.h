@@ -137,6 +137,9 @@ using OptInputResponses = std::optional<InputResponses>;
 // TextBlobResourceContent is an amalgamation of these two types.
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#blobresourcecontents
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#textresourcecontents
+
+enum ResourceContentType {Text, Blob};
+extern std::array<std::string_view, 2> resourceContentTypeDefaultMimeType;
 struct TextBlobResourceContent
 {
     std::string         uri;

@@ -41,3 +41,4 @@ MCP::Json::Icons themedIcons(std::string_view glyph)
 }
 
 const MCP::Json::Icons promptIcons = themedIcons(R"(<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>)");
+const MCP::Json::Icons resourceIcons = themedIcons(R"(<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>)");
