@@ -68,7 +68,7 @@ class SimpleResourceReader: public ResourceReader
             return value.first->second.output;
         }
 
-        Json::TextBlobResourceContents&& getContent()
+        Json::TextBlobResourceContents getContent() &&
         {
             for (auto& c: contents) {
                 auto find = streams.find(c.uri);

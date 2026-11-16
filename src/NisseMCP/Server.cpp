@@ -84,7 +84,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         ServerType::Resource& resource = *(*find);
         SimpleResourceReader   resourceReader;
         resource.getResource(resourceReader);
-        transport.sendResponse(Json::ReadResourceResult{{}, Json::ResultType::complete, 60000, Json::CacheScope::Public, std::move(resourceReader.getContent())});
+        transport.sendResponse(Json::ReadResourceResult{{}, Json::ResultType::complete, 60000, Json::CacheScope::Public, std::move(resourceReader).getContent()});
     });
 
 }
