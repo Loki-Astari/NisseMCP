@@ -1,6 +1,7 @@
 #include "Server.h"
 #include "JsonPrompt.h"
 #include "JsonCommon.h"
+#include "JsonRPC.h"
 #include "Transport.h"
 #include "JsonDiscovery.h"
 
@@ -69,8 +70,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     {
         auto find = std::find_if(std::begin(prompts), std::end(prompts), [&](ServerType::Prompt const* prompt){return prompt->name == param.name;});
         if (find == std::end(prompts)) {
-            // Error;
-            // TODO transport.sendError
+            throw MCP::MCPInvalidParam{"Unknown Prompt: no_such_promp"sv, LogInfoInternal{"me", param.name}};
         }
         ServerType::Prompt& prompt = *(*find);
         transport.sendResponse(Json::GetPromptResult{{}, Json::ResultType::complete, prompt.description, prompt.execute(param.arguments.value())});
@@ -79,8 +79,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     {
         auto find = std::find_if(std::begin(resources), std::end(resources), [&](ServerType::Resource const* resource){return resource->uri == param.uri;});
         if (find == std::end(resources)) {
-            // Error;
-            // TODO transport.sendError
+            throw MCP::MCPInvalidParam{"Resource not found"sv, LogInfoInternal{"me", param.uri}};
         }
         ServerType::Resource& resource = *(*find);
         SimpleResourceReader   resourceReader;

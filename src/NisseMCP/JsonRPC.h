@@ -172,6 +172,9 @@ struct MCPInvalidParam: public ErrorOut<ErrorData>
         MCPInvalidParam(ErrorData const& data)
             : ErrorOut<ErrorData>{-32602, "Invalid params"sv, data}
         {}
+        MCPInvalidParam(std::string_view errorMsg, ErrorData const& data)
+            : ErrorOut<ErrorData>{-32602, errorMsg, data}
+        {}
 };
 
 template<typename ErrorData = LogInfoInternal>
