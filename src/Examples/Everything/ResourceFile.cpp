@@ -16,7 +16,6 @@ ResourceFile::ResourceFile(std::string_view localFileName, std::string_view exte
     description = std::format("Static document file exposed from /docs: {}", localFileName);
     mimeType = getMimeType(localFileName);
     icons = resourceIcons;
-    ttlMS = 60 * 60'000;
     // cacheHint = STATIC_DOCUMENT_CACHE_HINT;
 
 #if 0
