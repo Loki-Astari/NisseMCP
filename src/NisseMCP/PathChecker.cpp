@@ -14,11 +14,11 @@ PathChecker::PathChecker(std::string_view uri)
     while (next != size) {
 
         prefix.emplace_back(uri.substr(next, varb - next));
-        if (vare == size) {
-            throw std::runtime_error("Invalid Template URI. No closing brace");
-        }
         if (varb != size) {
-            variable.emplace_back(uri.substr(varb + 1, vare - varb - 2));
+            if (vare == size) {
+                throw std::runtime_error("Invalid Template URI. No closing brace");
+            }
+            variable.emplace_back(uri.substr(varb + 1, vare - varb - 1));
         }
 
         next = std::min(size, vare + 1);
@@ -33,7 +33,7 @@ PathChecker::PathChecker(std::string_view uri)
 
 bool PathChecker::isTemplate() const
 {
-    return prefix.size() == 0;
+    return prefix.size() > 1;
 }
 
 bool PathChecker::match(std::string_view uri, TemplateValueMap& valueMap) const
