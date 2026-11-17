@@ -13,6 +13,7 @@
 #include <type_traits>
 #include <any>
 #include <stdexcept>
+#include <optional>
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -20,6 +21,27 @@ namespace ThorsAnvil::Nisse::MCP
 // An object that can be a String / Number
 using SerializableId                = std::variant<std::string, long>;
 using OptSerializableId             = std::optional<SerializableId>;
+
+struct StreamSerializableId
+{
+    std::ostream& stream;
+    StreamSerializableId(std::ostream& stream): stream{stream} {}
+
+    template<typename T>
+    void operator()(T const& data)  const {stream << data;}
+};
+
+}
+
+inline
+std::ostream& operator<<(std::ostream& stream, ThorsAnvil::Nisse::MCP::SerializableId const& value)
+{
+    std::visit(ThorsAnvil::Nisse::MCP::StreamSerializableId(stream), value);
+    return stream;
+}
+
+namespace ThorsAnvil::Nisse::MCP
+{
 
 class IdSerializer
 {
