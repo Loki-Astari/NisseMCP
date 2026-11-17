@@ -8,6 +8,7 @@
 #include "PromptSimple.h"
 #include "ResourceGroupDir.h"
 #include "ResourceCollection.h"
+#include "ResourceMinted.h"
 
 #include "NisseMCP/Server.h"
 
@@ -26,6 +27,7 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ResourceCollectionCollectionItem    summerSpecials;
     CollectionByCategory                collectionByCategory;
     CollectionItemById                  collectionItem;
+    ResourceMinted      resourceMinted;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);

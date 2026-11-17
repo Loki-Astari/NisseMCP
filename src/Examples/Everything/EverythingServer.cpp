@@ -22,4 +22,5 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addResource(summerSpecials);
     addResource(collectionByCategory);
     addResource(collectionItem);
+    addResource(resourceMinted);
 }
