@@ -9,22 +9,13 @@ namespace MCP = ThorsAnvil::Nisse::MCP;
 template<typename C>
 class ResourceCollection: public MCP::ServerType::Resource
 {
-    using Action = std::function<void(MCP::ResourceReader&, typename C::value_type const&)>;
+    protected:
     C const&    collection;
-    Action      action;
     public:
-        template<typename A>
-        ResourceCollection(std::string_view uri, C const& collection, A&& action)
+        ResourceCollection(std::string_view uri, C const& collection)
             : Resource(uri)
             , collection{collection}
-            , action{std::move(action)}
         {}
-        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) override
-        {
-            for (auto const& item: collection) {
-                action(reader, item);
-            }
-        }
 };
 
 struct CollectionItem
@@ -34,13 +25,27 @@ struct CollectionItem
     float               price;
     std::string         category;
 };
-
 using CollectionItems = std::vector<CollectionItem>;
 
 class ResourceCollectionCollectionItem: public ResourceCollection<CollectionItems>
 {
     public:
         ResourceCollectionCollectionItem();
+        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) override;
+};
+
+class CollectionByCategory: public ResourceCollection<CollectionItems>
+{
+    public:
+        CollectionByCategory();
+        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) override;
+};
+
+class CollectionItemById: public ResourceCollection<CollectionItems>
+{
+    public:
+        CollectionItemById();
+        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) override;
 };
 
 #endif

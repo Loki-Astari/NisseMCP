@@ -24,6 +24,8 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ResourceGroupDir    localData;
     ResourceFile        resourceFile4;
     ResourceCollectionCollectionItem    summerSpecials;
+    CollectionByCategory                collectionByCategory;
+    CollectionItemById                  collectionItem;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);
