@@ -32,6 +32,7 @@ class SimpleResourceReader: public ResourceReader
     std::map<std::string, SimpleBlock>      streams;
     Json::TextBlobResourceContents          contents;
     public:
+        using ResourceReader::getOutput;
         virtual std::ostream& getOutput(std::string_view uri, Json::ResourceContentType type, std::string_view mimeType) override;
         Json::TextBlobResourceContents getContent() &&;
 };

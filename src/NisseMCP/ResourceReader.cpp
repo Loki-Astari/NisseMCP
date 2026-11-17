@@ -1,5 +1,7 @@
 #include "ResourceReader.h"
 #include "JsonCommon.h"
+#include "ThorsCrypto/base64.h"
+#include <algorithm>
 
 using namespace ThorsAnvil::Nisse::MCP;
 
@@ -30,7 +32,14 @@ Json::TextBlobResourceContents SimpleResourceReader::getContent() &&
             c.text = std::move(find->second.output).str();
         }
         else {
-            c.blob = std::move(find->second.output).str();
+            auto view = find->second.output.view();
+            std::string encoded;
+            encoded.reserve(view.size() * 4 / 3 + 3);
+
+
+            std::copy(ThorsAnvil::Crypto::make_encode64(std::begin(view)), ThorsAnvil::Crypto::make_encode64(std::end(view)),
+                    std::back_inserter(encoded));
+            c.blob = std::move(encoded);
         }
     }
     return std::move(contents);
