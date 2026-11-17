@@ -1,6 +1,7 @@
 #include "ResourceCollection.h"
 #include "ServerIcons.h"
 #include "NisseMCP/JsonCommon.h"
+#include "NisseMCP/ResourceReader.h"
 
 // Based on https://github.com/modelcontextprotocol/servers/blob/main/src/everything/resources/collections.ts
 
@@ -32,10 +33,9 @@ auto itemContents = [](MCP::ResourceReader& reader, CollectionItem const& item)
 };
 
 ResourceCollectionCollectionItem::ResourceCollectionCollectionItem()
-    : ResourceCollection{collectionItems, itemContents}
+    : ResourceCollection{summerSpecialsURI, collectionItems, itemContents}
 {
     name = "summer-specials";
-    uri = summerSpecialsURI;
     title = "Summer Specials Collection";
     icons = resourceIcons;
     mimeType = mimeType;

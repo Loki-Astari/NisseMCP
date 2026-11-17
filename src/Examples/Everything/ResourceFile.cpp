@@ -1,6 +1,7 @@
 #include "ResourceFile.h"
 #include "ServerIcons.h"
 #include "NisseMCP/JsonCommon.h"
+#include "NisseMCP/ResourceReader.h"
 
 #include <cctype>
 #include <fstream>
@@ -9,7 +10,8 @@ using namespace std::string_view_literals;
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/prompts/args.ts
 ResourceFile::ResourceFile(std::string_view localFileName, std::string_view externalUri)
-    : fileName{localFileName}
+    : Resource(externalUri)
+    , fileName{localFileName}
 {
     name = localFileName;
     uri  = externalUri;
@@ -26,9 +28,9 @@ ResourceFile::ResourceFile(std::string_view localFileName, std::string_view exte
 #endif
 }
 
-void ResourceFile::getResource(MCP::ResourceReader& reader)
+void ResourceFile::getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&)
 {
-    std::ostream& output = reader.getOutput(uri, MCP::Json::Text, mimeType.value());
+    std::ostream& output = reader.getOutput(uri.value(), MCP::Json::Text, mimeType.value());
     std::ifstream file{fileName};
     output << file.rdbuf();
 }

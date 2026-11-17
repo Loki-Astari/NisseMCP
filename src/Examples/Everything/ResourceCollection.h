@@ -14,11 +14,12 @@ class ResourceCollection: public MCP::ServerType::Resource
     Action      action;
     public:
         template<typename A>
-        ResourceCollection(C const& collection, A&& action)
-            : collection{collection}
+        ResourceCollection(std::string_view uri, C const& collection, A&& action)
+            : Resource(uri)
+            , collection{collection}
             , action{std::move(action)}
         {}
-        virtual void getResource(MCP::ResourceReader& reader) override
+        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) override
         {
             for (auto const& item: collection) {
                 action(reader, item);
