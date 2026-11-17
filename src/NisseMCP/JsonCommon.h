@@ -100,6 +100,12 @@ struct ClientCapabilities
     OptSampling                 sampling;           // sampling?        { context?: JSONObject; tools?: JSONObject };
     OptElicitation              elicitation;        // elicitation?     { form?: JSONObject; url?: JSONObject };
     OptMapJSONObject            extensions;         // extensions?      { [key: string]: JSONObject };
+
+    // Note: ClientCapabilities should not be interpreted strictly.
+    //       Need a feature in Serializer to indicate that anything is allowed.
+    //       The following fields are added by "MCP Inspector Web"
+    //       TODO: New feature for Serializer.
+    OptMapJSONObject            tasks;              // tasks?           { [key: string]: JSONObject };
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#requestmetaobject
@@ -176,7 +182,7 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Icon,                        
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Implementation,              icons, name, title, version, description, websiteUrl);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Sampling,                    context, tools);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Elicitation,                 form, url);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ClientCapabilities,          experimental, roots, sampling, elicitation, extensions);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ClientCapabilities,          experimental, roots, sampling, elicitation, extensions, tasks);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestMetaObject,           progressToken, protocolVersion, clientInfo, clientCapabilities, logLevel);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PaginatedRequestParams,      _meta, cursor);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResultMetaObject,            serverInfo);
