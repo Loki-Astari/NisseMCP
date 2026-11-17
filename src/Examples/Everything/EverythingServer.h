@@ -17,17 +17,24 @@
 
 class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
 {
-    PromptArgs          promptArgs;
-    PromptCompletion    promptCompletion;
-    PromptResource      promptResource;
-    PromptSimple        promptSimple;
+    // Data
+    CollectionItems const               collectionItems;
 
-    ResourceGroupDir    localData;
-    ResourceFile        resourceFile4;
+    // Prompts
+    PromptArgs                          promptArgs;
+    PromptCompletion                    promptCompletion;
+    PromptResource                      promptResource;
+    PromptSimple                        promptSimple;
+
+    // Resources
+    ResourceGroupDir                    localData;
+    ResourceFile                        resourceFile4;
+    // Resource that filter "collectionItems
     ResourceCollectionCollectionItem    summerSpecials;
     CollectionByCategory                collectionByCategory;
     CollectionItemById                  collectionItem;
-    ResourceMinted      resourceMinted;
+    // Minted Resource
+    ResourceMinted                      resourceMinted;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);

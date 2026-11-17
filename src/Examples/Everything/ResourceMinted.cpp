@@ -16,52 +16,43 @@
 
 using namespace std::string_literals;
 
-constexpr std::chrono::milliseconds mintedResourceTtlms{10 * 60'000};
-constexpr int maxMintedResources = 100;
-constexpr int maxMintedBytes = 64 * 1024 * 1024;
+const std::string mintedUriTemplate = "demo://resource/minted/{id}/{name}"s;
+constexpr char mintedUriFormatter[] = "demo://resource/minted/{}/{}";
 
-const std::string mintedUriTemplate = "demo://resource/minted/{id}/{name}";
-
-using Time = std::chrono::time_point<std::chrono::system_clock>;
-struct MintedResource
-{
-    std::string         name;
-    std::string         mimeType;
-    std::string         blob;
-    Time                expiresAt;
-};
-
-std::map<std::string, MintedResource>   minted;
-
-void sweep(Time now)
+void ResourceMinted::sweep(Time now)
 {
     std::erase_if(minted, [&now](auto const& item) {return item.second.expiresAt < now;});
 }
-std::size_t sizeOf(std::string_view uri, MintedResource const& resource)
+
+std::size_t ResourceMinted::sizeOf(std::string_view uri, MintedResource const& resource)
 {
   return uri.size() + resource.name.size() + resource.blob.size();
 }
 
-void makeRoom(std::size_t bytes)
+void ResourceMinted::clearMintedResources()
 {
-    std::size_t total = std::accumulate(std::begin(minted), std::end(minted), bytes, [](std::size_t accum, auto const& iter){return accum + sizeOf(iter.first, iter.second);});
+    minted.clear();
+}
 
-    for (auto iter = std::begin(minted); iter != std::end(minted); iter = minted.erase(iter)) {
+void ResourceMinted::makeRoom(std::size_t bytes)
+{
+    std::size_t total = std::accumulate(std::begin(minted), std::end(minted), bytes, [&](std::size_t accum, auto const& iter){return accum + sizeOf(iter.first, iter.second);});
+
+    for (auto iter = std::begin(oldestFirst); iter != std::end(oldestFirst); ++iter) {
         if (minted.size() < maxMintedResources && total <= maxMintedBytes) {
+            oldestFirst.erase(std::begin(oldestFirst), iter);
             break;
         }
-        total -= sizeOf(iter->first, iter->second);
+        total -= sizeOf((*iter)->first, (*iter)->second);
+        minted.erase(*iter);
     }
 }
 
-std::string randomUUID(){return "1";}
-std::string encodeURIComponent(std::string_view name) {return std::string{name};}
-
-ThorsAnvil::Nisse::MCP::Json::ResourceLink  mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob)
+ThorsAnvil::Nisse::MCP::Json::ResourceLink ResourceMinted::mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob)
 {
   // One resource larger than the whole budget is refused outright, rather
   // than evicting everything else and still exceeding the budget.
-    const std::string uri = std::format("demo://resource/minted/{}/{}", randomUUID(), encodeURIComponent(name));
+    const std::string uri = std::format(mintedUriFormatter, randomUUID(), encodeURIComponent(name));
     const std::size_t size = uri.size() + name.size() + blob.size();
 
     if (size > maxMintedBytes) {
@@ -70,7 +61,10 @@ ThorsAnvil::Nisse::MCP::Json::ResourceLink  mintBlobResource(std::string_view na
     auto now = std::chrono::system_clock::now();
     sweep(now);
     makeRoom(size);
-    minted[uri] = {.name = std::string{name}, .mimeType = std::string{mimeType}, .blob = std::string{blob}, .expiresAt = now + mintedResourceTtlms};
+    auto insert = minted.insert_or_assign(uri, MintedResource{.name = std::string{name}, .mimeType = std::string{mimeType}, .blob = std::string{blob}, .expiresAt = now + mintedResourceTtlms});
+    if (insert.second) {
+        oldestFirst.emplace_back(insert.first);
+    }
     return {
                 .icons = resourceIcons,
                 .name = std::string{name},
@@ -99,9 +93,4 @@ void ResourceMinted::getResource(MCP::ResourceReader& reader, MCP::TemplateValue
     MintedResource const& resource = find->second;
     std::ostream& output = reader.getOutput(uri, MCP::Json::Blob, resource.mimeType);
     output << resource.blob;
-}
-
-void clearMintedResources()
-{
-    minted.clear();
 }

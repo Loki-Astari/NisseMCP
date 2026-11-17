@@ -21,5 +21,17 @@ std::string base64Encode(std::string_view bytes)
     return std::string(ThorsAnvil::Crypto::make_encode64(std::begin(bytes)), ThorsAnvil::Crypto::make_encode64(std::end(bytes)));
 }
 
+inline
+int randomUUID()
+{
+    static int nextId = 0;
+    return ++nextId;
+}
+
+inline
+std::string_view encodeURIComponent(std::string_view name)
+{
+    return name;
+}
 
 #endif

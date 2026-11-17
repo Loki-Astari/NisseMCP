@@ -18,14 +18,6 @@ ResourceFile::ResourceFile(std::string_view localFileName, std::string_view exte
     description = std::format("Static document file exposed from /docs: {}", localFileName);
     mimeType = getMimeType(localFileName);
     icons = resourceIcons;
-    // cacheHint = STATIC_DOCUMENT_CACHE_HINT;
-
-#if 0
-    OptString                   title;
-    OptAnnotations              annotations;
-    OptLong                     size;
-    OptMetaObject /*veraoff*/   _meta;
-#endif
 }
 
 void ResourceFile::getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&)

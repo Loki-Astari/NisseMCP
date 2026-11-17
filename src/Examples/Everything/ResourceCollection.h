@@ -6,45 +6,50 @@
 #include "ThorSerialize/Traits.h"
 namespace MCP = ThorsAnvil::Nisse::MCP;
 
-template<typename C>
-class ResourceCollection: public MCP::ServerType::Resource
-{
-    protected:
-    C const&    collection;
-    public:
-        ResourceCollection(std::string_view uri, C const& collection)
-            : Resource(uri)
-            , collection{collection}
-        {}
-};
-
 struct CollectionItem
 {
     int                 id;
     std::string         name;
     float               price;
     std::string         category;
+
+    std::string collectionItemUri() const;
+    void outputResource(MCP::ResourceReader& reader) const;
 };
+
+ThorsAnvil_MakeTrait(CollectionItem, id, name, price, category);
+
 using CollectionItems = std::vector<CollectionItem>;
 
-class ResourceCollectionCollectionItem: public ResourceCollection<CollectionItems>
+class ResourceCollection: public MCP::ServerType::Resource
+{
+    protected:
+    CollectionItems const&    collection;
+    public:
+        ResourceCollection(std::string_view uri, CollectionItems const& collection)
+            : Resource(uri)
+            , collection{collection}
+        {}
+};
+
+class ResourceCollectionCollectionItem: public ResourceCollection
 {
     public:
-        ResourceCollectionCollectionItem();
+        ResourceCollectionCollectionItem(CollectionItems const& collection);
         virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) override;
 };
 
-class CollectionByCategory: public ResourceCollection<CollectionItems>
+class CollectionByCategory: public ResourceCollection
 {
     public:
-        CollectionByCategory();
+        CollectionByCategory(CollectionItems const& collection);
         virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) override;
 };
 
-class CollectionItemById: public ResourceCollection<CollectionItems>
+class CollectionItemById: public ResourceCollection
 {
     public:
-        CollectionItemById();
+        CollectionItemById(CollectionItems const& collection);
         virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) override;
 };
 
