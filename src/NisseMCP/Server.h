@@ -101,9 +101,16 @@ class Server: public Reactor
             const std::size_t start = cursor;
             const std::size_t end   = std::min(start + localBlockSize, source.size());
             std::size_t loop = start;
+
+            // Note: This version assumes all object are added to the list.
+            //       When we add sessions then there may resource that are not available to all resources.
+            //       May need to add filter functionality here.
             for (; loop < end; ++loop) {
                 local.emplace_back(*source[loop]);
             }
+
+            // Note: If we add filter functionality then continue adding to loop if items can be removed.
+            //       This may reduce the number of calls from the client.
             return {local, Json::ResultType::complete, loop >= source.size() ? OptString{} : std::to_string(loop), Json::CacheScope::Public, 600000, {}};
         }
 };
