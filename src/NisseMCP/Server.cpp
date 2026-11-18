@@ -1,9 +1,11 @@
 #include "Server.h"
 #include "JsonPrompt.h"
 #include "JsonCommon.h"
+#include "JsonDiscovery.h"
+#include "JsonResource.h"
+#include "JsonTool.h"
 #include "JsonRPC.h"
 #include "Transport.h"
-#include "JsonDiscovery.h"
 #include "ResourceReader.h"
 #include "PathChecker.h"
 

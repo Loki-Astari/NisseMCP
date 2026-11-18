@@ -3,6 +3,7 @@
 
 #include "NisseMCPConfig.h"
 #include "JsonCommon.h"
+#include "JsonContent.h"
 #include "ThorSerialize/Traits.h"
 
 #include <functional>
@@ -76,6 +77,27 @@ struct ListToolsResultDecode
     // TODO [key: string]: unknown;
 };
 
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolrequestparams
+struct CallToolRequestParams
+{
+    RequestMetaObject       _meta;
+    OptInputResponses       inputResponses;
+    OptString               requestState;
+    std::string             name;
+    OptMapJSONObject        arguments;
+};
+
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresult
+struct CallToolResult
+{
+    OptResultMetaObject     _meta;
+    std::string             resultType;
+    ContentBlocks           content;
+    OptMapJSONObject        structuredContent;
+    OptBool                 isError;
+    // TODO [key: string]: unknown;
+};
+
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listtoolsrequest
 struct ToolList
 {
@@ -86,6 +108,15 @@ struct ToolList
     using List              = Tool;
 };
 
+struct ToolCall
+{
+    static std::string const method;
+    using Request           = CallToolRequestParams;
+    // see: https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresultresponse
+    using Response          = CallToolResult;  // or InputRequiredResult | CallToolResult;
+};
+
+
 }
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::InputSchema,                 schema, type);
@@ -94,6 +125,8 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ToolAnnotations,             
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Tool,                        icons, name, title, description, inputSchema, outputSchema, annotations, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListToolsResult,             tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListToolsResultDecode,       tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::CallToolRequestParams,       _meta, inputResponses, requestState, name, arguments);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::CallToolResult,              _meta, resultType, content, structuredContent, isError);
 
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::InputSchema, {"schema", "$schema"});
 
