@@ -122,7 +122,7 @@ void Server::addTool(ServerType::Tool& tool)
 
 void Server::addResource(ServerType::Resource& resource)
 {
-    std::vector<ServerType::Resource*>& dst = resource.isTemplate() ? resources : resTemplates;
+    std::vector<ServerType::Resource*>& dst = !resource.isTemplate() ? resources : resTemplates;
 
     dst.emplace_back(&resource);
     if (args.resourceUpdateNotify && isRunning()) {
