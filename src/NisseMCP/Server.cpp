@@ -6,7 +6,7 @@
 #include "JsonTool.h"
 #include "JsonRPC.h"
 #include "Transport.h"
-#include "ResourceReader.h"
+#include "ServerTransport.h"
 #include "PathChecker.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
@@ -99,10 +99,10 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
             }
         }
 
-        ServerType::Resource&       resource = *(*find);
-        SimpleResourceReader        reader;
-        resource.getResource(reader, values);
-        transport.sendResponse(Json::ReadResourceResult{{}, Json::ResultType::complete, 60000, Json::CacheScope::Public, std::move(reader).getContent()});
+        ServerType::Resource&           resource = *(*find);
+        SimpleServerResourceTransport   resourceTransport;
+        resource.getResource(resourceTransport, values);
+        transport.sendResponse(Json::ReadResourceResult{{}, Json::ResultType::complete, 60000, Json::CacheScope::Public, std::move(resourceTransport).getContent()});
     });
     addAction<Json::ToolCall>([&](Json::CallToolRequestParams&& param, ActionTransport<Json::ToolCall>& transport)
     {
@@ -111,11 +111,11 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
             throw MCP::MCPInvalidParam{"Tool not found"sv, LogInfoInternal{"me", param.name}};
         }
 
-        ServerType::ToolReader      reader{transport};
         ServerType::Tool&           tool = *(*find);
-        tool.callTool(transport, reader, param.arguments);
-        if (reader.isOk()) {
-            transport.sendResponse(Json::CallToolResult<std::optional<int>>{{}, Json::ResultType::complete, std::move(reader).getContent(), {}, {}});
+        ServerToolTransport         toolTransport{transport};
+        tool.callTool(transport, toolTransport, param.arguments);
+        if (toolTransport.isOk()) {
+            transport.sendResponse(Json::CallToolResult<std::optional<int>>{{}, Json::ResultType::complete, std::move(toolTransport).getContent(), {}, {}});
         }
     });
 
@@ -144,6 +144,37 @@ void Server::addResource(ServerType::Resource& resource)
     dst.emplace_back(&resource);
     if (args.resourceUpdateNotify && isRunning()) {
         transport.sendNotification<Json::ResourceListChangedNotification>(Json::NotificationParams{});
+    }
+}
+
+void ServerType::Tool::callTool(ActionTransport<Json::ToolCall>& transport, ServerToolTransport& toolTransport, Json::OptMapJSONObject const& inputArguments)
+{
+    Json::MapJSONObject const&          arguments = inputArguments.has_value() ? inputArguments.value() : defaultArguments;
+    try
+    {
+        this->call(toolTransport, arguments);
+    }
+    catch (std::exception const& e)
+    {
+        transport.sendResponse(Json::CallToolResult<std::optional<int>>
+        {
+            ._meta              = {},
+            .resultType         = Json::ResultType::complete,
+            .content            = {Json::TextContent{.text = std::format("Tool Exception: {}", e.what())}},
+            .structuredContent  = {},
+            .isError            = true
+        });
+    }
+    catch (...)
+    {
+        transport.sendResponse<Json::CallToolResult<std::optional<int>>>(
+        {
+            ._meta              = {},
+            .resultType         = Json::ResultType::complete,
+            .content            = {Json::TextContent{.text = "Tool Exception: Unknown"}},
+            .structuredContent  = {},
+            .isError            = true
+        });
     }
 }
 

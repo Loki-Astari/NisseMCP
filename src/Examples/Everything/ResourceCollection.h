@@ -14,7 +14,7 @@ struct CollectionItem
     std::string         category;
 
     std::string collectionItemUri() const;
-    void outputResource(MCP::ResourceReader& reader) const;
+    void outputResource(MCP::ServerResourceTransport& resourceTransport) const;
 };
 
 ThorsAnvil_MakeTrait(CollectionItem, id, name, price, category);
@@ -36,21 +36,21 @@ class ResourceCollectionCollectionItem: public ResourceCollection
 {
     public:
         ResourceCollectionCollectionItem(CollectionItems const& collection);
-        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::TemplateValueMap const&) const override;
 };
 
 class CollectionByCategory: public ResourceCollection
 {
     public:
         CollectionByCategory(CollectionItems const& collection);
-        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::TemplateValueMap const&) const override;
 };
 
 class CollectionItemById: public ResourceCollection
 {
     public:
         CollectionItemById(CollectionItems const& collection);
-        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::TemplateValueMap const&) const override;
 };
 
 #endif

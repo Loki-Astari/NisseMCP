@@ -1,21 +1,21 @@
 #include <gtest/gtest.h>
-#include "ResourceReader.h"
+#include "ServerTransport.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
 using namespace std::string_view_literals;
 
-TEST(ResourceReaderTest, Construct)
+TEST(ServerTransportTest, Construct)
 {
-    SimpleResourceReader        reader;
+    SimpleServerResourceTransport        reader;
 
     Json::TextBlobResourceContents output = std::move(reader).getContent();
 
     EXPECT_EQ(0, std::size(output));
 }
 
-TEST(ResourceReaderTest, OneStreamEmptyText)
+TEST(ServerTransportTest, OneStreamEmptyText)
 {
-    SimpleResourceReader        reader;
+    SimpleServerResourceTransport        reader;
 
     std::ostream& stream = reader.getOutput("http://path1"sv, Json::ResourceContentType::Text, "text/mytype"sv);
 
@@ -30,9 +30,9 @@ TEST(ResourceReaderTest, OneStreamEmptyText)
     EXPECT_FALSE(output[0]._meta.has_value());
 }
 
-TEST(ResourceReaderTest, OneStreamEmptyTextDefaultMime)
+TEST(ServerTransportTest, OneStreamEmptyTextDefaultMime)
 {
-    SimpleResourceReader        reader;
+    SimpleServerResourceTransport        reader;
 
 
     std::ostream& stream = reader.getOutput("http://path1"sv, Json::ResourceContentType::Text);
@@ -48,9 +48,9 @@ TEST(ResourceReaderTest, OneStreamEmptyTextDefaultMime)
     EXPECT_FALSE(output[0]._meta.has_value());
 }
 
-TEST(ResourceReaderTest, OneStreamEmptyBlob)
+TEST(ServerTransportTest, OneStreamEmptyBlob)
 {
-    SimpleResourceReader        reader;
+    SimpleServerResourceTransport        reader;
 
     std::ostream& stream = reader.getOutput("http://path1"sv, Json::ResourceContentType::Blob, "text/mytype"sv);
 
@@ -65,9 +65,9 @@ TEST(ResourceReaderTest, OneStreamEmptyBlob)
     EXPECT_FALSE(output[0]._meta.has_value());
 }
 
-TEST(ResourceReaderTest, OneStreamEmptyBlobDefaultMime)
+TEST(ServerTransportTest, OneStreamEmptyBlobDefaultMime)
 {
-    SimpleResourceReader        reader;
+    SimpleServerResourceTransport        reader;
 
 
     std::ostream& stream = reader.getOutput("http://path1"sv, Json::ResourceContentType::Blob);
@@ -83,9 +83,9 @@ TEST(ResourceReaderTest, OneStreamEmptyBlobDefaultMime)
     EXPECT_FALSE(output[0]._meta.has_value());
 }
 
-TEST(ResourceReaderTest, OneStreamText)
+TEST(ServerTransportTest, OneStreamText)
 {
-    SimpleResourceReader        reader;
+    SimpleServerResourceTransport        reader;
 
 
     std::ostream& stream = reader.getOutput("http://path1"sv, Json::ResourceContentType::Text);
@@ -97,9 +97,9 @@ TEST(ResourceReaderTest, OneStreamText)
     EXPECT_EQ("Some Text\n", output[0].text.value());
 }
 
-TEST(ResourceReaderTest, OneStreamBlob)
+TEST(ServerTransportTest, OneStreamBlob)
 {
-    SimpleResourceReader        reader;
+    SimpleServerResourceTransport        reader;
 
 
     std::ostream& stream = reader.getOutput("http://path1"sv, Json::ResourceContentType::Blob);
@@ -111,9 +111,9 @@ TEST(ResourceReaderTest, OneStreamBlob)
     EXPECT_EQ("U29tZSBUZXh0Cg==", output[0].blob.value());
 }
 
-TEST(ResourceReaderTest, TwoStream)
+TEST(ServerTransportTest, TwoStream)
 {
-    SimpleResourceReader        reader;
+    SimpleServerResourceTransport        reader;
 
 
     std::ostream& stream1 = reader.getOutput("http://path1"sv, Json::ResourceContentType::Text);
