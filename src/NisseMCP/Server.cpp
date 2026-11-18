@@ -24,6 +24,9 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     , args{std::move(inArgs)}
     , transport{transport}
 {
+    std::ios_base::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
     if (args.supported.size() == 0) {
         args.supported.emplace_back(Version::v2026_07_28);
     }
