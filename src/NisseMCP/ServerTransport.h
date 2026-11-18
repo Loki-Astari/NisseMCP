@@ -61,8 +61,10 @@ class ServerToolTransport
         template<typename T>
         void sendStructuredData(T&& data)
         {
+            static const ThorsAnvil::Serialize::PrinterConfig config{ThorsAnvil::Serialize::OutputType::Stream};
+
             std::stringstream  content;
-            content << ThorsAnvil::Serialize::jsonExporter(data);
+            content << ThorsAnvil::Serialize::jsonExporter(data, config);
 
             transport.sendResponse(Json::CallToolResult<T>
             {
