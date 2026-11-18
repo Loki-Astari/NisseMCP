@@ -81,7 +81,7 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
         }
 
         ResponseCB<std::string_view> handler;
-        long                         id = std::get<long>(jsonRPCrequest.id.value());
+        Json::RequestId id = jsonRPCrequest.id.value();
         {
             std::unique_lock    guard(responseLock);
             auto find = responseMap.find(id);

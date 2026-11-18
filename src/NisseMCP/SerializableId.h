@@ -19,29 +19,24 @@ namespace ThorsAnvil::Nisse::MCP
 {
 
 // An object that can be a String / Number
-using SerializableId                = std::variant<std::string, long>;
+struct SerializableId: public std::variant<std::string, long>
+{
+    struct StreamSerializableId
+    {
+        std::ostream& stream;
+        StreamSerializableId(std::ostream& stream): stream{stream} {}
+
+        template<typename T>
+        std::ostream& operator()(T const& data)  const {return stream << data;}
+    };
+    using std::variant<std::string, long>::variant;
+    friend std::ostream& operator<<(std::ostream& stream, SerializableId const& value)
+    {
+        return std::visit(StreamSerializableId{stream}, value);
+    }
+};
 using OptSerializableId             = std::optional<SerializableId>;
 
-struct StreamSerializableId
-{
-    std::ostream& stream;
-    StreamSerializableId(std::ostream& stream): stream{stream} {}
-
-    template<typename T>
-    void operator()(T const& data)  const {stream << data;}
-};
-
-}
-
-inline
-std::ostream& operator<<(std::ostream& stream, ThorsAnvil::Nisse::MCP::SerializableId const& value)
-{
-    std::visit(ThorsAnvil::Nisse::MCP::StreamSerializableId(stream), value);
-    return stream;
-}
-
-namespace ThorsAnvil::Nisse::MCP
-{
 
 class IdSerializer
 {

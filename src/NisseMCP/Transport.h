@@ -2,8 +2,10 @@
 #define THORSANVIL_NISSE_MCP_TRANSPORT_H
 
 #include "NisseMCPConfig.h"
+#include "SerializableId.h"
 #include "Common.h"
 #include "JsonRPC.h"
+#include "JsonCommon.h"
 #include "ThorSerialize/JsonThor.h"
 #include "ThorSerialize/ParserConfig.h"
 #include "ThorSerialize/PrinterConfig.h"
@@ -26,7 +28,7 @@ namespace ThorsAnvil::Nisse::MCP
 template<typename Response>
 using ResponseCB    = std::function<void(Response&&)>;
 using ResponseFunc  = std::function<void(std::string_view)>;
-using ResponseMap   = std::map<long, ResponseFunc>;
+using ResponseMap   = std::map<Json::RequestId, ResponseFunc>;
 using ActionFunc    = std::function<void(OptSerializableId const&, std::string_view)>;
 using ErrorAction   = std::function<void(OptSerializableId const&, int)>;
 using ActionMap     = std::map<std::string, ActionFunc>;
@@ -101,12 +103,11 @@ class Transport
         virtual ~Transport()    {}
 
         template<typename Action>
-        long sendRequest(typename Action::Request const& request, ResponseCB<typename Action::ClientResponse>&& action)
+        Json::RequestId sendRequest(typename Action::Request const& request, ResponseCB<typename Action::ClientResponse>&& action)
         {
             using Request = typename Action::Request;
             using Resonse = typename Action::ClientResponse;
-
-            long id = getNextId();
+            Json::RequestId id = getNextId();
             {
                 std::unique_lock    guard(responseLock);
                 responseMap[id] = [&, id, action = std::move(action)](std::string_view result)
