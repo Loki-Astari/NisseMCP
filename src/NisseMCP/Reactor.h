@@ -33,6 +33,7 @@ class ActionTransport
                 transport.sendError(id.value(), MCPInternalError{LogInfoInternal{"me", "Destroying"}}, "ThorsAnvil::Nisse::MCP::ActionTransport", "~ActionTransport", "No response was sent to the client. Generating error");
             }
         }
+        bool hasReplied() const {return replied;}
 
         void sendRequest(typename Action::Request const& request, ResponseCB<typename Action::Response>&& action) const
         {
@@ -55,7 +56,8 @@ class ActionTransport
                 replied = true;
             }
         }
-        void sendResponse(typename Action::Response const& response)
+        template<typename Response>
+        void sendResponse(Response const& response)
         {
             if (replied) {
                 ThorsLogError("ThorsAnvil::Nisse::MCP::ActionTransport", "sendResponse", "Reply has already been sent to client");
@@ -63,7 +65,7 @@ class ActionTransport
             }
             using namespace std::literals;
             if (checkValue("response"sv)) {
-                transport.sendResponse<Action>(id.value(), response);
+                transport.sendResponse(id.value(), response);
                 replied = true;
             }
         }

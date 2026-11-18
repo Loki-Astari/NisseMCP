@@ -80,7 +80,7 @@ TEST(TransportTest, sendResponse)
     Transport           transport(input, output);
 
     // Send a discovery request.
-    transport.sendResponse<Json::PromptList>(101, Json::ListPromptsResult{});
+    transport.sendResponse(101, Json::ListPromptsResult{});
 
     std::string     result = output.str();
     // The output should be more than just one character. Because it has at least a new line.

@@ -1,16 +1,19 @@
 #ifndef THORSANVIL_NISSE_MCP_SERVER_H
 #define THORSANVIL_NISSE_MCP_SERVER_H
 
-#include <sstream>
-#include <string>
 #include "NisseMCPConfig.h"
 #include "Common.h"
 #include "Reactor.h"
+#include "JsonContent.h"
 #include "JsonDiscovery.h"
 #include "JsonPrompt.h"
 #include "JsonTool.h"
 #include "JsonResource.h"
+
 #include "ThorSerialize/JsonThor.h"
+
+#include <sstream>
+#include <string>
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -51,8 +54,79 @@ class Prompt: public Json::Prompt
         virtual Json::PromptMessages execute(Json::ArgumentValues const& arguments) const = 0;
 };
 
+class ToolReader
+{
+    ActionTransport<Json::ToolCall>&    transport;
+    Json::ContentBlocks                 content;
+    public:
+        ToolReader(ActionTransport<Json::ToolCall>& transport)
+            : transport{transport}
+        {}
+        bool isOk() const {return !transport.hasReplied();}
+        Json::ContentBlocks getContent() &&
+        {
+            return std::move(content);
+        }
+
+        void sendContent(Json::ContentBlock&& data)
+        {
+            content.emplace_back(std::move(data));
+        }
+
+        template<typename T>
+        void sendStructuredData(T&& data)
+        {
+            std::stringstream  content;
+            content << ThorsAnvil::Serialize::jsonExporter(data);
+
+            transport.sendResponse(Json::CallToolResult<T>
+            {
+                ._meta              = {},
+                .resultType         = Json::ResultType::complete,
+                .content            = {Json::TextContent{std::move(content).str(), {}, {}}},
+                .structuredContent  = std::move(data),
+                .isError            = {}
+            });
+        }
+};
+
 class Tool: public Json::Tool
 {
+        static const Json::MapJSONObject    defaultArguments;
+    public:
+        virtual ~Tool()     {}
+        virtual void call(ToolReader& reader, Json::MapJSONObject const& arguments) const = 0;
+
+        void callTool(ActionTransport<Json::ToolCall>& transport, ToolReader& reader, Json::OptMapJSONObject const& inputArguments)
+        {
+            Json::MapJSONObject const&          arguments = inputArguments.has_value() ? inputArguments.value() : defaultArguments;
+            try
+            {
+                this->call(reader, arguments);
+            }
+            catch (std::exception const& e)
+            {
+                transport.sendResponse(Json::CallToolResult<std::optional<int>>
+                {
+                    ._meta              = {},
+                    .resultType         = Json::ResultType::complete,
+                    .content            = {Json::TextContent{.text = std::format("Tool Exception: {}", e.what())}},
+                    .structuredContent  = {},
+                    .isError            = true
+                });
+            }
+            catch (...)
+            {
+                transport.sendResponse<Json::CallToolResult<std::optional<int>>>(
+                {
+                    ._meta              = {},
+                    .resultType         = Json::ResultType::complete,
+                    .content            = {Json::TextContent{.text = "Tool Exception: Unknown"}},
+                    .structuredContent  = {},
+                    .isError            = true
+                });
+            }
+        }
 };
 
 class Resource: public Json::Resource

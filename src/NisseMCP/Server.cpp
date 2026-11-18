@@ -11,6 +11,8 @@
 
 using namespace ThorsAnvil::Nisse::MCP;
 
+const Json::MapJSONObject    ServerType::Tool::defaultArguments;
+
 template<typename R, typename T>
 std::optional<R> Server::buildCapability(ServerArgs const& args, std::vector<T*> const& data)
 {
@@ -40,7 +42,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
             .supportedVersions  = args.supported,
             .capabilities       = {
                 .prompts = buildCapability<Json::Capability>(args, prompts),
-                .tools = {},
+                .tools = buildCapability<Json::Capability>(args, tools),
                 .resources = buildCapability<Json::CapabilityResource>(args, resources)
             },
             ._meta              = Json::ResultMetaObject{
@@ -79,7 +81,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         if (find == std::end(prompts)) {
             throw MCP::MCPInvalidParam{"Unknown Prompt: no_such_promp"sv, LogInfoInternal{"me", param.name}};
         }
-        ServerType::Prompt& prompt = *(*find);
+        ServerType::Prompt&         prompt = *(*find);
         transport.sendResponse(Json::GetPromptResult{{}, Json::ResultType::complete, prompt.description, prompt.execute(param.arguments.value())});
     });
     addAction<Json::ResourceRead>([&](Json::ReadResourceRequestParams&& param, ActionTransport<Json::ResourceRead>& transport)
@@ -89,25 +91,32 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         //       Potentially add other values as well.
         //       Template Resource will add PathMatch place holders here.
 
-        auto findRes = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto const& res){return res->checkEqual(param.uri, values);});
-        if (findRes != std::end(resources)) {
-            ServerType::Resource& resource = *(*findRes);
-            SimpleResourceReader   resourceReader;
-            resource.getResource(resourceReader, values);
-            transport.sendResponse(Json::ReadResourceResult{{}, Json::ResultType::complete, 60000, Json::CacheScope::Public, std::move(resourceReader).getContent()});
-            return;
+        auto find = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto const& res){return res->checkEqual(param.uri, values);});
+        if (find == std::end(resources)) {
+            find = std::find_if(std::begin(resTemplates), std::end(resTemplates), [&param, &values](auto const& res){return res->checkEqual(param.uri, values);});
+            if (find == std::end(resTemplates)) {
+                throw MCP::MCPInvalidParam{"Resource not found"sv, LogInfoInternal{"me", param.uri}};
+            }
         }
 
-        auto findTemp = std::find_if(std::begin(resTemplates), std::end(resTemplates), [&param, &values](auto const& res){return res->checkEqual(param.uri, values);});
-        if (findTemp != std::end(resTemplates)) {
-            ServerType::Resource& resource = *(*findTemp);
-            SimpleResourceReader   resourceReader;
-            resource.getResource(resourceReader, values);
-            transport.sendResponse(Json::ReadResourceResult{{}, Json::ResultType::complete, 60000, Json::CacheScope::Public, std::move(resourceReader).getContent()});
-            return;
+        ServerType::Resource&       resource = *(*find);
+        SimpleResourceReader        reader;
+        resource.getResource(reader, values);
+        transport.sendResponse(Json::ReadResourceResult{{}, Json::ResultType::complete, 60000, Json::CacheScope::Public, std::move(reader).getContent()});
+    });
+    addAction<Json::ToolCall>([&](Json::CallToolRequestParams&& param, ActionTransport<Json::ToolCall>& transport)
+    {
+        auto find = std::find_if(std::begin(tools), std::end(tools), [&param](auto const& tool){return param.name == tool->name;});
+        if (find == std::end(tools)) {
+            throw MCP::MCPInvalidParam{"Tool not found"sv, LogInfoInternal{"me", param.name}};
         }
 
-        throw MCP::MCPInvalidParam{"Resource not found"sv, LogInfoInternal{"me", param.uri}};
+        ServerType::ToolReader      reader{transport};
+        ServerType::Tool&           tool = *(*find);
+        tool.callTool(transport, reader, param.arguments);
+        if (reader.isOk()) {
+            transport.sendResponse(Json::CallToolResult<std::optional<int>>{{}, Json::ResultType::complete, std::move(reader).getContent(), {}, {}});
+        }
     });
 
 }

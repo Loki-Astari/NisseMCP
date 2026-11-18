@@ -88,12 +88,13 @@ struct CallToolRequestParams
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresult
+template<typename T>
 struct CallToolResult
 {
     OptResultMetaObject     _meta;
-    std::string             resultType;
+    ResultType              resultType;
     ContentBlocks           content;
-    OptMapJSONObject        structuredContent;
+    T                       structuredContent;
     OptBool                 isError;
     // TODO [key: string]: unknown;
 };
@@ -113,7 +114,9 @@ struct ToolCall
     static std::string const method;
     using Request           = CallToolRequestParams;
     // see: https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresultresponse
-    using Response          = CallToolResult;  // or InputRequiredResult | CallToolResult;
+    // Note: The void here will cause anything that tries to use it to fail to compile.
+    //       This will be needed when we start defining the Client to get responses from the Tool-Call.
+    using Response          = CallToolResult<std::optional<void>>;  // or InputRequiredResult | CallToolResult;
 };
 
 
@@ -126,7 +129,7 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Tool,                        
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListToolsResult,             tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListToolsResultDecode,       tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::CallToolRequestParams,       _meta, inputResponses, requestState, name, arguments);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::CallToolResult,              _meta, resultType, content, structuredContent, isError);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Json::CallToolResult,  _meta, resultType, content, structuredContent, isError);
 
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::InputSchema, {"schema", "$schema"});
 
