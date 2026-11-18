@@ -19,6 +19,7 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
 {
     // Data
     CollectionItems const               collectionItems;
+    MintedData                          mintedData;
 
     // Prompts
     PromptArgs                          promptArgs;

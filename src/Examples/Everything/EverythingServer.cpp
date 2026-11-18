@@ -22,6 +22,7 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     , summerSpecials{collectionItems}
     , collectionByCategory{collectionItems}
     , collectionItem{collectionItems}
+    , resourceMinted{mintedData}
 {
     addPrompt(promptArgs);
     addPrompt(promptCompletion);

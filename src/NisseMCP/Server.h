@@ -48,7 +48,7 @@ class Prompt: public Json::Prompt
 {
     public:
         virtual ~Prompt()   {}
-        virtual Json::PromptMessages execute(Json::ArgumentValues const& arguments) = 0;
+        virtual Json::PromptMessages execute(Json::ArgumentValues const& arguments) const = 0;
 };
 
 class Tool: public Json::Tool
@@ -62,7 +62,7 @@ class Resource: public Json::Resource
     public:
         Resource(std::string_view uri);
         virtual ~Resource()  {}
-        virtual void getResource(ResourceReader& reader, TemplateValueMap const& val) = 0;
+        virtual void getResource(ResourceReader& reader, TemplateValueMap const& val) const = 0;
 
         bool checkEqual(std::string_view uri, TemplateValueMap& valueMap)   const {return pathMatcher(uri, valueMap);}
         bool isTemplate()                                                   const {return aTemplate;}

@@ -82,8 +82,11 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     addAction<Json::ResourceRead>([&](Json::ReadResourceRequestParams&& param, ActionTransport<Json::ResourceRead>& transport)
     {
         TemplateValueMap    values;
+        // TODO: Add session info to values.
+        //       Potentially add other values as well.
+        //       Template Resource will add PathMatch place holders here.
 
-        auto findRes = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto res){return res->checkEqual(param.uri, values);});
+        auto findRes = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto const& res){return res->checkEqual(param.uri, values);});
         if (findRes != std::end(resources)) {
             ServerType::Resource& resource = *(*findRes);
             SimpleResourceReader   resourceReader;
@@ -92,7 +95,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
             return;
         }
 
-        auto findTemp = std::find_if(std::begin(resTemplates), std::end(resTemplates), [&param, &values](auto res){return res->checkEqual(param.uri, values);});
+        auto findTemp = std::find_if(std::begin(resTemplates), std::end(resTemplates), [&param, &values](auto const& res){return res->checkEqual(param.uri, values);});
         if (findTemp != std::end(resTemplates)) {
             ServerType::Resource& resource = *(*findTemp);
             SimpleResourceReader   resourceReader;

@@ -36,21 +36,21 @@ class ResourceCollectionCollectionItem: public ResourceCollection
 {
     public:
         ResourceCollectionCollectionItem(CollectionItems const& collection);
-        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) override;
+        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) const override;
 };
 
 class CollectionByCategory: public ResourceCollection
 {
     public:
         CollectionByCategory(CollectionItems const& collection);
-        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) override;
+        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) const override;
 };
 
 class CollectionItemById: public ResourceCollection
 {
     public:
         CollectionItemById(CollectionItems const& collection);
-        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) override;
+        virtual void getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) const override;
 };
 
 #endif

@@ -20,7 +20,7 @@ ResourceFile::ResourceFile(std::string_view localFileName, std::string_view exte
     icons = resourceIcons;
 }
 
-void ResourceFile::getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&)
+void ResourceFile::getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&) const
 {
     std::ostream& output = reader.getOutput(uri.value(), MCP::Json::Text, mimeType.value());
     std::ifstream file{fileName};
