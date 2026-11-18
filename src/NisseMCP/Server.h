@@ -98,13 +98,13 @@ class Server: public Reactor
             std::vector<std::reference_wrapper<typename Action::List>>   local;
             static const std::size_t localBlockSize = 5;
 
-            const std::size_t start = cursor * localBlockSize;
+            const std::size_t start = cursor;
             const std::size_t end   = std::min(start + localBlockSize, source.size());
             std::size_t loop = start;
             for (; loop < end; ++loop) {
                 local.emplace_back(*source[loop]);
             }
-            return {local, Json::ResultType::complete, loop >= prompts.size() ? "" : std::to_string(cursor + 1), Json::CacheScope::Public, 600000, {}};
+            return {local, Json::ResultType::complete, loop >= source.size() ? OptString{} : std::to_string(loop), Json::CacheScope::Public, 600000, {}};
         }
 };
 
