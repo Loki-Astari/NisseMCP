@@ -1,10 +1,9 @@
 #include "ResourceCollection.h"
 #include "NisseMCP/JsonRPC.h"
 #include "Utility.h"
-#include "NisseMCP/Server.h"
 #include "ServerIcons.h"
 #include "NisseMCP/JsonCommon.h"
-#include "NisseMCP/ResourceReader.h"
+#include "NisseMCP/ServerTransport.h"
 
 // Based on https://github.com/modelcontextprotocol/servers/blob/main/src/everything/resources/collections.ts
 

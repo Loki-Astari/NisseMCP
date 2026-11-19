@@ -35,4 +35,6 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addResource(collectionByCategory);
     addResource(collectionItem);
     addResource(resourceMinted);
+
+    addTool(toolEcho);
 }

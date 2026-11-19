@@ -1,7 +1,7 @@
 #include "ResourceFile.h"
 #include "ServerIcons.h"
 #include "NisseMCP/JsonCommon.h"
-#include "NisseMCP/ResourceReader.h"
+#include "NisseMCP/ServerTransport.h"
 
 #include <cctype>
 #include <fstream>

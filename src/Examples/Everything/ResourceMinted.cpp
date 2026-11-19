@@ -4,7 +4,7 @@
 #include "Utility.h"
 
 #include "NisseMCP/JsonPrompt.h"
-#include "NisseMCP/ResourceReader.h"
+#include "NisseMCP/ServerTransport.h"
 
 #include <chrono>
 #include <cstdlib>
@@ -90,6 +90,7 @@ ResourceMinted::ResourceMinted(MintedData& mintedData)
     : Resource(mintedUriTemplate)
     , mintedData{mintedData}
 {
+    name = "Minted";
     icons = resourceTemplateIcons;
     description = "A resource a tool created for this client, such as gzip-file-as-resource's output. Readable for ten minutes at the URI the tool returned.";
 }
