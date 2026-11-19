@@ -33,18 +33,16 @@ void Reactor::run()
         if (jsonRPCrequest.method.value_or("").starts_with("rpc.")) {
             std::stringstream   message;
             message << ThorsAnvil::Serialize::jsonExporter(jsonRPCrequest, Transport::outputConfig);
-            LogInfoInternal     log{"me", message.str()};
 
-            transport.sendError<LogInfo>(jsonRPCrequest.id, -32600, "Invalid Request", log, "ThorsAnvil::Nisse::MCP::Reactor", "run", "Invalid method");
+            transport.sendError(jsonRPCrequest.id, MCPInvalidRequest{LogInfoInternal{"me", message.str()}}, "ThorsAnvil::Nisse::MCP::Reactor", "run", "Invalid method");
             continue;
         }
         auto find = actionMap.find(jsonRPCrequest.method.value());
         if (find == actionMap.end()) {
             std::stringstream   message;
             message << ThorsAnvil::Serialize::jsonExporter(jsonRPCrequest, Transport::outputConfig);
-            LogInfoInternal     log{"me", message.str()};
 
-            transport.sendError<LogInfo>(jsonRPCrequest.id, -32601, "Method not found", log, "ThorsAnvil::Nisse::MCP::Reactor", "run", "Invalid method");
+            transport.sendError(jsonRPCrequest.id, MCPMethodNotFound{LogInfoInternal{"me", message.str()}}, "ThorsAnvil::Nisse::MCP::Reactor", "run", "Invalid method");
             continue;
         }
         ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "run", "Handling Request: ", jsonRPCrequest.method.value());

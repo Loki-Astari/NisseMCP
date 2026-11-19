@@ -257,20 +257,11 @@ GetResourceList() {
     local blocks=$1
     local doTemp=$2
 
-    echo >&2
-    echo >&2
-    echo >&2
-    echo "B ${blocks}   DT: ${doTemp}" >&2
-    echo >&2
-    echo >&2
-    echo >&2
-
     for (( loop=0; loop<blocks; loop++ )); do
 
         id=$(getId)
         GetResource P 5 1 1
         if [[ ${doTemp} != "" ]]; then
-            echo "Get Temp L" >&2
             idT=$(getId)
             GetResTemplate P 5 1 1
         fi
@@ -278,7 +269,6 @@ GetResourceList() {
         # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}' >&2
         echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
         if [[ ${doTemp} != "" ]]; then
-            echo "Get Temp P" >&2
             echo '{"jsonrpc":"2.0","id":'${idT}',"result":{"resourceTemplates":['${resTemplate}'],"resultType":"complete","cacheScope":"public","ttlMs":60000,"nextCursor":"'${loop}'"}}'
         fi
     done
@@ -286,7 +276,6 @@ GetResourceList() {
     id=$(getId)
     GetResource P 3 3 3
     if [[ ${doTemp} != "" ]]; then
-        echo "Get Temp A" >&2
         idT=$(getId)
         GetResTemplate P 3 3 3
     fi
@@ -294,7 +283,6 @@ GetResourceList() {
     # echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}' >&2
     echo '{"jsonrpc":"2.0","id":'${id}',"result":{"resources":['${resource}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
     if [[ ${doTemp} != "" ]]; then
-        echo "Get Temp B" >&2
         echo '{"jsonrpc":"2.0","id":'${idT}',"result":{"resourceTemplates":['${resTemplate}'],"resultType":"complete","cacheScope":"public","ttlMs":60000}}'
     fi
 }

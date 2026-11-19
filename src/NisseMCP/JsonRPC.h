@@ -3,6 +3,7 @@
 
 #include "NisseMCPConfig.h"
 #include "Common.h"
+#include "JsonCommon.h"
 #include "SerializableId.h"
 #include "ThorSerialize/Traits.h"
 #include <string>
@@ -10,9 +11,14 @@
 
 namespace ThorsAnvil::Nisse::MCP
 {
+    struct LogInfoInternal;
+}
+
+namespace ThorsAnvil::Nisse::MCP
+{
 
 using Generic       = ThorsAnvil::Serialize::AnyBlock;
-using JsonId        = long;
+using JsonId        = Json::RequestId;
 using OptJsonId     = std::optional<JsonId>;
 
 // Used for outgoing requests.
@@ -70,36 +76,132 @@ struct JsonRPCInput
     std::optional<Generic>              error;
 };
 
-struct NoData {};
-template<typename ErrorData = std::optional<NoData>>
-struct Error
+// Primary template: fallback to Default
+template <typename T, typename = void>
+struct GetReturnTypeIfExists
 {
+    using type = T;
+};
+
+// Partial specialization: active only when T::my_type is valid
+template <typename T>
+struct GetReturnTypeIfExists<T, std::void_t<typename T::ReturnType>>
+{
+    using type = typename T::ReturnType;
+};
+
+template<typename T>
+using GetReturnTypeIfExists_t = typename GetReturnTypeIfExists<T>::type;
+
+struct NoData {};
+struct ErrorMsg
+{
+    std::string                         message;
+};
+
+template<typename ErrorData = LogInfoInternal>
+struct ErrorOut
+{
+    using ErrorReturnType       = GetReturnTypeIfExists_t<ErrorData>;
+    using ErrorReturnTypeCRef   = std::reference_wrapper<ErrorReturnType const>;
+    using ErrorDataCRef         = std::reference_wrapper<ErrorData const>;
+
     int                                 code;
     // TODO: Make this a string_view for outgoing. string for incoming.
     std::string                         message;
-    // TODO: Make this a reference for outgoing and an object for incoming.
-    ErrorData                           data;
+    ErrorReturnTypeCRef                 data;
+    ErrorDataCRef                       logData;
+
     public:
-        Error(int code, std::string_view message, ErrorData const& data)
+        ErrorOut(int code, std::string_view message, ErrorData const& data)
             : code{code}
             , message{message}
             , data{data}
-        {}
-        Error()
+            , logData{data}
         {}
 };
-template<typename ErrorData = std::optional<NoData>>
-struct JsonRPCError
+template<typename ErrorData>
+using ErrorOutCRef = std::reference_wrapper<ErrorOut<ErrorData> const>;
+
+template<typename ErrorData = LogInfoInternal>
+struct JsonRPCErrorOut
 {
     std::string                         jsonrpc;
     OptSerializableId                   id;
-    Error<ErrorData>                    error;
+    ErrorOutCRef<ErrorData>             error;
     public:
-        JsonRPCError(OptSerializableId const& id, int code, std::string_view message, ErrorData const& data)
+        JsonRPCErrorOut(OptSerializableId const& id, ErrorOut<ErrorData> const& error)
             : jsonrpc("2.0")
             , id{id}
-            , error(code, message, data)
+            , error{error}
         {}
+};
+
+using namespace std::string_view_literals;
+
+template<typename ErrorData = LogInfoInternal>
+struct MCPParseError: public ErrorOut<ErrorData>
+{
+    public:
+        MCPParseError(ErrorData const& data)
+            : ErrorOut<ErrorData>{-32700, "Parser Error"sv, data}
+        {}
+};
+
+template<typename ErrorData = LogInfoInternal>
+struct MCPInvalidRequest: public ErrorOut<ErrorData>
+{
+    public:
+        MCPInvalidRequest(ErrorData const& data)
+            : ErrorOut<ErrorData>{-32600, "Invalid Request"sv, data}
+        {}
+};
+
+template<typename ErrorData = LogInfoInternal>
+struct MCPMethodNotFound: public ErrorOut<ErrorData>
+{
+    public:
+        MCPMethodNotFound(ErrorData const& data)
+            : ErrorOut<ErrorData>{-32601, "Method not found"sv, data}
+        {}
+};
+
+template<typename ErrorData = LogInfoInternal>
+struct MCPInvalidParam: public ErrorOut<ErrorData>
+{
+    public:
+        MCPInvalidParam(ErrorData const& data)
+            : ErrorOut<ErrorData>{-32602, "Invalid params"sv, data}
+        {}
+        MCPInvalidParam(std::string_view errorMsg, ErrorData const& data)
+            : ErrorOut<ErrorData>{-32602, errorMsg, data}
+        {}
+};
+
+template<typename ErrorData = LogInfoInternal>
+struct MCPInternalError: public ErrorOut<ErrorData>
+{
+    public:
+        MCPInternalError(ErrorData const& data)
+            : ErrorOut<ErrorData>{-32603, "Internal error"sv, data}
+        {}
+};
+
+
+template<typename ErrorData = LogInfoInternal>
+struct ErrorIn
+{
+    int                                 code;
+    std::string                         message;
+    std::optional<ErrorData>            data;
+};
+
+template<typename ErrorData = LogInfoInternal>
+struct JsonRPCErrorIn
+{
+    std::string                         jsonrpc;
+    OptSerializableId                   id;
+    ErrorIn<ErrorData>                  error;
 };
 
 
@@ -109,7 +211,15 @@ ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCRequest,    json
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::JsonRPCInput,                  jsonrpc, id, method, params, result, error);
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCResponse,   jsonrpc, id, result);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::NoData);
-ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Error,             code, message, data);
-ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCError,      jsonrpc, id, error);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::ErrorMsg,                      message);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::ErrorOut,          code, message, data);
+ThorsAnvil_Template_ExpandTemplate(1, 1, ThorsAnvil::Nisse::MCP::ErrorOut, ThorsAnvil::Nisse::MCP::MCPParseError);
+ThorsAnvil_Template_ExpandTemplate(1, 1, ThorsAnvil::Nisse::MCP::ErrorOut, ThorsAnvil::Nisse::MCP::MCPInvalidRequest);
+ThorsAnvil_Template_ExpandTemplate(1, 1, ThorsAnvil::Nisse::MCP::ErrorOut, ThorsAnvil::Nisse::MCP::MCPMethodNotFound);
+ThorsAnvil_Template_ExpandTemplate(1, 1, ThorsAnvil::Nisse::MCP::ErrorOut, ThorsAnvil::Nisse::MCP::MCPInvalidParam);
+ThorsAnvil_Template_ExpandTemplate(1, 1, ThorsAnvil::Nisse::MCP::ErrorOut, ThorsAnvil::Nisse::MCP::MCPInternalError);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCErrorOut,   jsonrpc, id, error);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::ErrorIn,           code, message, data);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::JsonRPCErrorIn,    jsonrpc, id, error);
 
 #endif

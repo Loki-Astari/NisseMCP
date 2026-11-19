@@ -64,7 +64,7 @@ TEST(JsonResourceTest, ListResourcesResponse)
                                 .uri = "file://resource1",
                                 .description = "The first resource",
                                 .mimeType = "text/plain",
-                                .annotations = {{.audience = Json::Role::user, .priority = 5, .lastModified = "2026-01-01"}},
+                                .annotations = {{.audience = {{Json::Role::user}}, .priority = 5, .lastModified = "2026-01-01"}},
                                 .size = 1024,
                                 ._meta = {}
                             };
@@ -86,7 +86,7 @@ TEST(JsonResourceTest, ListResourcesResponse)
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";
-    EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","nextCursor":"Next1","ttlMs":30000,"cacheScope":"private","resources":[{"icons":[{"src":"R","mimeType":"r/r1","sizes":["1"],"theme":"light"}],"name":"resource1","title":"Resource One","uri":"file://resource1","description":"The first resource","mimeType":"text/plain","annotations":{"audience":"user","priority":5,"lastModified":"2026-01-01"},"size":1024},{"name":"resource2","uri":"file://resource2"}]})", output.str());
+    EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","nextCursor":"Next1","ttlMs":30000,"cacheScope":"private","resources":[{"icons":[{"src":"R","mimeType":"r/r1","sizes":["1"],"theme":"light"}],"name":"resource1","title":"Resource One","uri":"file://resource1","description":"The first resource","mimeType":"text/plain","annotations":{"audience":["user"],"priority":5,"lastModified":"2026-01-01"},"size":1024},{"name":"resource2","uri":"file://resource2"}]})", output.str());
 }
 
 TEST(JsonResourceTest, ReadResourceRequest)
@@ -175,7 +175,7 @@ TEST(JsonResourceTest, ListResourceTemplatesRequest)
 TEST(JsonResourceTest, ListResourceTemplatesResponse)
 {
     std::stringstream       output;
-    Json::ResourceTemplates templates{
+    Json::Resources templates{
                                         {
                                             .icons = {},
                                             .name = "template1",
@@ -183,7 +183,7 @@ TEST(JsonResourceTest, ListResourceTemplatesResponse)
                                             .uriTemplate = "file://{path}",
                                             .description = "The first template",
                                             .mimeType = "text/plain",
-                                            .annotations = {{.audience = Json::Role::assistant, .priority = 3, .lastModified = {}}},
+                                            .annotations = {{.audience = {{Json::Role::assistant}}, .priority = 3, .lastModified = {}}},
                                             ._meta = {}
                                         },
                                         {
@@ -191,9 +191,13 @@ TEST(JsonResourceTest, ListResourceTemplatesResponse)
                                             .uriTemplate = "http://{host}/{path}"
                                         }
                                      };
+    Json::RefResources templateHolder;
+    templateHolder.emplace_back(templates[0]);
+    templateHolder.emplace_back(templates[1]);
+
     output << ThorsAnvil::Serialize::jsonExporter(
                 Json::ListResourceTemplatesResult{
-                                        .resourceTemplates = templates,
+                                        .resourceTemplates = templateHolder,
                                         .resultType = Json::ResultType::complete,
                                         .nextCursor = "Next1",
                                         .cacheScope = Json::CacheScope::Private,
@@ -204,7 +208,7 @@ TEST(JsonResourceTest, ListResourceTemplatesResponse)
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";
-    EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","nextCursor":"Next1","ttlMs":30000,"cacheScope":"private","resourceTemplates":[{"name":"template1","title":"Template One","uriTemplate":"file://{path}","description":"The first template","mimeType":"text/plain","annotations":{"audience":"assistant","priority":3}},{"name":"template2","uriTemplate":"http://{host}/{path}"}]})", output.str());
+    EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","nextCursor":"Next1","ttlMs":30000,"cacheScope":"private","resourceTemplates":[{"name":"template1","title":"Template One","uriTemplate":"file://{path}","description":"The first template","mimeType":"text/plain","annotations":{"audience":["assistant"],"priority":3}},{"name":"template2","uriTemplate":"http://{host}/{path}"}]})", output.str());
 
     Json::ListResourceTemplatesResultDecode   result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
@@ -221,7 +225,8 @@ TEST(JsonResourceTest, ListResourceTemplatesResponse)
     EXPECT_EQ("file://{path}", result.resourceTemplates[0].uriTemplate);
     ASSERT_TRUE(result.resourceTemplates[0].annotations.has_value());
     ASSERT_TRUE(result.resourceTemplates[0].annotations.value().audience.has_value());
-    EXPECT_EQ(Json::Role::assistant, result.resourceTemplates[0].annotations.value().audience.value());
+    ASSERT_EQ(1, result.resourceTemplates[0].annotations.value().audience.value().size());
+    EXPECT_EQ(Json::Role::assistant, result.resourceTemplates[0].annotations.value().audience.value()[0]);
     EXPECT_EQ("template2", result.resourceTemplates[1].name);
     EXPECT_EQ("http://{host}/{path}", result.resourceTemplates[1].uriTemplate);
     EXPECT_FALSE(result.resourceTemplates[1].annotations.has_value());

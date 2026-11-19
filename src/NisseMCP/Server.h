@@ -1,14 +1,20 @@
 #ifndef THORSANVIL_NISSE_MCP_SERVER_H
 #define THORSANVIL_NISSE_MCP_SERVER_H
 
-#include <string>
 #include "NisseMCPConfig.h"
 #include "Common.h"
 #include "Reactor.h"
+#include "JsonContent.h"
 #include "JsonDiscovery.h"
 #include "JsonPrompt.h"
+#include "JsonTool.h"
 #include "JsonResource.h"
+#include "ServerTransport.h"
+
 #include "ThorSerialize/JsonThor.h"
+
+#include <sstream>
+#include <string>
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -44,28 +50,53 @@ class Prompt: public Json::Prompt
 {
     public:
         virtual ~Prompt()   {}
-        virtual Json::PromptMessages execute(Json::ArgumentValues const& arguments) = 0;
+        virtual Json::PromptMessages execute(Json::ArgumentValues const& arguments) const = 0;
+};
+
+class Tool: public Json::Tool
+{
+        static const Json::MapJSONObject    defaultArguments;
+    public:
+        virtual ~Tool()     {}
+        virtual void call(ServerToolTransport& toolTransport, Json::MapJSONObject const& arguments) const = 0;
+
+        void callTool(ActionTransport<Json::ToolCall>& transport, ServerToolTransport& toolTransport, Json::OptMapJSONObject const& inputArguments);
 };
 
 class Resource: public Json::Resource
 {
+    std::function<bool(std::string_view uri,TemplateValueMap&)>   pathMatcher;
+    bool                                        aTemplate;
+    public:
+        Resource(std::string_view uri);
+        virtual ~Resource()  {}
+        virtual void getResource(ServerResourceTransport& resourceTransport, TemplateValueMap const& val) const = 0;
+
+        bool checkEqual(std::string_view uri, TemplateValueMap& valueMap)   const {return pathMatcher(uri, valueMap);}
+        bool isTemplate()                                                   const {return aTemplate;}
 };
+
 }
 
 class Server: public Reactor
 {
-    ServerArgs                          args;
-    Transport&                          transport;
-    std::vector<ServerType::Prompt*>    prompts;
-    std::vector<ServerType::Resource*>  resources;
+    ServerArgs                              args;
+    Transport&                              transport;
+    std::vector<ServerType::Prompt*>        prompts;
+    std::vector<ServerType::Tool*>          tools;
+    std::vector<ServerType::Resource*>      resources;
+    std::vector<ServerType::Resource*>   resTemplates;
+
     public:
         Server(ServerArgs&& args, Transport& transport);
 
         void addPrompt(ServerType::Prompt& prompt);
+        void addTool(ServerType::Tool& tool);
         void addResource(ServerType::Resource& resource);
 
     private:
-        std::optional<Json::Capability> buildCapabilityPrompt() const;
+        template<typename R, typename T>
+        static std::optional<R> buildCapability(ServerArgs const& args, std::vector<T*> const& data);
 
 
         template<typename Action, typename Source>
@@ -75,13 +106,20 @@ class Server: public Reactor
             std::vector<std::reference_wrapper<typename Action::List>>   local;
             static const std::size_t localBlockSize = 5;
 
-            const std::size_t start = cursor * localBlockSize;
+            const std::size_t start = cursor;
             const std::size_t end   = std::min(start + localBlockSize, source.size());
             std::size_t loop = start;
+
+            // Note: This version assumes all object are added to the list.
+            //       When we add sessions then there may resource that are not available to all resources.
+            //       May need to add filter functionality here.
             for (; loop < end; ++loop) {
                 local.emplace_back(*source[loop]);
             }
-            return {local, Json::ResultType::complete, loop >= prompts.size() ? "" : std::to_string(cursor + 1), Json::CacheScope::Public, 600000, {}};
+
+            // Note: If we add filter functionality then continue adding to loop if items can be removed.
+            //       This may reduce the number of calls from the client.
+            return {local, Json::ResultType::complete, loop >= source.size() ? OptString{} : std::to_string(loop), Json::CacheScope::Public, 600000, {}};
         }
 };
 

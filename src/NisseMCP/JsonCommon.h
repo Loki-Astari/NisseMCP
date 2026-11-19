@@ -14,7 +14,8 @@ enum class CacheScope {Public, Private};
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#role
 enum class Role {user, assistant};
-using OptRole = std::optional<Role>;
+using Roles = std::vector<Role>;
+using OptRoles = std::optional<Roles>;
 
 enum class Theme {light, dark};
 using OptTheme = std::optional<Theme>;
@@ -71,14 +72,41 @@ struct ResultMetaObject
 using OptResultMetaObject = std::optional<ResultMetaObject>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#clientcapabilities
+using JSONObject = ThorsAnvil::Serialize::AnyBlock;
+using OptJSONObject = std::optional<JSONObject>;
+using MapJSONObject = std::map<std::string, JSONObject>;
+using OptMapJSONObject = std::optional<MapJSONObject>;
+using Roots = std::map<std::string, JSONObject>;
+using OptRoots = std::optional<Roots>;
+
+struct Sampling
+{
+    OptJSONObject               context;
+    OptJSONObject               tools;
+};
+using OptSampling = std::optional<Sampling>;
+
+struct Elicitation
+{
+    OptJSONObject               form;
+    OptJSONObject               url;
+};
+using OptElicitation = std::optional<Elicitation>;
+
 struct ClientCapabilities
 {
     // TODO
-    // experimental?    { [key: string]: JSONObject };
-    // roots?           {};
-    // sampling?        { context?: JSONObject; tools?: JSONObject };
-    // elicitation?     { form?: JSONObject; url?: JSONObject };
-    // extensions?      { [key: string]: JSONObject };
+    OptMapJSONObject            experimental;       // experimental?    { [key: string]: JSONObject };
+    OptRoots                    roots;              // roots?           {};
+    OptSampling                 sampling;           // sampling?        { context?: JSONObject; tools?: JSONObject };
+    OptElicitation              elicitation;        // elicitation?     { form?: JSONObject; url?: JSONObject };
+    OptMapJSONObject            extensions;         // extensions?      { [key: string]: JSONObject };
+
+    // Note: ClientCapabilities should not be interpreted strictly.
+    //       Need a feature in Serializer to indicate that anything is allowed.
+    //       The following fields are added by "MCP Inspector Web"
+    //       TODO: New feature for Serializer.
+    OptMapJSONObject            tasks;              // tasks?           { [key: string]: JSONObject };
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#requestmetaobject
@@ -102,7 +130,7 @@ struct PaginatedRequestParams
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#annotations
 struct Annotations
 {
-    OptRole             audience;
+    OptRoles            audience;
     OptLong             priority;
     OptString           lastModified;
 };
@@ -116,6 +144,9 @@ using OptInputResponses = std::optional<InputResponses>;
 // TextBlobResourceContent is an amalgamation of these two types.
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#blobresourcecontents
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#textresourcecontents
+
+enum ResourceContentType {Text, Blob};
+extern std::array<std::string_view, 2> resourceContentTypeDefaultMimeType;
 struct TextBlobResourceContent
 {
     std::string         uri;
@@ -150,7 +181,9 @@ ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Json::CacheScope,                
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Icon,                        src, mimeType, sizes, theme);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Implementation,              icons, name, title, version, description, websiteUrl);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ClientCapabilities);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Sampling,                    context, tools);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Elicitation,                 form, url);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ClientCapabilities,          experimental, roots, sampling, elicitation, extensions, tasks);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestMetaObject,           progressToken, protocolVersion, clientInfo, clientCapabilities, logLevel);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PaginatedRequestParams,      _meta, cursor);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResultMetaObject,            serverInfo);

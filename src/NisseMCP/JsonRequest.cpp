@@ -13,3 +13,7 @@ std::string const ThorsAnvil::Nisse::MCP::Json::ResourceTemplatesList::method   
 std::string const ThorsAnvil::Nisse::MCP::Json::ResourceListChangedNotification::method = "notifications/resources/list_changed";
 std::string const ThorsAnvil::Nisse::MCP::Json::SubscriptionsListen::method             = "subscriptions/listen";
 std::string const ThorsAnvil::Nisse::MCP::Json::ToolList::method                        = "tools/list";
+std::string const ThorsAnvil::Nisse::MCP::Json::ToolCall::method                        = "tools/call";
+
+using namespace std::string_view_literals;
+std::array<std::string_view, 2> ThorsAnvil::Nisse::MCP::Json::resourceContentTypeDefaultMimeType {"text/plain"sv, "application/octet-stream"sv};

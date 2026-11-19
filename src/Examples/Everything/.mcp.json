@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "everything": {
+      "type": "stdio",
+      "command": "/Users/martinyork/Repo/ThorsAnvil/third/NisseMCP/src/Examples/Everything/debug/Everything.prog",
+      "args": [],
+      "env": {
+        "DYLD_LIBRARY_PATH": "/Users/martinyork/Repo/ThorsAnvil/third/NisseMCP/build/lib:/opt/homebrew/lib"
+      }
+    }
+  }
+}

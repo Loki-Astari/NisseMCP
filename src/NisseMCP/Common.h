@@ -25,6 +25,7 @@ namespace ThorsAnvil::Nisse::MCP
     using OptBool       = std::optional<bool>;
     using OptLong       = std::optional<long>;
 
+    using TemplateValueMap = std::map<std::string, std::string>;
 }
 
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Version, "2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2026-07-28");
