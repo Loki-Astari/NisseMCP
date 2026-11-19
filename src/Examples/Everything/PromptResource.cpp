@@ -1,0 +1,79 @@
+#include "PromptResource.h"
+#include "Utility.h"
+#include "NisseMCP/JsonCommon.h"
+
+using namespace std::string_view_literals;
+using namespace std::string_literals;
+
+std::string_view const resourceTypeText = "Text"sv;
+std::string_view const resourceTypeBlob = "Blob"sv;
+// std::array<std::string_view, 2> const resourceTypes = { resourceTypeText, resourceTypeBlob };
+
+std::string const uriBase = "demo://resource/dynamic";
+std::string const textUriBase = std::format("{}/text", uriBase);
+std::string const blobUriBase = std::format("{}/blob", uriBase);
+
+struct URL
+{
+    std::string  url;
+    URL(std::string_view url)
+        : url{url}
+    {}
+    std::string const& toString()   {return url;}
+};
+URL textResourceUri(int resourceId) {return URL{std::format("{}/{}", textUriBase, resourceId)};}
+URL blobResourceUri(int resourceId) {return URL{std::format("{}/{}", blobUriBase, resourceId)};}
+
+MCP::Json::TextBlobResourceContent textResource(URL uri, int resourceId)
+{
+    auto timestamp = std::chrono::system_clock::now();
+    return {
+                .uri = uri.toString(),
+                .mimeType = "text/plain",
+                .text = std::format("Resource {}: This is a plaintext resource created at {:%FT%TZ}", resourceId, timestamp)
+           };
+}
+MCP::Json::TextBlobResourceContent blobResource(URL uri, int resourceId)
+{
+    auto timestamp = std::chrono::system_clock::now();
+    return {
+                .uri = uri.toString(),
+                .mimeType = "application/octet-stream",
+                .blob = base64Encode(std::format("Resource {}: This is a base64 blob created at {:%FT%TZ}", resourceId, timestamp))
+           };
+}
+
+
+// Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/prompts/resource.ts
+//   TODO: This Prompt is supposed to support completions.
+//         This is not implemented yet so need to comeback to finish that bit off.
+PromptResource::PromptResource()
+{
+    name = "resource-prompt";
+    title = "Resource Prompt";
+    description = "A prompt that includes an embedded resource reference";
+
+    arguments = {
+                    {.name = "resourceType", .required = true},
+                    {.name = "resourceId", .required = true}
+                };
+}
+
+MCP::Json::PromptMessages PromptResource::execute(MCP::Json::ArgumentValues const& arguments)
+{
+    std::string_view resourceType = getOrDefault(arguments, "resourceType", ""sv);
+    if (resourceType != resourceTypeText && resourceType != resourceTypeBlob) {
+        throw MCP::MCPInvalidParam{MCP::ErrorMsg{std::format("Invalid resourceType: {}. Must be {} or {}.", resourceType, resourceTypeText, resourceTypeBlob)}};
+    }
+    std::string_view resourceIdStr = getOrDefault(arguments, "resourceId", ""sv);
+    int resourceId = 0;
+    auto [ptr, ec] = std::from_chars(resourceIdStr.data(), resourceIdStr.data() + resourceIdStr.size(), resourceId);
+    if (ec != std::errc{} || ptr != resourceIdStr.data() + resourceIdStr.size()) {
+        throw MCP::MCPInvalidParam{MCP::ErrorMsg{std::format("Invalid resourceId: {}. Must be a finite positive integer.", resourceIdStr)}};
+    }
+    MCP::Json::TextBlobResourceContent resource = resourceType == resourceTypeText ? textResource(textResourceUri(resourceId), resourceId) : blobResource(blobResourceUri(resourceId), resourceId);
+    return {
+                {MCP::Json::Role::user, MCP::Json::TextContent{.text = std::format("This prompt includes the {} resource with id: {}. Please analyze the following resource:", resourceType, resourceId)}},
+                {MCP::Json::Role::user, MCP::Json::EmbeddedResource{.resource = std::move(resource)}}
+           };
+}

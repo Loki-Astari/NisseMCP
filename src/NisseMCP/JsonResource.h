@@ -9,16 +9,21 @@ namespace ThorsAnvil::Nisse::MCP::Json
 {
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resource
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#resourcetemplate
 struct Resource
 {
     OptIcons                    icons;
     std::string                 name;
     OptString                   title;
-    std::string                 uri;
+    // One of these two must be set.
+    // When used by the ServerType::Resource this constructor will check the input URI
+    // and set the correct field (and make sure the other is unset).
+    OptString                   uri;            // Set for resources
+    OptString                   uriTemplate;    // Set for resource templates
     OptString                   description;
     OptString                   mimeType;
     OptAnnotations              annotations;
-    OptLong                     size;
+    OptLong                     size;           // only valid in resources.
     OptMetaObject /*veraoff*/   _meta;
 };
 using Resources = std::vector<Resource>;
@@ -66,25 +71,10 @@ struct ReadResourceResult
     // TODO [key: string]: unknown;
 };
 
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#resourcetemplate
-struct ResourceTemplate
-{
-    OptIcons                    icons;
-    std::string                 name;
-    OptString                   title;
-    std::string                 uriTemplate;
-    OptString                   description;
-    OptString                   mimeType;
-    OptAnnotations              annotations;
-    OptMetaObject               _meta;
-};
-using ResourceTemplates = std::vector<ResourceTemplate>;
-using RefResourceTemplates = std::vector<std::reference_wrapper<ResourceTemplate>>;
-
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listresourcetemplatesresult
 struct ListResourceTemplatesResult
 {
-    RefResourceTemplates        resourceTemplates;
+    RefResources                resourceTemplates;
     ResultType                  resultType;
     OptString                   nextCursor;
     CacheScope                  cacheScope;
@@ -94,7 +84,7 @@ struct ListResourceTemplatesResult
 };
 struct ListResourceTemplatesResultDecode
 {
-    ResourceTemplates           resourceTemplates;
+    Resources                   resourceTemplates;
     ResultType                  resultType;
     OptString                   nextCursor;
     CacheScope                  cacheScope;
@@ -160,7 +150,7 @@ struct ResourceTemplatesList
     using Request           = PaginatedRequestParams;
     using Response          = ListResourceTemplatesResult;
     using ClientResponse    = ListResourceTemplatesResultDecode;
-    using List              = ResourceTemplate;
+    using List              = Resource;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#notifications%2Fresources%2Flist_changed
@@ -180,12 +170,11 @@ struct SubscriptionsListen
 
 }
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Resource,                            icons, name, title, uri, description, mimeType, annotations, size, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Resource,                            icons, name, title, uri, uriTemplate, description, mimeType, annotations, size, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourcesResult,                 _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourcesResultDecode,           _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ReadResourceRequestParams,           _meta, inputResponses, requestState, uri);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ReadResourceResult,                  _meta, resultType, ttlMs, cacheScope, contents);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResourceTemplate,                    icons, name, title, uriTemplate, description, mimeType, annotations, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourceTemplatesResult,         _meta, resultType, nextCursor, ttlMs, cacheScope, resourceTemplates);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourceTemplatesResultDecode,   _meta, resultType, nextCursor, ttlMs, cacheScope, resourceTemplates);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::SubscriptionFilter,                  toolsListChanged, promptsListChanged, resourcesListChanged, resourceSubscriptions);

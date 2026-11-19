@@ -175,7 +175,7 @@ TEST(JsonResourceTest, ListResourceTemplatesRequest)
 TEST(JsonResourceTest, ListResourceTemplatesResponse)
 {
     std::stringstream       output;
-    Json::ResourceTemplates templates{
+    Json::Resources templates{
                                         {
                                             .icons = {},
                                             .name = "template1",
@@ -191,7 +191,7 @@ TEST(JsonResourceTest, ListResourceTemplatesResponse)
                                             .uriTemplate = "http://{host}/{path}"
                                         }
                                      };
-    Json::RefResourceTemplates templateHolder;
+    Json::RefResources templateHolder;
     templateHolder.emplace_back(templates[0]);
     templateHolder.emplace_back(templates[1]);
 

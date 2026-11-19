@@ -1,0 +1,66 @@
+#include "PathChecker.h"
+
+using namespace ThorsAnvil::Nisse::MCP;
+
+PathChecker::PathChecker(std::string_view uri)
+{
+    std::size_t const size = std::size(uri);
+    std::size_t next = 0;
+    std::size_t varb = std::min(size, uri.find('{', next));
+    std::size_t vare = std::min(size, uri.find('}', varb));
+    if (varb == std::size(uri)) {
+        return;
+    }
+    while (next != size) {
+
+        prefix.emplace_back(uri.substr(next, varb - next));
+        if (varb != size) {
+            if (vare == size) {
+                throw std::runtime_error("Invalid Template URI. No closing brace");
+            }
+            variable.emplace_back(uri.substr(varb + 1, vare - varb - 1));
+        }
+
+        next = std::min(size, vare + 1);
+        varb = std::min(size, uri.find('{', next));
+        vare = std::min(size, uri.find('}', varb));
+    }
+
+    if (std::size(prefix) == std::size(variable)) {
+        prefix.emplace_back("");
+    }
+}
+
+bool PathChecker::isTemplate() const
+{
+    return prefix.size() > 1;
+}
+
+bool PathChecker::match(std::string_view uri, TemplateValueMap& valueMap) const
+{
+    if (!uri.starts_with(prefix[0])) {
+        return false;
+    }
+    if (!uri.ends_with(prefix.back())) {
+        return false;
+    }
+
+    std::size_t varb = std::size(prefix[0]);
+    TemplateValueMap  result;
+
+    for (std::size_t loop = 0; loop < std::size(variable) - 1; ++loop) {
+
+        std::size_t vare = uri.find(prefix[loop + 1], varb + 1);
+        if (vare == std::string_view::npos) {
+            return false;
+        }
+        result[variable[loop]] = uri.substr(varb, vare - varb);
+        varb = vare + std::size(prefix[loop + 1]);
+    }
+    std::size_t vare = std::size(uri) - std::size(prefix.back());
+    result[variable.back()] = uri.substr(varb, vare - varb);
+
+    valueMap.swap(result);
+
+    return true;
+}
