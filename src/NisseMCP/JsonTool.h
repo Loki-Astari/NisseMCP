@@ -5,10 +5,13 @@
 #include "JsonCommon.h"
 #include "JsonContent.h"
 #include "ThorSerialize/Traits.h"
+#include "ThorSerialize/SerUtil.h"
+#include "ThorSerialize/JsonThor.h"
 
 #include <functional>
 #include <string>
 #include <type_traits>
+#include <variant>
 
 namespace ThorsAnvil::Nisse::MCP::Json
 {
@@ -17,7 +20,97 @@ enum InputType      {String, Boolean, Integer, Number };
 enum StringFormat   {None, Uri};
 using OptStringFormat = std::optional<StringFormat>;
 
-using Default = ThorsAnvil::Serialize::AnyBlock;
+class DefaultSerializer;
+class Default
+{
+    InputType                                       type;
+    std::variant<std::string, bool, long, double>   value;
+    friend class DefaultSerializer;
+    public:
+        Default()               : type{Integer}, value{0} {}
+        Default(Default const&)             = default;
+        Default(Default&&)                  = default;
+        Default& operator=(Default const&)  = default;
+        Default& operator=(Default&&)       = default;
+
+        Default(std::string v)  : type{String},  value{std::move(v)} {}
+        Default(bool v)         : type{Boolean}, value{v} {}
+        Default(long v)         : type{Integer}, value{v} {}
+        Default(double v)       : type{Number},  value{v} {}
+
+        Default& operator=(std::string v)   {type = String;    value = std::move(v);return *this;}
+        Default& operator=(bool v)          {type = Boolean;   value = v;return *this;}
+        Default& operator=(long v)          {type = Integer;   value = v;return *this;}
+        Default& operator=(double v)        {type = Number;    value = v;return *this;}
+};
+class DefaultSerializer
+{
+    struct IdWriter
+    {
+        ThorsAnvil::Serialize::Serializer&          parent;
+        ThorsAnvil::Serialize::PrinterInterface&    printer;
+        template<typename T>
+        void operator()(T const& val) const
+        {
+            using Base = std::remove_cvref_t<T>;
+            using Traits = ThorsAnvil::Serialize::Traits<Base>;
+            Base const& val1 =  std::any_cast<Base>(val);
+            ThorsAnvil::Serialize::SerializerForBlock<Traits::type, Base> serializer(parent, printer, val1);
+            serializer.printMembers();
+        }
+    };
+    struct IdSizer
+    {
+        ThorsAnvil::Serialize::PrinterInterface&    printer;
+        template<typename T>
+        std::size_t operator()(T const& val) const
+        {
+            using Base = std::remove_cvref_t<T>;
+            using Traits = ThorsAnvil::Serialize::Traits<Base>;
+            return Traits::getPrintSize(printer, val, true);
+        }
+    };
+    public:
+        template<typename T>
+        static std::size_t getPrintSize(ThorsAnvil::Serialize::PrinterInterface& printer, T const& object)
+        {
+            return std::visit(IdSizer{printer}, object.value);
+        }
+        template<typename T>
+        static void writeCustom(ThorsAnvil::Serialize::Serializer& parent, ThorsAnvil::Serialize::PrinterInterface& printer, T const& object)
+        {
+            std::visit(IdWriter{parent, printer}, object.value);
+        }
+        template<typename T>
+        static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& parser, T& object)
+        {
+            auto token = parser.getToken();
+            if (token != ThorsAnvil::Serialize::ParserToken::Value) {
+                ThorsLogAndThrowDebug(std::runtime_error, "ThorsAnvil::Nisse::MCP::IdSerializer", "readCustom", "Expected Value! Got: ", ThorsAnvil::Serialize::jsonExporter(token));
+            }
+            switch (parser.peekType())
+            {
+                case ThorsAnvil::Serialize::ValueType::Bool:    {bool value;        parser.getValue(value);object.type = Boolean;   object.value = value;break;}
+                case ThorsAnvil::Serialize::ValueType::String:  {std::string value; parser.getValue(value);object.type = String;    object.value = value;break;}
+                case ThorsAnvil::Serialize::ValueType::Number:
+                {
+                    double value;
+                    parser.getValue(value);
+                    if (value == static_cast<long>(value)) {
+                        object.type = Integer;
+                        object.value = static_cast<long>(value);
+                    }
+                    else {
+                        object.type = Number;
+                        object.value = value;
+                    }
+                    break;
+                }
+                default:
+                    ThorsLogAndThrowDebug(std::runtime_error, "ThorsAnvil::Nisse::MCP::IdSerializer", "readCustom", "Expected integer or string for id");
+            }
+        }
+};
 using OptDefault = std::optional<Default>;
 
 struct Property
@@ -145,6 +238,7 @@ struct ToolCall
 
 }
 
+ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Json::Default, ThorsAnvil::Nisse::MCP::Json::DefaultSerializer);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Property,                    type, description, defaultValue, enumValue, minimum, maximum, maxLength, format, xMCPHeader);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::InputSchema,                 schema, type, properties);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::OutputSchema,                schema);

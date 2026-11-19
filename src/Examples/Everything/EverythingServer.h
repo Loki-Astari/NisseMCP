@@ -10,6 +10,7 @@
 #include "ResourceCollection.h"
 #include "ResourceMinted.h"
 #include "ToolEcho.h"
+#include "ToolGetAnnotatedMessage.h"
 
 #include "NisseMCP/Server.h"
 
@@ -41,6 +42,7 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
 
     // Tools
     ToolEcho                            toolEcho;
+    ToolGetAnnotatedMessage             toolGetAnnotatedMessage;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);

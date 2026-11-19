@@ -37,4 +37,5 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addResource(resourceMinted);
 
     addTool(toolEcho);
+    addTool(toolGetAnnotatedMessage);
 }
