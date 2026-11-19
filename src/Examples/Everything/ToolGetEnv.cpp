@@ -28,10 +28,10 @@ ToolGetEnv::ToolGetEnv()
         " unless ",
         includeSecretsVar,
         " is set to 1 or true in the server's environment.");
-    inputSchema = MCP::Json::InputSchema
+    inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = "object",
+        .type = MCP::Json::Object,
     };
     icons = toolIcons;
     annotations =

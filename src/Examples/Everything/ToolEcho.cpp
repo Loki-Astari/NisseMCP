@@ -22,17 +22,12 @@ ToolEcho::ToolEcho()
         .idempotentHint = true,
         .openWorldHint = false,
     };
-    inputSchema = MCP::Json::InputSchema
+    inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = "object",
+        .type = MCP::Json::Object,
     };
     inputSchema.properties["message"] = {.type = MCP::Json::String};
-#if 0
-        export const EchoSchema = z.object({
-          message: z.string().describe("Message to echo"),
-        });
-#endif
 }
 
 void ToolEcho::call(MCP::ServerToolTransport& toolTransport, MCP::Json::MapJSONObject const& arguments) const

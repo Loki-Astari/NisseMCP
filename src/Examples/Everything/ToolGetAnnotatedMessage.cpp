@@ -23,10 +23,10 @@ ToolGetAnnotatedMessage::ToolGetAnnotatedMessage()
         .idempotentHint = true, // Same input always produces same output
         .openWorldHint = false, // Does not interact with external systems
     };
-    inputSchema = MCP::Json::InputSchema
+    inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = "object",
+        .type = MCP::Json::Object,
     };
     inputSchema.properties["messageType"] =
     {

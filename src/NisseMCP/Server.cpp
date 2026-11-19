@@ -89,6 +89,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
         TemplateValueMap    values;
         // TODO: Add session info to values.
         //       Potentially add other values as well.
+        //       Environment and header information would be a good idea.
         //       Template Resource will add PathMatch place holders here.
 
         auto find = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto const& res){return res->checkEqual(param.uri, values);});
@@ -113,6 +114,10 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
 
         ServerType::Tool&           tool = *(*find);
         ServerToolTransport         toolTransport{transport};
+        // TODO: Need to add session information to the arguments that go to the tool.
+        //       Environment and header information would be a good idea.
+        // TODO: Extracting values from the arguments object is a pain. Need to improve the interface.
+        //       See any of the tool types in the Everything Server.
         tool.callTool(transport, toolTransport, param.arguments);
         if (toolTransport.isOk()) {
             transport.sendResponse(Json::CallToolResult<std::optional<int>>{{}, Json::ResultType::complete, std::move(toolTransport).getContent(), {}, {}});

@@ -16,7 +16,9 @@
 namespace ThorsAnvil::Nisse::MCP::Json
 {
 
-enum InputType      {String, Boolean, Integer, Number };
+enum InputType      {String, Boolean, Integer, Number, Array, Object, Null};
+using OptInputType = std::optional<InputType>;
+
 enum StringFormat   {None, Uri};
 using OptStringFormat = std::optional<StringFormat>;
 
@@ -113,9 +115,17 @@ class DefaultSerializer
 };
 using OptDefault = std::optional<Default>;
 
-struct Property
+struct SubProperty
 {
     InputType               type;
+};
+using OptSubProperty = std::optional<SubProperty>;
+using SubProperties = std::vector<SubProperty>;
+using OptSubProperties = std::optional<SubProperties>;
+
+struct Property
+{
+    OptInputType            type;
     OptString               description;
     OptDefault              defaultValue;       // Type coresponds to "type"                "defaultValue" => "default"
     OptStrings              enumValue;          // Type is "string"                         "enumValue"    => "enum
@@ -123,7 +133,9 @@ struct Property
     OptLong                 maximum;            // Type "number/integer"
     OptLong                 maxLength;          // Type "string"
     OptStringFormat         format;             // "uri"{Type "string"}
-    OptString               xMCPHeader;         // ??                                       "xMCPHeader"   => "x-mcp-header"
+    OptString               xMCPHeader;         // ??
+    OptSubProperty          items;              // When type is Array
+    OptSubProperties        anyOf;
 };
 using Properties = std::map<std::string, Property>;
 
@@ -131,8 +143,10 @@ using Properties = std::map<std::string, Property>;
 struct InputSchema
 {
     OptString               schema;
-    std::string             type;
+    InputType               type;       // Should be Object always
     Properties              properties;
+    OptStrings              required;
+    OptBool                 additionalProperties;
 
     // TODO [key: string]: unknown;
 };
@@ -141,6 +155,11 @@ struct InputSchema
 struct OutputSchema
 {
     OptString               schema;
+    OptInputType            type;       // Should be Object always
+    Properties              properties;
+    OptStrings              required;
+    OptBool                 additionalProperties;
+
     // TODO [key: string]: unknown;
 };
 using OptOutputSchema = std::optional<OutputSchema>;
@@ -239,9 +258,10 @@ struct ToolCall
 }
 
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Json::Default, ThorsAnvil::Nisse::MCP::Json::DefaultSerializer);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Property,                    type, description, defaultValue, enumValue, minimum, maximum, maxLength, format, xMCPHeader);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::InputSchema,                 schema, type, properties);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::OutputSchema,                schema);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::SubProperty,                 type);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Property,                    type, description, defaultValue, enumValue, minimum, maximum, maxLength, format, xMCPHeader, items, anyOf);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::InputSchema,                 schema, type, properties, required, additionalProperties);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::OutputSchema,                schema, type, properties, required, additionalProperties);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ToolAnnotations,             title, readOnlyHint, destructiveHint, idempotentHint, openWorldHint);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Tool,                        icons, name, title, description, inputSchema, outputSchema, annotations, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListToolsResult,             tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
@@ -250,9 +270,10 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::CallToolRequestParams,       
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Json::CallToolResult,  _meta, resultType, content, structuredContent, isError);
 
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::InputSchema, {"schema", "$schema"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::OutputSchema, {"schema", "$schema"});
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::Property, {"defaultValue", "default"}, {"enumValue", "enum"}, {"xMCPHeader", "x-mcp-header"});
 
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Json::StringFormat, "none", "uri");
-ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Json::InputType, "string", "boolean", "integer", "number");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Json::InputType, "string", "boolean", "integer", "number", "array", "object", "null");
 
 #endif

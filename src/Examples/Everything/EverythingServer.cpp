@@ -39,4 +39,5 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addTool(toolEcho);
     addTool(toolGetAnnotatedMessage);
     addTool(toolGetEnv);
+    addTool(toolGetHeaderPram);
 }

@@ -12,6 +12,7 @@
 #include "ToolEcho.h"
 #include "ToolGetAnnotatedMessage.h"
 #include "ToolGetEnv.h"
+#include "ToolGetHeaderParams.h"
 
 #include "NisseMCP/Server.h"
 
@@ -45,6 +46,7 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ToolEcho                            toolEcho;
     ToolGetAnnotatedMessage             toolGetAnnotatedMessage;
     ToolGetEnv                          toolGetEnv;
+    ToolGetHeaderParam                  toolGetHeaderPram;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);
