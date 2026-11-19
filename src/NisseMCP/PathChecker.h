@@ -1,7 +1,8 @@
 #ifndef THORSANVIL_NISSE_MCP_PATH_CHECKER_H
 #define THORSANVIL_NISSE_MCP_PATH_CHECKER_H
 
-#include "JsonCommon.h"
+#include "NisseMCPConfig.h"
+#include "DataCommon.h"
 
 #include <vector>
 #include <string>

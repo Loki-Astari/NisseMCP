@@ -2,8 +2,9 @@
 #define THORSANVIL_NISSE_MCP_JSON_TOOL_H
 
 #include "NisseMCPConfig.h"
-#include "JsonCommon.h"
-#include "JsonContent.h"
+#include "DataCommon.h"
+#include "DataContent.h"
+
 #include "ThorSerialize/Traits.h"
 #include "ThorSerialize/SerUtil.h"
 #include "ThorSerialize/JsonThor.h"
@@ -13,7 +14,7 @@
 #include <type_traits>
 #include <variant>
 
-namespace ThorsAnvil::Nisse::MCP::Json
+namespace ThorsAnvil::Nisse::MCP::Data
 {
 
 enum InputType      {String, Boolean, Integer, Number, Array, Object, Null};
@@ -252,49 +253,28 @@ struct CallToolResult
     // TODO [key: string]: unknown;
 };
 
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#listtoolsrequest
-struct ToolList
-{
-    static std::string const method;
-    using Request           = PaginatedRequestParams;
-    using Response          = ListToolsResult;
-    using ClientResponse    = ListToolsResultDecode;
-    using List              = Tool;
-};
-
-struct ToolCall
-{
-    static std::string const method;
-    using Request           = CallToolRequestParams;
-    // see: https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresultresponse
-    // Note: The void here will cause anything that tries to use it to fail to compile.
-    //       This will be needed when we start defining the Client to get responses from the Tool-Call.
-    using Response          = CallToolResult<std::optional<void>>;  // or InputRequiredResult | CallToolResult;
-};
-
-
 }
 
-ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Json::Default, ThorsAnvil::Nisse::MCP::Json::DefaultSerializer);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ValueOption,                 constValue, title);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::SubProperty,                 type, enumValue, anyOf);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Property,                    type, description, defaultValue, enumValue, enumNames, minimum, maximum, maxLength, format, xMCPHeader, items, anyOf, oneOf, meta, optional, title);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::InputSchema,                 schema, type, properties, required, additionalProperties);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::OutputSchema,                schema, type, properties, required, additionalProperties);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ToolAnnotations,             title, readOnlyHint, destructiveHint, idempotentHint, openWorldHint);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Tool,                        icons, name, title, description, inputSchema, outputSchema, annotations, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListToolsResult,             tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListToolsResultDecode,       tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::CallToolRequestParams,       _meta, inputResponses, requestState, name, arguments);
-ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Json::CallToolResult,  _meta, resultType, content, structuredContent, isError);
+ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::Default, ThorsAnvil::Nisse::MCP::Data::DefaultSerializer);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ValueOption,                 constValue, title);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubProperty,                 type, enumValue, anyOf);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Property,                    type, description, defaultValue, enumValue, enumNames, minimum, maximum, maxLength, format, xMCPHeader, items, anyOf, oneOf, meta, optional, title);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::InputSchema,                 schema, type, properties, required, additionalProperties);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::OutputSchema,                schema, type, properties, required, additionalProperties);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ToolAnnotations,             title, readOnlyHint, destructiveHint, idempotentHint, openWorldHint);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Tool,                        icons, name, title, description, inputSchema, outputSchema, annotations, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListToolsResult,             tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListToolsResultDecode,       tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CallToolRequestParams,       _meta, inputResponses, requestState, name, arguments);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Data::CallToolResult,  _meta, resultType, content, structuredContent, isError);
 
-ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::ValueOption, {"constValue", "const"});
-ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::SubProperty, {"enumValue", "enum"});
-ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::InputSchema, {"schema", "$schema"});
-ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::OutputSchema, {"schema", "$schema"});
-ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::Property, {"defaultValue", "default"}, {"enumValue", "enum"}, {"xMCPHeader", "x-mcp-header"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::ValueOption, {"constValue", "const"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::SubProperty, {"enumValue", "enum"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::InputSchema, {"schema", "$schema"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::OutputSchema, {"schema", "$schema"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::Property, {"defaultValue", "default"}, {"enumValue", "enum"}, {"xMCPHeader", "x-mcp-header"});
 
-ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Json::StringFormat, "none", "uri");
-ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Json::InputType, "string", "boolean", "integer", "number", "array", "object", "null");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::StringFormat, "none", "uri");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::InputType, "string", "boolean", "integer", "number", "array", "object", "null");
 
 #endif

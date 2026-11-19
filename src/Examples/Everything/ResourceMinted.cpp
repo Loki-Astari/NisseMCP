@@ -3,7 +3,7 @@
 #include "ServerIcons.h"
 #include "Utility.h"
 
-#include "NisseMCP/JsonPrompt.h"
+#include "NisseMCP/DataPrompt.h"
 #include "NisseMCP/ServerTransport.h"
 
 #include <chrono>
@@ -48,7 +48,7 @@ void MintedData::makeRoom(std::size_t bytes)
     }
 }
 
-ThorsAnvil::Nisse::MCP::Json::ResourceLink MintedData::mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob)
+ThorsAnvil::Nisse::MCP::Data::ResourceLink MintedData::mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob)
 {
   // One resource larger than the whole budget is refused outright, rather
   // than evicting everything else and still exceeding the budget.
@@ -99,6 +99,6 @@ void ResourceMinted::getResource(MCP::ServerResourceTransport& resourceTransport
 {
     const std::string uri = getOrDefault(val, "uri", ""s);
     MintedResource const& resource = mintedData.getResource(uri);
-    std::ostream& output = resourceTransport.getOutput(uri, MCP::Json::Blob, resource.mimeType);
+    std::ostream& output = resourceTransport.getOutput(uri, MCP::Data::Blob, resource.mimeType);
     output << resource.blob;
 }

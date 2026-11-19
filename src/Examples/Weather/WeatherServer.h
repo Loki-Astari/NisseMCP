@@ -7,7 +7,7 @@ class PlanVacationPrompt: public ThorsAnvil::Nisse::MCP::ServerType::Prompt
 {
     public:
         PlanVacationPrompt();
-        virtual ThorsAnvil::Nisse::MCP::Json::PromptMessages execute(ThorsAnvil::Nisse::MCP::Json::ArgumentValues const& arguments) const override;
+        virtual ThorsAnvil::Nisse::MCP::Data::PromptMessages execute(ThorsAnvil::Nisse::MCP::Data::ArgumentValues const& arguments) const override;
 };
 
 class WeatherServer: public ThorsAnvil::Nisse::MCP::Server

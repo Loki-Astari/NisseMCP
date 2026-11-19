@@ -10,7 +10,7 @@ class ToolGetHeaderParam: public MCP::ServerType::Tool
 {
     public:
         ToolGetHeaderParam();
-        virtual void call(MCP::ServerToolTransport& toolTransport, MCP::Json::MapJSONObject const& arguments) const override;
+        virtual void call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapJSONObject const& arguments) const override;
 };
 
 #endif

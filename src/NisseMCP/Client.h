@@ -6,10 +6,10 @@
 #include "SerializableId.h"
 #include "Transport.h"
 
-#include "JsonDiscovery.h"
-#include "JsonPrompt.h"
-#include "JsonTool.h"
-#include "JsonResource.h"
+#include "DataDiscovery.h"
+#include "DataPrompt.h"
+#include "DataTool.h"
+#include "DataResource.h"
 
 #include "ThorsSocket/SocketStream.h"
 
@@ -80,7 +80,7 @@ struct ServerInfo
 {
     using DurationMilliSecs = std::chrono::milliseconds;
 
-    Json::Icons                 icons;
+    Data::Icons                 icons;
     std::string                 name;
     std::string                 title;
     std::string                 version;
@@ -97,10 +97,10 @@ struct Prompt
     std::string                 name;
     std::string                 title;
     std::string                 description;
-    Json::Icons                 icons;
-    Json::PromptArguments       arguments;
+    Data::Icons                 icons;
+    Data::PromptArguments       arguments;
 
-    Prompt(Json::Prompt&& from)
+    Prompt(Data::Prompt&& from)
         : name{std::move(from.name)}
     {
         if (from.title.has_value()) {
@@ -120,15 +120,15 @@ struct Prompt
 using Prompts = std::vector<Prompt>;
 struct Tool
 {
-    Json::Icons                 icons;
+    Data::Icons                 icons;
     std::string                 name;
     std::string                 title;
     std::string                 description;
-    Json::InputSchema           inputSchema;
-    Json::OptOutputSchema       outputSchema;
-    Json::OptToolAnnotations    annotations;
+    Data::InputSchema           inputSchema;
+    Data::OptOutputSchema       outputSchema;
+    Data::OptToolAnnotations    annotations;
 
-    Tool(Json::Tool&& from)
+    Tool(Data::Tool&& from)
         : name{std::move(from.name)}
         , inputSchema{std::move(from.inputSchema)}
     {
@@ -153,16 +153,16 @@ using Tools = std::vector<Tool>;
 
 struct Resource
 {
-    Json::Icons                 icons;
+    Data::Icons                 icons;
     std::string                 name;
     std::string                 title;
     std::string                 uri;
     std::string                 description;
     std::string                 mimeType;
-    Json::Annotations           annotations;
+    Data::Annotations           annotations;
     long                        size;
 
-    Resource(Json::Resource&& from)
+    Resource(Data::Resource&& from)
         : name{std::move(from.name)}
     {
         if (from.uri.has_value()) {

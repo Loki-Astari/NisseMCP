@@ -3,9 +3,11 @@
 
 #include "NisseMCPConfig.h"
 #include "Common.h"
-#include "JsonCommon.h"
+#include "DataCommon.h"
 #include "SerializableId.h"
+
 #include "ThorSerialize/Traits.h"
+
 #include <string>
 #include <string_view>
 
@@ -18,7 +20,7 @@ namespace ThorsAnvil::Nisse::MCP
 {
 
 using Generic       = ThorsAnvil::Serialize::AnyBlock;
-using JsonId        = Json::RequestId;
+using JsonId        = Data::RequestId;
 using OptJsonId     = std::optional<JsonId>;
 
 // Used for outgoing requests.

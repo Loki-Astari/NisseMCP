@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include "Client.h"
 #include "Common.h"
-#include "JsonCommon.h"
+#include "DataCommon.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
 // ThorsLogLevelSet(9);
@@ -31,9 +31,9 @@ TEST(ClientTest, ConstructNoCapabilities)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -63,9 +63,9 @@ TEST(ClientTest, ConstructPrompt)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -95,9 +95,9 @@ TEST(ClientTest, ConstructTool)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -127,9 +127,9 @@ TEST(ClientTest, ConstructResources)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -159,9 +159,9 @@ TEST(ClientTest, ConstructPromptTool)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -191,9 +191,9 @@ TEST(ClientTest, ConstructPromptResource)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -223,9 +223,9 @@ TEST(ClientTest, ConstructToolResource)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -255,9 +255,9 @@ TEST(ClientTest, ConstructAllCap)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);

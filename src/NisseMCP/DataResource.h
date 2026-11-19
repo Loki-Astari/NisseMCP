@@ -2,10 +2,11 @@
 #define THORSANVIL_NISSE_MCP_JSON_RESOURCE_H
 
 #include "NisseMCPConfig.h"
-#include "JsonCommon.h"
+#include "DataCommon.h"
+
 #include "ThorSerialize/Traits.h"
 
-namespace ThorsAnvil::Nisse::MCP::Json
+namespace ThorsAnvil::Nisse::MCP::Data
 {
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resource
@@ -125,63 +126,20 @@ struct SubscriptionsListenResult
     // TODO [key: string]: unknown;
 };
 
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Flist
-struct ResourceList
-{
-    static std::string const method;
-    using Request           = PaginatedRequestParams;
-    using Response          = ListResourcesResult;
-    using ClientResponse    = ListResourcesResultDecode;
-    using List              = Resource;
-};
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Fread
-struct ResourceRead
-{
-    static std::string const method;
-    using Request           = ReadResourceRequestParams;
-    using Response          = ReadResourceResult; // or InputRequiredResult
-};
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Ftemplates%2Flist
-struct ResourceTemplatesList
-{
-    static std::string const method;
-    using Request           = PaginatedRequestParams;
-    using Response          = ListResourceTemplatesResult;
-    using ClientResponse    = ListResourceTemplatesResultDecode;
-    using List              = Resource;
-};
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#notifications%2Fresources%2Flist_changed
-struct ResourceListChangedNotification
-{
-    static std::string const method;
-    using Request           = NotificationParams;
-};
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#subscriptionslistenrequest
-struct SubscriptionsListen
-{
-    static std::string const method;
-    using Request           = SubscriptionsListenRequestParams;
-    using Response          = SubscriptionsListenResult;
-};
-
 }
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Resource,                            icons, name, title, uri, uriTemplate, description, mimeType, annotations, size, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourcesResult,                 _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourcesResultDecode,           _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ReadResourceRequestParams,           _meta, inputResponses, requestState, uri);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ReadResourceResult,                  _meta, resultType, ttlMs, cacheScope, contents);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourceTemplatesResult,         _meta, resultType, nextCursor, ttlMs, cacheScope, resourceTemplates);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListResourceTemplatesResultDecode,   _meta, resultType, nextCursor, ttlMs, cacheScope, resourceTemplates);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::SubscriptionFilter,                  toolsListChanged, promptsListChanged, resourcesListChanged, resourceSubscriptions);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::SubscriptionsListenRequestParams,    _meta, notifications);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::SubscriptionsListenResultMetaObject, serverInfo, subscriptionId);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::SubscriptionsListenResult,           resultType, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Resource,                            icons, name, title, uri, uriTemplate, description, mimeType, annotations, size, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourcesResult,                 _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourcesResultDecode,           _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ReadResourceRequestParams,           _meta, inputResponses, requestState, uri);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ReadResourceResult,                  _meta, resultType, ttlMs, cacheScope, contents);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourceTemplatesResult,         _meta, resultType, nextCursor, ttlMs, cacheScope, resourceTemplates);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourceTemplatesResultDecode,   _meta, resultType, nextCursor, ttlMs, cacheScope, resourceTemplates);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubscriptionFilter,                  toolsListChanged, promptsListChanged, resourcesListChanged, resourceSubscriptions);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubscriptionsListenRequestParams,    _meta, notifications);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubscriptionsListenResultMetaObject, serverInfo, subscriptionId);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubscriptionsListenResult,           resultType, _meta);
 
-ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::SubscriptionsListenResultMetaObject, {"serverInfo", "io.modelcontextprotocol/serverInfo"}, {"subscriptionId", "io.modelcontextprotocol/subscriptionId"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::SubscriptionsListenResultMetaObject, {"serverInfo", "io.modelcontextprotocol/serverInfo"}, {"subscriptionId", "io.modelcontextprotocol/subscriptionId"});
 
 #endif

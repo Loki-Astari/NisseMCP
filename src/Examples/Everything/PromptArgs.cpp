@@ -1,7 +1,7 @@
 #include "PromptArgs.h"
 #include "Utility.h"
 #include "ServerIcons.h"
-#include "NisseMCP/JsonCommon.h"
+#include "NisseMCP/DataCommon.h"
 
 using namespace std::string_view_literals;
 
@@ -19,12 +19,12 @@ PromptArgs::PromptArgs()
                 };
 }
 
-MCP::Json::PromptMessages PromptArgs::execute(MCP::Json::ArgumentValues const& arguments) const
+MCP::Data::PromptMessages PromptArgs::execute(MCP::Data::ArgumentValues const& arguments) const
 {
     std::string_view city  = getOrDefault(arguments, "city", ""sv);
     std::string_view state = getOrDefault(arguments, "state", ""sv);
     std::string location = state.empty() ? std::string{city} : std::format("{}, {}", city, state);
     return {
-                {MCP::Json::Role::user, MCP::Json::TextContent{.text = std::format("What's weather in {}?", location)}}
+                {MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("What's weather in {}?", location)}}
            };
 }

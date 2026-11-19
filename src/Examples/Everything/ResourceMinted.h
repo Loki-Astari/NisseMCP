@@ -31,7 +31,7 @@ class MintedData
     public:
         MintedResource const& getResource(std::string const& uri);
         void clearMintedResources();
-        ThorsAnvil::Nisse::MCP::Json::ResourceLink  mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob);
+        ThorsAnvil::Nisse::MCP::Data::ResourceLink  mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob);
 
     private:
         void sweep(Time now);

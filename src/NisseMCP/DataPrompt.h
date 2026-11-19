@@ -2,15 +2,16 @@
 #define THORSANVIL_NISSE_MCP_JSON_PROMPT_H
 
 #include "NisseMCPConfig.h"
-#include "JsonCommon.h"
-#include "JsonContent.h"
+#include "DataCommon.h"
+#include "DataContent.h"
+
 #include "ThorSerialize/Traits.h"
 
 #include <functional>
 #include <string>
 #include <type_traits>
 
-namespace ThorsAnvil::Nisse::MCP::Json
+namespace ThorsAnvil::Nisse::MCP::Data
 {
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#promptmessage
@@ -87,40 +88,14 @@ struct GetPromptRequestParams
     OptArgumentValues   arguments;
 };
 
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#prompts%2Flist
-struct PromptList
-{
-    static std::string const method;
-    using Request           = PaginatedRequestParams;
-    using Response          = ListPromptsResult;
-    using ClientResponse    = ListPromptsResultDecode;
-    using List              = Prompt;
-};
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#prompts%2Fget
-struct PromptGet
-{
-    static std::string const method;
-    using Request  = GetPromptRequestParams;
-    using Response = GetPromptResult;   // or InputRequiredResult
-};
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#notifications%2Fprompts%2Flist_changed
-struct PromptListChangedNotification
-{
-    static std::string const method;
-    using Request  = NotificationParams;
-    // Notification no response
-};
-
 }
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PromptMessage,               role, content);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PromptArgument,              name, title, description, required);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Prompt,                      name, title, description, icons, arguments, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListPromptsResult,           _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListPromptsResultDecode,     _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::GetPromptResult,             _meta, resultType, description, messages);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::GetPromptRequestParams,      _meta, inputResponses, requestState, name, arguments);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::PromptMessage,               role, content);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::PromptArgument,              name, title, description, required);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Prompt,                      name, title, description, icons, arguments, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListPromptsResult,           _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListPromptsResultDecode,     _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::GetPromptResult,             _meta, resultType, description, messages);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::GetPromptRequestParams,      _meta, inputResponses, requestState, name, arguments);
 
 #endif

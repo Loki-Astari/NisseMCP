@@ -4,11 +4,11 @@
 #include "NisseMCPConfig.h"
 #include "Common.h"
 #include "Reactor.h"
-#include "JsonContent.h"
-#include "JsonDiscovery.h"
-#include "JsonPrompt.h"
-#include "JsonTool.h"
-#include "JsonResource.h"
+#include "ActionTool.h"
+#include "DataContent.h"
+#include "DataDiscovery.h"
+#include "DataPrompt.h"
+#include "DataResource.h"
 #include "ServerTransport.h"
 
 #include "ThorSerialize/JsonThor.h"
@@ -46,24 +46,24 @@ struct ServerArgs
 
 namespace ServerType
 {
-class Prompt: public Json::Prompt
+class Prompt: public Data::Prompt
 {
     public:
         virtual ~Prompt()   {}
-        virtual Json::PromptMessages execute(Json::ArgumentValues const& arguments) const = 0;
+        virtual Data::PromptMessages execute(Data::ArgumentValues const& arguments) const = 0;
 };
 
-class Tool: public Json::Tool
+class Tool: public Data::Tool
 {
-        static const Json::MapJSONObject    defaultArguments;
+        static const Data::MapJSONObject    defaultArguments;
     public:
         virtual ~Tool()     {}
-        virtual void call(ServerToolTransport& toolTransport, Json::MapJSONObject const& arguments) const = 0;
+        virtual void call(ServerToolTransport& toolTransport, Data::MapJSONObject const& arguments) const = 0;
 
-        void callTool(ActionTransport<Json::ToolCall>& transport, ServerToolTransport& toolTransport, Json::OptMapJSONObject const& inputArguments);
+        void callTool(ActionTransport<Action::ToolCall>& transport, ServerToolTransport& toolTransport, Data::OptMapJSONObject const& inputArguments);
 };
 
-class Resource: public Json::Resource
+class Resource: public Data::Resource
 {
     std::function<bool(std::string_view uri,TemplateValueMap&)>   pathMatcher;
     bool                                        aTemplate;
@@ -100,7 +100,7 @@ class Server: public Reactor
 
 
         template<typename Action, typename Source>
-        typename Action::Response getList(Json::PaginatedRequestParams const& param, std::vector<Source*> const& source)
+        typename Action::Response getList(Data::PaginatedRequestParams const& param, std::vector<Source*> const& source)
         {
             std::size_t cursor = std::stoul(param.cursor.value_or("0"));
             std::vector<std::reference_wrapper<typename Action::List>>   local;
@@ -119,7 +119,7 @@ class Server: public Reactor
 
             // Note: If we add filter functionality then continue adding to loop if items can be removed.
             //       This may reduce the number of calls from the client.
-            return {local, Json::ResultType::complete, loop >= source.size() ? OptString{} : std::to_string(loop), Json::CacheScope::Public, 600000, {}};
+            return {local, Data::ResultType::complete, loop >= source.size() ? OptString{} : std::to_string(loop), Data::CacheScope::Public, 600000, {}};
         }
 };
 

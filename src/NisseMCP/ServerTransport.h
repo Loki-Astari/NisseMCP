@@ -1,8 +1,9 @@
 #ifndef THORSANVIL_NISSE_MCP_RESOURCE_READER_H
 #define THORSANVIL_NISSE_MCP_RESOURCE_READER_H
 
-#include "JsonResource.h"
-#include "JsonTool.h"
+#include "NisseMCPConfig.h"
+#include "ActionTool.h"
+#include "DataResource.h"
 #include "Reactor.h"
 
 #include <sstream>
@@ -17,43 +18,43 @@ class ServerResourceTransport
 {
     public:
         virtual ~ServerResourceTransport()   {}
-        std::ostream& getOutput(std::string_view uri, Json::ResourceContentType type);
-        virtual std::ostream& getOutput(std::string_view uri, Json::ResourceContentType type, std::string_view mimeType)    = 0;
+        std::ostream& getOutput(std::string_view uri, Data::ResourceContentType type);
+        virtual std::ostream& getOutput(std::string_view uri, Data::ResourceContentType type, std::string_view mimeType)    = 0;
 };
 
 class SimpleServerResourceTransport: public ServerResourceTransport
 {
     struct SimpleBlock
     {
-        Json::ResourceContentType   type;
+        Data::ResourceContentType   type;
         std::stringstream           output;
-        SimpleBlock(Json::ResourceContentType type)
+        SimpleBlock(Data::ResourceContentType type)
             : type{type}
         {}
     };
     std::map<std::string, SimpleBlock>      streams;
-    Json::TextBlobResourceContents          contents;
+    Data::TextBlobResourceContents          contents;
     public:
         using ServerResourceTransport::getOutput;
-        virtual std::ostream& getOutput(std::string_view uri, Json::ResourceContentType type, std::string_view mimeType) override;
-        Json::TextBlobResourceContents getContent() &&;
+        virtual std::ostream& getOutput(std::string_view uri, Data::ResourceContentType type, std::string_view mimeType) override;
+        Data::TextBlobResourceContents getContent() &&;
 };
 
 class ServerToolTransport
 {
-    ActionTransport<Json::ToolCall>&    transport;
-    Json::ContentBlocks                 content;
+    ActionTransport<Action::ToolCall>&    transport;
+    Data::ContentBlocks                 content;
     public:
-        ServerToolTransport(ActionTransport<Json::ToolCall>& transport)
+        ServerToolTransport(ActionTransport<Action::ToolCall>& transport)
             : transport{transport}
         {}
         bool isOk() const {return !transport.hasReplied();}
-        Json::ContentBlocks getContent() &&
+        Data::ContentBlocks getContent() &&
         {
             return std::move(content);
         }
 
-        void sendContent(Json::ContentBlock&& data)
+        void sendContent(Data::ContentBlock&& data)
         {
             content.emplace_back(std::move(data));
         }
@@ -66,11 +67,11 @@ class ServerToolTransport
             std::stringstream  content;
             content << ThorsAnvil::Serialize::jsonExporter(data, config);
 
-            transport.sendResponse(Json::CallToolResult<T>
+            transport.sendResponse(Data::CallToolResult<T>
             {
                 ._meta              = {},
-                .resultType         = Json::ResultType::complete,
-                .content            = {Json::TextContent{std::move(content).str(), {}, {}}},
+                .resultType         = Data::ResultType::complete,
+                .content            = {Data::TextContent{std::move(content).str(), {}, {}}},
                 .structuredContent  = std::move(data),
                 .isError            = {}
             });

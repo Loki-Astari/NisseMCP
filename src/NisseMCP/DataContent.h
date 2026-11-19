@@ -2,14 +2,15 @@
 #define THORSANVIL_NISSE_MCP_JSON_CONTENT_H
 
 #include "NisseMCPConfig.h"
-#include "JsonCommon.h"
+#include "DataCommon.h"
+
 #include "ThorSerialize/Traits.h"
 
 #include <functional>
 #include <string>
 #include <type_traits>
 
-namespace ThorsAnvil::Nisse::MCP::Json
+namespace ThorsAnvil::Nisse::MCP::Data
 {
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#textcontent
 struct TextContent
@@ -18,7 +19,7 @@ struct TextContent
     std::string         text;
     OptAnnotations      annotations;
     OptMetaObject /*veraoff*/       _meta;
-    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::TextContent, text);
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Data::TextContent, text);
     ThorsAnvil_TypeFieldName(type);
 };
 
@@ -30,7 +31,7 @@ struct ImageContent
     std::string         mimeType;
     OptAnnotations      annotations;
     OptMetaObject /*veraoff*/       _meta;
-    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::ImageContent, image);
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Data::ImageContent, image);
     ThorsAnvil_TypeFieldName(type);
 };
 
@@ -42,7 +43,7 @@ struct AudioContent
     std::string         mimeType;
     OptAnnotations      annotations;
     OptMetaObject /*veraoff*/       _meta;
-    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::AudioContent, audio);
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Data::AudioContent, audio);
     ThorsAnvil_TypeFieldName(type);
 };
 
@@ -59,7 +60,7 @@ struct ResourceLink
     OptAnnotations      annotations;
     OptLong             size;
     OptMetaObject /*veraoff*/       _meta;
-    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::ResourceLink, resource_link);
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Data::ResourceLink, resource_link);
     ThorsAnvil_TypeFieldName(type);
 };
 
@@ -70,7 +71,7 @@ struct EmbeddedResource
     TextBlobResourceContent    resource;
     OptAnnotations      annotations;
     OptMetaObject /*veraoff*/       _meta;
-    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Json::EmbeddedResource, resource);
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Data::EmbeddedResource, resource);
     ThorsAnvil_TypeFieldName(type);
 };
 
@@ -80,10 +81,10 @@ using ContentBlocks = std::vector<ContentBlock>;
 
 }
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::TextContent,                 text, annotations, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ImageContent,                data, mimeType, annotations, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::AudioContent,                data, mimeType, annotations, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResourceLink,                icons, name, title, uri, description, mimeType, annotations, size, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::EmbeddedResource,            resource, annotations, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::TextContent,                 text, annotations, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ImageContent,                data, mimeType, annotations, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::AudioContent,                data, mimeType, annotations, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ResourceLink,                icons, name, title, uri, description, mimeType, annotations, size, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::EmbeddedResource,            resource, annotations, _meta);
 
 #endif

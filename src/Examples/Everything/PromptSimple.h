@@ -8,7 +8,7 @@ class PromptSimple: public MCP::ServerType::Prompt
 {
     public:
         PromptSimple();
-        virtual MCP::Json::PromptMessages execute(MCP::Json::ArgumentValues const& arguments) const override;
+        virtual MCP::Data::PromptMessages execute(MCP::Data::ArgumentValues const& arguments) const override;
 };
 
 #endif

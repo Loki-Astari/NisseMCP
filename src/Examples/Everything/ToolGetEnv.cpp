@@ -3,9 +3,9 @@
 #include "ThorSerialize/PrinterConfig.h"
 #include "Utility.h"
 
-#include "NisseMCP/JsonCommon.h"
-#include "NisseMCP/JsonContent.h"
-#include "NisseMCP/JsonTool.h"
+#include "NisseMCP/DataCommon.h"
+#include "NisseMCP/DataContent.h"
+#include "NisseMCP/DataTool.h"
 
 namespace MCP = ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
@@ -31,7 +31,7 @@ ToolGetEnv::ToolGetEnv()
     inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Json::Object,
+        .type = MCP::Data::Object,
     };
     icons = toolIcons;
     annotations =
@@ -94,9 +94,9 @@ std::map<std::string, std::string> ToolGetEnv::maskEnv() const
     return result;
 }
 
-void ToolGetEnv::call(MCP::ServerToolTransport& toolTransport, MCP::Json::MapJSONObject const& /*arguments*/) const
+void ToolGetEnv::call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapJSONObject const& /*arguments*/) const
 {
     std::stringstream output;
     output << ThorsAnvil::Serialize::jsonExporter(maskEnv(), ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
-    toolTransport.sendContent(MCP::Json::TextContent{.text = output.str()});
+    toolTransport.sendContent(MCP::Data::TextContent{.text = output.str()});
 }

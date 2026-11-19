@@ -1,0 +1,32 @@
+#ifndef THORSANVIL_NISSE_MCP_ACTION_TOOL_H
+#define THORSANVIL_NISSE_MCP_ACTION_TOOL_H
+
+#include "NisseMCPConfig.h"
+#include "DataTool.h"
+
+namespace ThorsAnvil::Nisse::MCP::Action
+{
+
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#listtoolsrequest
+struct ToolList
+{
+    static std::string const method;
+    using Request           = Data::PaginatedRequestParams;
+    using Response          = Data::ListToolsResult;
+    using ClientResponse    = Data::ListToolsResultDecode;
+    using List              = Data::Tool;
+};
+
+struct ToolCall
+{
+    static std::string const method;
+    using Request           = Data::CallToolRequestParams;
+    // see: https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresultresponse
+    // Note: The void here will cause anything that tries to use it to fail to compile.
+    //       This will be needed when we start defining the Client to get responses from the Tool-Call.
+    using Response          = Data::CallToolResult<std::optional<void>>;  // or InputRequiredResult | CallToolResult;
+};
+
+}
+
+#endif

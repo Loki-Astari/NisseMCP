@@ -2,7 +2,9 @@
 #define THORSANVIL_NISSE_MCP_COMMON_H
 
 #include "NisseMCPConfig.h"
+
 #include "ThorSerialize/Traits.h"
+
 #include <optional>
 #include <vector>
 #include <string>

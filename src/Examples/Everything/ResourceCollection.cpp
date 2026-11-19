@@ -2,7 +2,7 @@
 #include "NisseMCP/JsonRPC.h"
 #include "Utility.h"
 #include "ServerIcons.h"
-#include "NisseMCP/JsonCommon.h"
+#include "NisseMCP/DataCommon.h"
 #include "NisseMCP/ServerTransport.h"
 
 // Based on https://github.com/modelcontextprotocol/servers/blob/main/src/everything/resources/collections.ts
@@ -23,7 +23,7 @@ std::string CollectionItem::collectionItemUri() const
 
 void CollectionItem::outputResource(MCP::ServerResourceTransport& resourceTransport) const
 {
-    std::ostream& output = resourceTransport.getOutput(collectionItemUri(), MCP::Json::Text, mimeType);
+    std::ostream& output = resourceTransport.getOutput(collectionItemUri(), MCP::Data::Text, mimeType);
     output << ThorsAnvil::Serialize::jsonExporter(*this);
 };
 
