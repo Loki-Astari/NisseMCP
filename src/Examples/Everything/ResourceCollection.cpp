@@ -1,10 +1,9 @@
 #include "ResourceCollection.h"
 #include "NisseMCP/JsonRPC.h"
 #include "Utility.h"
-#include "NisseMCP/Server.h"
 #include "ServerIcons.h"
 #include "NisseMCP/JsonCommon.h"
-#include "NisseMCP/ResourceReader.h"
+#include "NisseMCP/ServerTransport.h"
 
 // Based on https://github.com/modelcontextprotocol/servers/blob/main/src/everything/resources/collections.ts
 
@@ -22,9 +21,9 @@ std::string CollectionItem::collectionItemUri() const
     return std::format("{}/{}", itemUriBase, id);
 }
 
-void CollectionItem::outputResource(MCP::ResourceReader& reader) const
+void CollectionItem::outputResource(MCP::ServerResourceTransport& resourceTransport) const
 {
-    std::ostream& output = reader.getOutput(collectionItemUri(), MCP::Json::Text, mimeType);
+    std::ostream& output = resourceTransport.getOutput(collectionItemUri(), MCP::Json::Text, mimeType);
     output << ThorsAnvil::Serialize::jsonExporter(*this);
 };
 
@@ -38,10 +37,10 @@ ResourceCollectionCollectionItem::ResourceCollectionCollectionItem(CollectionIte
     description = "A resource collection: one read returns every item in the catalog as a separate content, each under its own demo://resource/collection/item/{itemId} URI."s;
 }
 
-void ResourceCollectionCollectionItem::getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&)
+void ResourceCollectionCollectionItem::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::TemplateValueMap const&) const
 {
     for (auto const& item: collection) {
-        item.outputResource(reader);
+        item.outputResource(resourceTransport);
     }
 }
 
@@ -55,14 +54,14 @@ CollectionByCategory::CollectionByCategory(CollectionItems const& collection)
 }
 
 using namespace std::string_literals;
-void CollectionByCategory::getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const& values)
+void CollectionByCategory::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::TemplateValueMap const& values) const
 {
     std::string category = getOrDefault(values, "category"s, ""s);
     bool found = false;
     for (auto const& item: collection) {
         if (item.category == category) {
             found = true;
-            item.outputResource(reader);
+            item.outputResource(resourceTransport);
         }
     }
     if (!found) {
@@ -79,7 +78,7 @@ CollectionItemById::CollectionItemById(CollectionItems const& collection)
     description = "One item of the resource collections, selected by the {itemId} variable (1 to 5). The collections return their items under these URIs.";
 }
 
-void CollectionItemById::getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const& values)
+void CollectionItemById::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::TemplateValueMap const& values) const
 {
     std::string itemIdStr = getOrDefault(values, "itemId"s, ""s);
     int         itemId = std::stoi(itemIdStr);
@@ -87,5 +86,5 @@ void CollectionItemById::getResource(MCP::ResourceReader& reader, MCP::TemplateV
     if (find == std::end(collection)) {
         throw MCP::MCPInvalidParam{"No Id found", MCP::ErrorMsg{uri.value()}};
     }
-    find->outputResource(reader);
+    find->outputResource(resourceTransport);
 }

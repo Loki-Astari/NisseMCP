@@ -28,7 +28,7 @@ PlanVacationPrompt::PlanVacationPrompt()
     };
 }
 
-ThorsAnvil::Nisse::MCP::Json::PromptMessages PlanVacationPrompt::execute(ThorsAnvil::Nisse::MCP::Json::ArgumentValues const& /*arguments*/)
+ThorsAnvil::Nisse::MCP::Json::PromptMessages PlanVacationPrompt::execute(ThorsAnvil::Nisse::MCP::Json::ArgumentValues const& /*arguments*/) const
 {
     using ThorsAnvil::Nisse::MCP::Json::Role;
     using ThorsAnvil::Nisse::MCP::Json::TextContent;

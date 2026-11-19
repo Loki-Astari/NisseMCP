@@ -6,6 +6,7 @@
 namespace MCP = ThorsAnvil::Nisse::MCP;
 
 extern const MCP::Json::Icons promptIcons;
+extern const MCP::Json::Icons toolIcons;
 extern const MCP::Json::Icons resourceIcons;
 extern const MCP::Json::Icons resourceTemplateIcons;
 

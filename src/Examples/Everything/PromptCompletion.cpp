@@ -21,7 +21,7 @@ PromptCompletion::PromptCompletion()
                 };
 }
 
-MCP::Json::PromptMessages PromptCompletion::execute(MCP::Json::ArgumentValues const& arguments)
+MCP::Json::PromptMessages PromptCompletion::execute(MCP::Json::ArgumentValues const& arguments) const
 {
     std::string_view department = getOrDefault(arguments, "department", ""sv);
     std::string_view name = getOrDefault(arguments, "name", ""sv);

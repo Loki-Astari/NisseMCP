@@ -142,10 +142,9 @@ class Transport
             // std::cerr << "sendNotification: " << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{Action::method, request}, outputConfig) << "\n";
             output << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{Action::method, request}, outputConfig) << std::endl;
         }
-        template<typename Action>
-        void sendResponse(SerializableId id, typename Action::Response const& response)
+        template<typename Response>
+        void sendResponse(SerializableId id, Response const& response)
         {
-            using Response = typename Action::Response;
             // std::cerr << "sendResponse: " << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig) << "\n";
             output << ThorsAnvil::Serialize::jsonExporter(JsonRPCResponse<Response const>{std::move(id), response}, outputConfig) << std::endl;
         }

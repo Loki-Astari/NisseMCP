@@ -9,6 +9,10 @@
 #include "ResourceGroupDir.h"
 #include "ResourceCollection.h"
 #include "ResourceMinted.h"
+#include "ToolEcho.h"
+#include "ToolGetAnnotatedMessage.h"
+#include "ToolGetEnv.h"
+#include "ToolGetHeaderParams.h"
 
 #include "NisseMCP/Server.h"
 
@@ -19,6 +23,7 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
 {
     // Data
     CollectionItems const               collectionItems;
+    MintedData                          mintedData;
 
     // Prompts
     PromptArgs                          promptArgs;
@@ -35,6 +40,13 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     CollectionItemById                  collectionItem;
     // Minted Resource
     ResourceMinted                      resourceMinted;
+
+
+    // Tools
+    ToolEcho                            toolEcho;
+    ToolGetAnnotatedMessage             toolGetAnnotatedMessage;
+    ToolGetEnv                          toolGetEnv;
+    ToolGetHeaderParam                  toolGetHeaderPram;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);

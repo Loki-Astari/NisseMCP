@@ -1,4 +1,4 @@
-#include "ResourceReader.h"
+#include "ServerTransport.h"
 #include "JsonCommon.h"
 #include "ThorsCrypto/base64.h"
 #include <algorithm>
@@ -7,12 +7,12 @@ using namespace ThorsAnvil::Nisse::MCP;
 
 
 // Just a convenience function for call the cirtual method.
-std::ostream& ResourceReader::getOutput(std::string_view uri, Json::ResourceContentType type)
+std::ostream& ServerResourceTransport::getOutput(std::string_view uri, Json::ResourceContentType type)
 {
     return getOutput(uri, type, Json::resourceContentTypeDefaultMimeType[type]);
 }
 
-std::ostream& SimpleResourceReader::getOutput(std::string_view uri, Json::ResourceContentType type, std::string_view mimeType)
+std::ostream& SimpleServerResourceTransport::getOutput(std::string_view uri, Json::ResourceContentType type, std::string_view mimeType)
 {
     contents.emplace_back(Json::TextBlobResourceContent{std::string{uri}, std::string{mimeType}, {}, {}, {}});
     auto value = streams.insert_or_assign(std::string{uri}, type);
@@ -20,7 +20,7 @@ std::ostream& SimpleResourceReader::getOutput(std::string_view uri, Json::Resour
     return value.first->second.output;
 }
 
-Json::TextBlobResourceContents SimpleResourceReader::getContent() &&
+Json::TextBlobResourceContents SimpleServerResourceTransport::getContent() &&
 {
     for (auto& c: contents) {
         auto find = streams.find(c.uri);

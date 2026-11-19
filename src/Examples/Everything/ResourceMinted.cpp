@@ -4,7 +4,7 @@
 #include "Utility.h"
 
 #include "NisseMCP/JsonPrompt.h"
-#include "NisseMCP/ResourceReader.h"
+#include "NisseMCP/ServerTransport.h"
 
 #include <chrono>
 #include <cstdlib>
@@ -19,22 +19,22 @@ using namespace std::string_literals;
 const std::string mintedUriTemplate = "demo://resource/minted/{id}/{name}"s;
 constexpr char mintedUriFormatter[] = "demo://resource/minted/{}/{}";
 
-void ResourceMinted::sweep(Time now)
+void MintedData::sweep(Time now)
 {
     std::erase_if(minted, [&now](auto const& item) {return item.second.expiresAt < now;});
 }
 
-std::size_t ResourceMinted::sizeOf(std::string_view uri, MintedResource const& resource)
+std::size_t MintedData::sizeOf(std::string_view uri, MintedResource const& resource)
 {
   return uri.size() + resource.name.size() + resource.blob.size();
 }
 
-void ResourceMinted::clearMintedResources()
+void MintedData::clearMintedResources()
 {
     minted.clear();
 }
 
-void ResourceMinted::makeRoom(std::size_t bytes)
+void MintedData::makeRoom(std::size_t bytes)
 {
     std::size_t total = std::accumulate(std::begin(minted), std::end(minted), bytes, [&](std::size_t accum, auto const& iter){return accum + sizeOf(iter.first, iter.second);});
 
@@ -48,7 +48,7 @@ void ResourceMinted::makeRoom(std::size_t bytes)
     }
 }
 
-ThorsAnvil::Nisse::MCP::Json::ResourceLink ResourceMinted::mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob)
+ThorsAnvil::Nisse::MCP::Json::ResourceLink MintedData::mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob)
 {
   // One resource larger than the whole budget is refused outright, rather
   // than evicting everything else and still exceeding the budget.
@@ -74,23 +74,31 @@ ThorsAnvil::Nisse::MCP::Json::ResourceLink ResourceMinted::mintBlobResource(std:
            };
 }
 
-ResourceMinted::ResourceMinted()
-    : Resource(mintedUriTemplate)
-{
-    icons = resourceTemplateIcons;
-    description = "A resource a tool created for this client, such as gzip-file-as-resource's output. Readable for ten minutes at the URI the tool returned.";
-}
-
-void ResourceMinted::getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const& val)
+MintedResource const& MintedData::getResource(std::string const& uri)
 {
     sweep(std::chrono::system_clock::now());
-    const std::string uri = getOrDefault(val, "uri", ""s);
     auto find = minted.find(uri);
     if (find == std::end(minted)) {
         throw std::runtime_error(uri);
     }
 
     MintedResource const& resource = find->second;
-    std::ostream& output = reader.getOutput(uri, MCP::Json::Blob, resource.mimeType);
+    return resource;
+}
+
+ResourceMinted::ResourceMinted(MintedData& mintedData)
+    : Resource(mintedUriTemplate)
+    , mintedData{mintedData}
+{
+    name = "Minted";
+    icons = resourceTemplateIcons;
+    description = "A resource a tool created for this client, such as gzip-file-as-resource's output. Readable for ten minutes at the URI the tool returned.";
+}
+
+void ResourceMinted::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::TemplateValueMap const& val) const
+{
+    const std::string uri = getOrDefault(val, "uri", ""s);
+    MintedResource const& resource = mintedData.getResource(uri);
+    std::ostream& output = resourceTransport.getOutput(uri, MCP::Json::Blob, resource.mimeType);
     output << resource.blob;
 }

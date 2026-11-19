@@ -14,7 +14,8 @@ enum class CacheScope {Public, Private};
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#role
 enum class Role {user, assistant};
-using OptRole = std::optional<Role>;
+using Roles = std::vector<Role>;
+using OptRoles = std::optional<Roles>;
 
 enum class Theme {light, dark};
 using OptTheme = std::optional<Theme>;
@@ -129,7 +130,7 @@ struct PaginatedRequestParams
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#annotations
 struct Annotations
 {
-    OptRole             audience;
+    OptRoles            audience;
     OptLong             priority;
     OptString           lastModified;
 };

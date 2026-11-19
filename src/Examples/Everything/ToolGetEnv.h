@@ -1,0 +1,26 @@
+#ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOLS_GET_ENV_H
+#define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOLS_GET_ENV_H
+
+#include "NisseMCP/Server.h"
+
+namespace MCP = ThorsAnvil::Nisse::MCP;
+
+// Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/get-env.ts
+class ToolGetEnv: public MCP::ServerType::Tool
+{
+    static std::string const redacted;
+    static std::string const includeSecretsVar;
+    static std::set<std::string> const credentialSegments;
+    static std::set<std::string> const truthy;
+
+    public:
+        ToolGetEnv();
+        virtual void call(MCP::ServerToolTransport& toolTransport, MCP::Json::MapJSONObject const& arguments) const override;
+    private:
+        bool isCredentialName(std::string key) const;
+        bool includeSecrets() const;
+        std::map<std::string, std::string> maskEnv() const;
+
+};
+
+#endif

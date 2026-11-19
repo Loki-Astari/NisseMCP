@@ -12,7 +12,7 @@ PromptSimple::PromptSimple()
     icons = promptIcons;
 }
 
-MCP::Json::PromptMessages PromptSimple::execute(MCP::Json::ArgumentValues const& /*arguments*/)
+MCP::Json::PromptMessages PromptSimple::execute(MCP::Json::ArgumentValues const& /*arguments*/) const
 {
     return {
                 {MCP::Json::Role::user, MCP::Json::TextContent{.text = "This is a simple prompt without arguments."}}

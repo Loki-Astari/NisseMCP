@@ -1,7 +1,7 @@
 #include "ResourceFile.h"
 #include "ServerIcons.h"
 #include "NisseMCP/JsonCommon.h"
-#include "NisseMCP/ResourceReader.h"
+#include "NisseMCP/ServerTransport.h"
 
 #include <cctype>
 #include <fstream>
@@ -20,9 +20,9 @@ ResourceFile::ResourceFile(std::string_view localFileName, std::string_view exte
     icons = resourceIcons;
 }
 
-void ResourceFile::getResource(MCP::ResourceReader& reader, MCP::TemplateValueMap const&)
+void ResourceFile::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::TemplateValueMap const&) const
 {
-    std::ostream& output = reader.getOutput(uri.value(), MCP::Json::Text, mimeType.value());
+    std::ostream& output = resourceTransport.getOutput(uri.value(), MCP::Json::Text, mimeType.value());
     std::ifstream file{fileName};
     output << file.rdbuf();
 }

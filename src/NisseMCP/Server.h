@@ -1,21 +1,23 @@
 #ifndef THORSANVIL_NISSE_MCP_SERVER_H
 #define THORSANVIL_NISSE_MCP_SERVER_H
 
-#include <sstream>
-#include <string>
 #include "NisseMCPConfig.h"
 #include "Common.h"
 #include "Reactor.h"
+#include "JsonContent.h"
 #include "JsonDiscovery.h"
 #include "JsonPrompt.h"
 #include "JsonTool.h"
 #include "JsonResource.h"
+#include "ServerTransport.h"
+
 #include "ThorSerialize/JsonThor.h"
+
+#include <sstream>
+#include <string>
 
 namespace ThorsAnvil::Nisse::MCP
 {
-
-class ResourceReader;
 
 struct ServerArgs
 {
@@ -48,11 +50,17 @@ class Prompt: public Json::Prompt
 {
     public:
         virtual ~Prompt()   {}
-        virtual Json::PromptMessages execute(Json::ArgumentValues const& arguments) = 0;
+        virtual Json::PromptMessages execute(Json::ArgumentValues const& arguments) const = 0;
 };
 
 class Tool: public Json::Tool
 {
+        static const Json::MapJSONObject    defaultArguments;
+    public:
+        virtual ~Tool()     {}
+        virtual void call(ServerToolTransport& toolTransport, Json::MapJSONObject const& arguments) const = 0;
+
+        void callTool(ActionTransport<Json::ToolCall>& transport, ServerToolTransport& toolTransport, Json::OptMapJSONObject const& inputArguments);
 };
 
 class Resource: public Json::Resource
@@ -62,7 +70,7 @@ class Resource: public Json::Resource
     public:
         Resource(std::string_view uri);
         virtual ~Resource()  {}
-        virtual void getResource(ResourceReader& reader, TemplateValueMap const& val) = 0;
+        virtual void getResource(ServerResourceTransport& resourceTransport, TemplateValueMap const& val) const = 0;
 
         bool checkEqual(std::string_view uri, TemplateValueMap& valueMap)   const {return pathMatcher(uri, valueMap);}
         bool isTemplate()                                                   const {return aTemplate;}

@@ -8,7 +8,7 @@ class PromptResource: public MCP::ServerType::Prompt
 {
     public:
         PromptResource();
-        virtual MCP::Json::PromptMessages execute(MCP::Json::ArgumentValues const& arguments);
+        virtual MCP::Json::PromptMessages execute(MCP::Json::ArgumentValues const& arguments) const override;
 };
 
 #endif

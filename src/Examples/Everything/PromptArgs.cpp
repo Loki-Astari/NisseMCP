@@ -19,7 +19,7 @@ PromptArgs::PromptArgs()
                 };
 }
 
-MCP::Json::PromptMessages PromptArgs::execute(MCP::Json::ArgumentValues const& arguments)
+MCP::Json::PromptMessages PromptArgs::execute(MCP::Json::ArgumentValues const& arguments) const
 {
     std::string_view city  = getOrDefault(arguments, "city", ""sv);
     std::string_view state = getOrDefault(arguments, "state", ""sv);

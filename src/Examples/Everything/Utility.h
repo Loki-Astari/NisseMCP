@@ -15,6 +15,16 @@ Default getOrDefault(Map const& m, Key const& k, Default defaultValue)
     return defaultValue;
 }
 
+template<typename Map, typename Key, typename Default>
+Default const& getOrDefaultByRef(Map const& m, Key const& k, Default const& defaultValue)
+{
+    auto find = m.find(k);
+    if (find != std::end(m)) {
+        return find->second;
+    }
+    return defaultValue;
+}
+
 inline
 std::string base64Encode(std::string_view bytes)
 {

@@ -59,7 +59,7 @@ PromptResource::PromptResource()
                 };
 }
 
-MCP::Json::PromptMessages PromptResource::execute(MCP::Json::ArgumentValues const& arguments)
+MCP::Json::PromptMessages PromptResource::execute(MCP::Json::ArgumentValues const& arguments) const
 {
     std::string_view resourceType = getOrDefault(arguments, "resourceType", ""sv);
     if (resourceType != resourceTypeText && resourceType != resourceTypeBlob) {
