@@ -135,14 +135,14 @@ struct Property
     OptStringFormat         format;             // "uri"{Type "string"}
     OptString               xMCPHeader;         // ??
     OptSubProperty          items;              // When type is Array
-    OptSubProperties        anyOf;
+    OptSubProperties        anyOf;              // Can be used as alternative to type.
 };
 using Properties = std::map<std::string, Property>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#tool-inputschema
 struct InputSchema
 {
-    OptString               schema;
+    OptString               schema;     // Default "https://json-schema.org/draft/2020-12/schema" (for MCP Version 2026-07-29)
     InputType               type;       // Should be Object always
     Properties              properties;
     OptStrings              required;
