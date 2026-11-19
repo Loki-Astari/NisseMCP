@@ -1,9 +1,10 @@
 #include "ToolGetAnnotatedMessage.h"
+#include "ServerIcons.h"
+#include "Utility.h"
+
 #include "NisseMCP/JsonCommon.h"
 #include "NisseMCP/JsonContent.h"
 #include "NisseMCP/JsonTool.h"
-#include "ServerIcons.h"
-#include "Utility.h"
 
 namespace MCP = ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
