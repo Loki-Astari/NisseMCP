@@ -115,13 +115,26 @@ class DefaultSerializer
 };
 using OptDefault = std::optional<Default>;
 
+struct ValueOption
+{
+    std::string             constValue;         //                                          "constValue" => "const"
+    std::string             title;
+};
+using ValueOptions = std::vector<ValueOption>;
+using OptValueOptions = std::optional<ValueOptions>;
+
 struct SubProperty
 {
     InputType               type;
+    OptStrings              enumValue;          // Type is "string"                         "enumValue"    => "enum
+    OptValueOptions         anyOf;
 };
 using OptSubProperty = std::optional<SubProperty>;
 using SubProperties = std::vector<SubProperty>;
 using OptSubProperties = std::optional<SubProperties>;
+
+using MetaInfo = std::map<std::string, std::string>;
+using OptMetaInfo = std::optional<MetaInfo>;
 
 struct Property
 {
@@ -129,6 +142,7 @@ struct Property
     OptString               description;
     OptDefault              defaultValue;       // Type coresponds to "type"                "defaultValue" => "default"
     OptStrings              enumValue;          // Type is "string"                         "enumValue"    => "enum
+    OptStrings              enumNames;          // This is a display values for the enumValues field.
     OptLong                 minimum;            // Type "number/integer"
     OptLong                 maximum;            // Type "number/integer"
     OptLong                 maxLength;          // Type "string"
@@ -136,6 +150,10 @@ struct Property
     OptString               xMCPHeader;         // ??
     OptSubProperty          items;              // When type is Array
     OptSubProperties        anyOf;              // Can be used as alternative to type.
+    OptValueOptions         oneOf;
+    OptMetaInfo             meta;
+    OptBool                 optional;
+    OptString               title;
 };
 using Properties = std::map<std::string, Property>;
 
@@ -258,8 +276,9 @@ struct ToolCall
 }
 
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Json::Default, ThorsAnvil::Nisse::MCP::Json::DefaultSerializer);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::SubProperty,                 type);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Property,                    type, description, defaultValue, enumValue, minimum, maximum, maxLength, format, xMCPHeader, items, anyOf);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ValueOption,                 constValue, title);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::SubProperty,                 type, enumValue, anyOf);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Property,                    type, description, defaultValue, enumValue, enumNames, minimum, maximum, maxLength, format, xMCPHeader, items, anyOf, oneOf, meta, optional, title);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::InputSchema,                 schema, type, properties, required, additionalProperties);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::OutputSchema,                schema, type, properties, required, additionalProperties);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ToolAnnotations,             title, readOnlyHint, destructiveHint, idempotentHint, openWorldHint);
@@ -269,6 +288,8 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ListToolsResultDecode,       
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::CallToolRequestParams,       _meta, inputResponses, requestState, name, arguments);
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Json::CallToolResult,  _meta, resultType, content, structuredContent, isError);
 
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::ValueOption, {"constValue", "const"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::SubProperty, {"enumValue", "enum"});
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::InputSchema, {"schema", "$schema"});
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::OutputSchema, {"schema", "$schema"});
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::Property, {"defaultValue", "default"}, {"enumValue", "enum"}, {"xMCPHeader", "x-mcp-header"});
