@@ -17,10 +17,10 @@
 namespace ThorsAnvil::Nisse::MCP::Data
 {
 
-enum InputType      {String, Boolean, Integer, Number, Array, Object, Null};
-using OptInputType = std::optional<InputType>;
-using InputTypes = std::vector<InputType>;
-using ListInputType = std::initializer_list<InputType>;
+enum class Type      {String, Boolean, Integer, Number, Array, Object, Null};
+using OptType = std::optional<Type>;
+using Types = std::vector<Type>;
+using ListType = std::initializer_list<Type>;
 
 enum StringFormat   {None, Uri};
 using OptStringFormat = std::optional<StringFormat>;
@@ -31,27 +31,27 @@ class PODValue
     public:
     using PrintableType = std::variant<std::string, bool, long, double>;
     private:
-    InputType           type;
+    Type               type;
     PrintableType       value;
     friend class PODValueSerializer;
     public:
-        PODValue()               : type{Integer}, value{0} {}
+        PODValue()               : type{Type::Integer}, value{0} {}
         PODValue(PODValue const&)             = default;
         PODValue(PODValue&&)                  = default;
         PODValue& operator=(PODValue const&)  = default;
         PODValue& operator=(PODValue&&)       = default;
 
-        PODValue(std::string v)  : type{String},  value{std::move(v)} {}
-        PODValue(char const* v)  : type{String},  value{std::move(v)} {}
-        PODValue(bool v)         : type{Boolean}, value{v} {}
-        PODValue(long v)         : type{Integer}, value{v} {}
-        PODValue(double v)       : type{Number},  value{v} {}
+        PODValue(std::string v)  : type{Type::String},  value{std::move(v)} {}
+        PODValue(char const* v)  : type{Type::String},  value{std::move(v)} {}
+        PODValue(bool v)         : type{Type::Boolean}, value{v} {}
+        PODValue(long v)         : type{Type::Integer}, value{v} {}
+        PODValue(double v)       : type{Type::Number},  value{v} {}
 
-        PODValue& operator=(std::string v)   {type = String;    value = std::move(v);return *this;}
-        PODValue& operator=(char const* v)   {type = String;    value = std::move(v);return *this;}
-        PODValue& operator=(bool v)          {type = Boolean;   value = v;return *this;}
-        PODValue& operator=(long v)          {type = Integer;   value = v;return *this;}
-        PODValue& operator=(double v)        {type = Number;    value = v;return *this;}
+        PODValue& operator=(std::string v)   {type = Type::String;    value = std::move(v);return *this;}
+        PODValue& operator=(char const* v)   {type = Type::String;    value = std::move(v);return *this;}
+        PODValue& operator=(bool v)          {type = Type::Boolean;   value = v;return *this;}
+        PODValue& operator=(long v)          {type = Type::Integer;   value = v;return *this;}
+        PODValue& operator=(double v)        {type = Type::Number;    value = v;return *this;}
 
         bool operator==(PODValue const& rhs) const {return type == rhs.type && value == rhs.value;}
 
@@ -76,18 +76,18 @@ class PODValueSerializer: public ThorsAnvil::Serialize::CustomSerializer
             }
             switch (parser.peekType())
             {
-                case ThorsAnvil::Serialize::ValueType::Bool:    {bool value;        parser.getValue(value);object.type = Boolean;   object.value = value;break;}
-                case ThorsAnvil::Serialize::ValueType::String:  {std::string value; parser.getValue(value);object.type = String;    object.value = value;break;}
+                case ThorsAnvil::Serialize::ValueType::Bool:    {bool value;        parser.getValue(value);object.type = Type::Boolean;   object.value = value;break;}
+                case ThorsAnvil::Serialize::ValueType::String:  {std::string value; parser.getValue(value);object.type = Type::String;    object.value = value;break;}
                 case ThorsAnvil::Serialize::ValueType::Number:
                 {
                     double value;
                     parser.getValue(value);
                     if (value == static_cast<long>(value)) {
-                        object.type = Integer;
+                        object.type = Type::Integer;
                         object.value = static_cast<long>(value);
                     }
                     else {
-                        object.type = Number;
+                        object.type = Type::Number;
                         object.value = value;
                     }
                     break;
@@ -106,18 +106,20 @@ struct ValueOption
 
     bool operator==(ValueOption const& rhs) const {return std::tie(constValue, title) == std::tie(rhs.constValue, rhs.title);}
 };
+using ListValueOption = std::initializer_list<ValueOption>;
 using ValueOptions = std::vector<ValueOption>;
 using OptValueOptions = std::optional<ValueOptions>;
 
 struct SubProperty
 {
-    InputType               type;
+    Type                    type;
     OptStrings              enumValue;          // Type is "string"                         "enumValue"    => "enum
     OptValueOptions         anyOf;
 
     bool operator==(SubProperty const& rhs) const {return std::tie(type, enumValue, anyOf) == std::tie(rhs.type, rhs.enumValue, rhs.anyOf);}
 };
 using OptSubProperty = std::optional<SubProperty>;
+using ListSubProperty = std::initializer_list<SubProperty>;
 using SubProperties = std::vector<SubProperty>;
 using OptSubProperties = std::optional<SubProperties>;
 
@@ -126,7 +128,7 @@ using OptMetaInfo = std::optional<MetaInfo>;
 
 struct Property
 {
-    OptInputType            type;
+    OptType                 type;
     OptString               description;
     OptPODValue             defaultValue;       // Type coresponds to "type"                "defaultValue" => "default"
     OptStrings              enumValue;          // Type is "string"                         "enumValue"    => "enum
@@ -151,7 +153,7 @@ using OptProperties = std::optional<Properties>;
 struct InputSchema
 {
     OptString               schema;     // PODValue "https://json-schema.org/draft/2020-12/schema" (for MCP Version 2026-07-29)
-    InputType               type;       // Should be Object always
+    Type                    type;       // Should be Object always
     Properties              properties;
     OptStrings              required;
     OptBool                 additionalProperties;
@@ -163,7 +165,7 @@ struct InputSchema
 struct OutputSchema
 {
     OptString               schema;
-    OptInputType            type;       // Should be Object always
+    OptType                 type;       // Should be Object always
     Properties              properties;
     OptStrings              required;
     OptBool                 additionalProperties;
@@ -264,6 +266,6 @@ ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::OutputSchema, {"schema", "
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::Property, {"defaultValue", "default"}, {"enumValue", "enum"}, {"xMCPHeader", "x-mcp-header"});
 
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::StringFormat, "none", "uri");
-ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::InputType, "string", "boolean", "integer", "number", "array", "object", "null");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Type, "string", "boolean", "integer", "number", "array", "object", "null");
 
 #endif

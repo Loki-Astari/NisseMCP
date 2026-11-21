@@ -26,6 +26,7 @@ namespace ThorsAnvil::Nisse::MCP
     using OptStringView = std::optional<std::string_view>;
     using OptBool       = std::optional<bool>;
     using OptLong       = std::optional<long>;
+    using ListString = std::initializer_list<std::string>;
 
     using TemplateValueMap = std::map<std::string, std::string>;
 }

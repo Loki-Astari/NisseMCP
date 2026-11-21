@@ -12,55 +12,68 @@ namespace ThorsAnvil::Nisse::MCP
 {
 
 class Schema;
-using ListString = std::initializer_list<std::string>;
-using ListType   = std::initializer_list<Data::InputType>;
-
 class Zod
 {
-    std::string                 name;
-    Data::InputType             type;
-    std::string                 descript;
-    std::vector<std::string>    enumVal;
-    Data::OptPODValue           def;
-    std::string                 xMCPH;
-    OptBool                     req;
-    OptLong                     min;
-    OptLong                     max;
-    Data::InputTypes            anyOfX;
-    Data::OptInputType          itemsX;
+    std::string         name;
+    bool                required;
+    Data::Property      prop;
+
+    template<typename ListResult, typename ListInput>
+    ListResult buildList(ListInput list)
+    {
+        ListResult  result;
+        result.reserve(std::size(list));
+
+        for (auto& value: list) {
+            result.emplace_back(value);
+        }
+        return result;
+    }
 
     friend class Schema;
     public:
-        Zod(std::string name, Data::InputType type)
+        Zod(std::string name, Data::OptType type = {})
             : name{std::move(name)}
-            , type{type}
+            , required{false}
+            , prop{.type = type}
         {}
-        Zod& description(std::string d)         {descript = std::move(d);   return *this;}
-        Zod& enumValues(ListString v)           {enumVal = std::move(v);    return *this;}
-        template<typename T>
-        Zod& setDefault(T d)                    {def = std::move(d);        return *this;}
-        Zod& httpXMCPHeader(std::string h)      {xMCPH = std::move(h);      return *this;}
-        Zod& required()                         {req = true;                return *this;}
-        Zod& setMin(long m)                     {min = m;                   return *this;}
-        Zod& setMax(long m)                     {max = m;                   return *this;}
-        Zod& setRange(long m1, long m2)         {min = m1;max = m2;         return *this;}
-        Zod& anyOf(Data::ListInputType t)       {anyOfX = t;                return *this;}
-        Zod& items(Data::InputType t)           {itemsX = t;                return *this;}
+        Zod&& isRequired()                     &&{required = true;                   return std::move(*this);}
+        Zod&& description(std::string d)       &&{prop.description = std::move(d);   return std::move(*this);}
+        Zod&& defaultValue(Data::PODValue d)   &&{prop.defaultValue = std::move(d);  return std::move(*this);}
+        Zod&& enumValue(ListString v)          &&{prop.enumValue = std::move(v);     return std::move(*this);}
+        Zod&& enumName(ListString v)           &&{prop.enumNames = std::move(v);     return std::move(*this);}
+        Zod&& minimum(long m)                  &&{prop.minimum = m;                  return std::move(*this);}
+        Zod&& maximum(long m)                  &&{prop.maximum = m;                  return std::move(*this);}
+        Zod&& maxLength(long m)                &&{prop.maxLength = m;                return std::move(*this);}
+        Zod&& format(Data::StringFormat f)     &&{prop.format = f;                   return std::move(*this);}
+        Zod&& xMCPHeader(std::string h)        &&{prop.xMCPHeader = std::move(h);    return std::move(*this);}
+        Zod&& items(Data::SubProperty t)       &&{prop.items = t;                    return std::move(*this);}
+        Zod&& meta(Data::MetaInfo m)           &&{prop.meta = std::move(m);          return std::move(*this);}
+        Zod&& title(std::string t)             &&{prop.title = std::move(t);         return std::move(*this);}
+        Zod&& anyOf(Data::SubProperties list)  &&{prop.anyOf = std::move(list);      return std::move(*this);}
+        Zod&& oneOf(Data::ValueOptions list)   &&{prop.oneOf = std::move(list);      return std::move(*this);}
+        // Extended helper.
+        Zod&& items(Data::Type t)              &&{prop.items = Data::SubProperty{.type = t}; return std::move(*this);}
+        Zod&& range(long m1, long m2)          &&{prop.minimum = m1;prop.maximum = m2;return std::move(*this);}
+        Zod&& anyOf(Data::ListType list)       &&{prop.anyOf = buildList<Data::SubProperties>(std::move(list)); return std::move(*this);}
+        Zod&& oneOf(Data::ListValueOption list)&&{prop.oneOf = buildList<Data::ValueOptions>(std::move(list));   return std::move(*this);}
 };
 class Schema
 {
     std::string             schemaUrl;              //   = "https://json-schema.org/draft/2020-12/schema";
-    Data::OptInputType      type;
+    Data::OptType           type;
     OptBool                 additionalProperties;
     Strings                 required;
     Data::Properties        properties;
     public:
-        Schema(std::string s = "", Data::OptInputType type = {});
-        Schema(Data::OptInputType type);
-        Schema&     schema(std::string s, Data::OptInputType type = {});
-        Schema&     schema(Data::OptInputType type = {});
+        Schema(std::string s, Data::OptType type);
+        Schema(std::string s);
+        Schema(Data::Type type);
+        Schema();
+        // Schema&     schema(std::string s, Data::OptType type = {});
+        // Schema&     schema(Data::Type type);
         Schema&     allowAdditionalProperties(bool v);
-        Schema&     addPropert(Zod const& z);
+        Schema&     addProperty(Zod&& z);
 
         operator Data::InputSchema() const;
         operator Data::OutputSchema() const;
