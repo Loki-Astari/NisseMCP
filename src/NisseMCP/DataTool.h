@@ -19,6 +19,8 @@ namespace ThorsAnvil::Nisse::MCP::Data
 
 enum InputType      {String, Boolean, Integer, Number, Array, Object, Null};
 using OptInputType = std::optional<InputType>;
+using InputTypes = std::vector<InputType>;
+using ListInputType = std::initializer_list<InputType>;
 
 enum StringFormat   {None, Uri};
 using OptStringFormat = std::optional<StringFormat>;
@@ -50,6 +52,8 @@ class PODValue
         PODValue& operator=(bool v)          {type = Boolean;   value = v;return *this;}
         PODValue& operator=(long v)          {type = Integer;   value = v;return *this;}
         PODValue& operator=(double v)        {type = Number;    value = v;return *this;}
+
+        bool operator==(PODValue const& rhs) const {return type == rhs.type && value == rhs.value;}
 
         PrintableType&       getValue()         {return value;}
         PrintableType const& getValue() const   {return value;}
@@ -99,6 +103,8 @@ struct ValueOption
 {
     std::string             constValue;         //                                          "constValue" => "const"
     std::string             title;
+
+    bool operator==(ValueOption const& rhs) const {return std::tie(constValue, title) == std::tie(rhs.constValue, rhs.title);}
 };
 using ValueOptions = std::vector<ValueOption>;
 using OptValueOptions = std::optional<ValueOptions>;
@@ -108,6 +114,8 @@ struct SubProperty
     InputType               type;
     OptStrings              enumValue;          // Type is "string"                         "enumValue"    => "enum
     OptValueOptions         anyOf;
+
+    bool operator==(SubProperty const& rhs) const {return std::tie(type, enumValue, anyOf) == std::tie(rhs.type, rhs.enumValue, rhs.anyOf);}
 };
 using OptSubProperty = std::optional<SubProperty>;
 using SubProperties = std::vector<SubProperty>;
@@ -135,7 +143,9 @@ struct Property
     OptBool                 optional;
     OptString               title;
 };
+using OptProperty = std::optional<Property>;
 using Properties = std::map<std::string, Property>;
+using OptProperties = std::optional<Properties>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#tool-inputschema
 struct InputSchema
