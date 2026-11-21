@@ -26,8 +26,11 @@ using OptStringFormat = std::optional<StringFormat>;
 class DefaultSerializer;
 class Default
 {
-    InputType                                       type;
-    std::variant<std::string, bool, long, double>   value;
+    public:
+    using PrintableType = std::variant<std::string, bool, long, double>;
+    private:
+    InputType           type;
+    PrintableType       value;
     friend class DefaultSerializer;
     public:
         Default()               : type{Integer}, value{0} {}
@@ -45,45 +48,19 @@ class Default
         Default& operator=(bool v)          {type = Boolean;   value = v;return *this;}
         Default& operator=(long v)          {type = Integer;   value = v;return *this;}
         Default& operator=(double v)        {type = Number;    value = v;return *this;}
+
+        PrintableType&       getValue()         {return value;}
+        PrintableType const& getValue() const   {return value;}
+
+        static std::variant<std::string, bool, long, double> const& printable(Default const& object) {return object.value;}
 };
-class DefaultSerializer
+template<typename T>
+requires std::is_same_v<std::remove_const_t<T>, Default>
+ThorsAnvil::Serialize::GetPrintableType_t<T>& streamableValue(T& object) {return object.getValue();}
+
+class DefaultSerializer: public ThorsAnvil::Serialize::CustomSerializer
 {
-    struct IdWriter
-    {
-        ThorsAnvil::Serialize::Serializer&          parent;
-        ThorsAnvil::Serialize::PrinterInterface&    printer;
-        template<typename T>
-        void operator()(T const& val) const
-        {
-            using Base = std::remove_cvref_t<T>;
-            using Traits = ThorsAnvil::Serialize::Traits<Base>;
-            Base const& val1 =  std::any_cast<Base>(val);
-            ThorsAnvil::Serialize::SerializerForBlock<Traits::type, Base> serializer(parent, printer, val1);
-            serializer.printMembers();
-        }
-    };
-    struct IdSizer
-    {
-        ThorsAnvil::Serialize::PrinterInterface&    printer;
-        template<typename T>
-        std::size_t operator()(T const& val) const
-        {
-            using Base = std::remove_cvref_t<T>;
-            using Traits = ThorsAnvil::Serialize::Traits<Base>;
-            return Traits::getPrintSize(printer, val, true);
-        }
-    };
     public:
-        template<typename T>
-        static std::size_t getPrintSize(ThorsAnvil::Serialize::PrinterInterface& printer, T const& object)
-        {
-            return std::visit(IdSizer{printer}, object.value);
-        }
-        template<typename T>
-        static void writeCustom(ThorsAnvil::Serialize::Serializer& parent, ThorsAnvil::Serialize::PrinterInterface& printer, T const& object)
-        {
-            std::visit(IdWriter{parent, printer}, object.value);
-        }
         template<typename T>
         static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& parser, T& object)
         {
