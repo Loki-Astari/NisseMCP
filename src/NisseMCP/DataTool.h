@@ -23,42 +23,44 @@ using OptInputType = std::optional<InputType>;
 enum StringFormat   {None, Uri};
 using OptStringFormat = std::optional<StringFormat>;
 
-class DefaultSerializer;
-class Default
+class PODValueSerializer;
+class PODValue
 {
     public:
     using PrintableType = std::variant<std::string, bool, long, double>;
     private:
     InputType           type;
     PrintableType       value;
-    friend class DefaultSerializer;
+    friend class PODValueSerializer;
     public:
-        Default()               : type{Integer}, value{0} {}
-        Default(Default const&)             = default;
-        Default(Default&&)                  = default;
-        Default& operator=(Default const&)  = default;
-        Default& operator=(Default&&)       = default;
+        PODValue()               : type{Integer}, value{0} {}
+        PODValue(PODValue const&)             = default;
+        PODValue(PODValue&&)                  = default;
+        PODValue& operator=(PODValue const&)  = default;
+        PODValue& operator=(PODValue&&)       = default;
 
-        Default(std::string v)  : type{String},  value{std::move(v)} {}
-        Default(bool v)         : type{Boolean}, value{v} {}
-        Default(long v)         : type{Integer}, value{v} {}
-        Default(double v)       : type{Number},  value{v} {}
+        PODValue(std::string v)  : type{String},  value{std::move(v)} {}
+        PODValue(char const* v)  : type{String},  value{std::move(v)} {}
+        PODValue(bool v)         : type{Boolean}, value{v} {}
+        PODValue(long v)         : type{Integer}, value{v} {}
+        PODValue(double v)       : type{Number},  value{v} {}
 
-        Default& operator=(std::string v)   {type = String;    value = std::move(v);return *this;}
-        Default& operator=(bool v)          {type = Boolean;   value = v;return *this;}
-        Default& operator=(long v)          {type = Integer;   value = v;return *this;}
-        Default& operator=(double v)        {type = Number;    value = v;return *this;}
+        PODValue& operator=(std::string v)   {type = String;    value = std::move(v);return *this;}
+        PODValue& operator=(char const* v)   {type = String;    value = std::move(v);return *this;}
+        PODValue& operator=(bool v)          {type = Boolean;   value = v;return *this;}
+        PODValue& operator=(long v)          {type = Integer;   value = v;return *this;}
+        PODValue& operator=(double v)        {type = Number;    value = v;return *this;}
 
         PrintableType&       getValue()         {return value;}
         PrintableType const& getValue() const   {return value;}
 
-        static std::variant<std::string, bool, long, double> const& printable(Default const& object) {return object.value;}
+        static std::variant<std::string, bool, long, double> const& printable(PODValue const& object) {return object.value;}
 };
 template<typename T>
-requires std::is_same_v<std::remove_const_t<T>, Default>
+requires std::is_same_v<std::remove_const_t<T>, PODValue>
 ThorsAnvil::Serialize::GetPrintableType_t<T>& streamableValue(T& object) {return object.getValue();}
 
-class DefaultSerializer: public ThorsAnvil::Serialize::CustomSerializer
+class PODValueSerializer: public ThorsAnvil::Serialize::CustomSerializer
 {
     public:
         template<typename T>
@@ -91,7 +93,7 @@ class DefaultSerializer: public ThorsAnvil::Serialize::CustomSerializer
             }
         }
 };
-using OptDefault = std::optional<Default>;
+using OptPODValue = std::optional<PODValue>;
 
 struct ValueOption
 {
@@ -118,7 +120,7 @@ struct Property
 {
     OptInputType            type;
     OptString               description;
-    OptDefault              defaultValue;       // Type coresponds to "type"                "defaultValue" => "default"
+    OptPODValue             defaultValue;       // Type coresponds to "type"                "defaultValue" => "default"
     OptStrings              enumValue;          // Type is "string"                         "enumValue"    => "enum
     OptStrings              enumNames;          // This is a display values for the enumValues field.
     OptLong                 minimum;            // Type "number/integer"
@@ -138,7 +140,7 @@ using Properties = std::map<std::string, Property>;
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#tool-inputschema
 struct InputSchema
 {
-    OptString               schema;     // Default "https://json-schema.org/draft/2020-12/schema" (for MCP Version 2026-07-29)
+    OptString               schema;     // PODValue "https://json-schema.org/draft/2020-12/schema" (for MCP Version 2026-07-29)
     InputType               type;       // Should be Object always
     Properties              properties;
     OptStrings              required;
@@ -232,7 +234,7 @@ struct CallToolResult
 
 }
 
-ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::Default, ThorsAnvil::Nisse::MCP::Data::DefaultSerializer);
+ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::PODValue, ThorsAnvil::Nisse::MCP::Data::PODValueSerializer);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ValueOption,                 constValue, title);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubProperty,                 type, enumValue, anyOf);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Property,                    type, description, defaultValue, enumValue, enumNames, minimum, maximum, maxLength, format, xMCPHeader, items, anyOf, oneOf, meta, optional, title);
