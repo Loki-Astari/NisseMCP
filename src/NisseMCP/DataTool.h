@@ -29,13 +29,16 @@ class PODValueSerializer;
 class PODValue
 {
     public:
-    using PrintableType = std::variant<std::string, bool, long, double>;
+    using PrintableType = std::variant<std::string, bool, long, double, JSONObject>;
     private:
     Type               type;
-    PrintableType       value;
+    PrintableType      value;
     friend class PODValueSerializer;
+
+    Data::Type checkJsonObjectIsArrayOrObject(JSONObject& v){std::string_view view = v.getView(); return view.size() != 0 && view[0] == '[' ? Type::Array : Type::Object;}
+
     public:
-        PODValue()               : type{Type::Integer}, value{0} {}
+        PODValue()               : type{Type::Null}, value{0} {}
         PODValue(PODValue const&)             = default;
         PODValue(PODValue&&)                  = default;
         PODValue& operator=(PODValue const&)  = default;
@@ -46,6 +49,8 @@ class PODValue
         PODValue(bool v)         : type{Type::Boolean}, value{v} {}
         PODValue(long v)         : type{Type::Integer}, value{v} {}
         PODValue(double v)       : type{Type::Number},  value{v} {}
+        PODValue(std::nullptr_t) : type{Type::Null},    value{0} {}
+        PODValue(JSONObject v)   : type{checkJsonObjectIsArrayOrObject(v)},  value{std::move(v)} {}
 
         PODValue& operator=(std::string v)   {type = Type::String;    value = std::move(v);return *this;}
         PODValue& operator=(char const* v)   {type = Type::String;    value = std::move(v);return *this;}
@@ -57,8 +62,6 @@ class PODValue
 
         PrintableType&       getValue()         {return value;}
         PrintableType const& getValue() const   {return value;}
-
-        static std::variant<std::string, bool, long, double> const& printable(PODValue const& object) {return object.value;}
 };
 template<typename T>
 requires std::is_same_v<std::remove_const_t<T>, PODValue>
