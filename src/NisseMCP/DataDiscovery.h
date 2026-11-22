@@ -39,25 +39,25 @@ struct ServerCapabilities
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#discoverresult
 struct DiscoverResult
 {
-    ResultType                  resultType;
+    ResultType                  resultType          = ResultType::complete;
     CRefVersions                supportedVersions;
     ServerCapabilities          capabilities;
     OptResultMetaObject         _meta;
     OptStringView               instructions;
-    long                        ttlMs;
+    long                        ttlMs               = 60'000;
     CacheScope                  cacheScope;
     //  TODO [key: string]: unknown;
 };
 struct DiscoverResultDecode
 {
     // Variant used on the client end to decode the result.
-    ResultType                  resultType;
+    ResultType                  resultType          = ResultType::complete;
     Versions                    supportedVersions;
     ServerCapabilities          capabilities;
     OptResultMetaObject         _meta;
     OptString                   instructions;
-    long                        ttlMs;
-    CacheScope                  cacheScope;
+    long                        ttlMs               = 60'000;
+    CacheScope                  cacheScope          = CacheScope::Public;
     //  TODO [key: string]: unknown;
 };
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#requestparams

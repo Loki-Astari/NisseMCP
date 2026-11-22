@@ -115,7 +115,7 @@ struct ClientCapabilities
 struct RequestMetaObject
 {
     OptProgressToken            progressToken;
-    Version                     protocolVersion;
+    Version                     protocolVersion     = Version::v2026_07_28;
     OptImplementation           clientInfo;
     ClientCapabilities          clientCapabilities;
     OptLoggingLevel             logLevel;

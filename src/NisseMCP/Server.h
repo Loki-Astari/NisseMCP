@@ -30,6 +30,7 @@ struct ServerArgs
     long                    ttlMs;
     bool                    promptUpdateNotify;
     bool                    resourceUpdateNotify;
+    bool                    toolUpdateNotify;
 
     public:
         ServerArgs(std::string_view name, std::string_view version, std::string_view instructions = "")
@@ -38,11 +39,14 @@ struct ServerArgs
             , instructions{instructions}
             , ttlMs{360000}
             , promptUpdateNotify{true}
+            , resourceUpdateNotify{true}
+            , toolUpdateNotify{true}
         {}
         ServerArgs&& addSupportedVersion(Version v)                     {supported.emplace_back(v);return std::move(*this);}
         template<typename Rep, typename Period>
         ServerArgs&& setTTL(std::chrono::duration<Rep, Period> time)    {ttlMs = std::chrono::duration_cast<std::chrono::milliseconds>(time).count(); return std::move(*this);}
         ServerArgs&& disablePromptUpdateNotify()                        {promptUpdateNotify=false;return std::move(*this);}
+        ServerArgs&& disableToolUpdateNotify()                          {toolUpdateNotify=false;return std::move(*this);}
         ServerArgs&& disableResourceUpdateNotify()                      {resourceUpdateNotify=false;return std::move(*this);}
 };
 
@@ -109,7 +113,7 @@ class Server: public Reactor
 
     private:
         template<typename R, typename T>
-        static std::optional<R> buildCapability(ServerArgs const& args, std::vector<T*> const& data);
+        static std::optional<R> buildCapability(std::vector<T*> const& data, bool updateNotify);
 
 
         template<typename Action, typename Source>

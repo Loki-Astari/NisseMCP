@@ -15,11 +15,11 @@ using namespace std::string_literals;
 const Data::MapJSONObject    ServerType::Tool::defaultArguments;
 
 template<typename R, typename T>
-std::optional<R> Server::buildCapability(ServerArgs const& args, std::vector<T*> const& data)
+std::optional<R> Server::buildCapability(std::vector<T*> const& data, bool updateNotify)
 {
     return data.empty()
         ? std::optional<R>{}
-        : R{.listChanged = args.promptUpdateNotify};
+        : R{.listChanged = updateNotify};
 }
 
 Server::Server(ServerArgs&& inArgs, Transport& transport)
@@ -33,18 +33,18 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     if (args.supported.size() == 0) {
         args.supported.emplace_back(Version::v2026_07_28);
     }
-    std::sort(std::begin(args.supported), std::end(args.supported));
+    std::sort(std::begin(args.supported), std::end(args.supported), std::greater<Version>{});
 
     addAction<Action::DiscoverRequest>([&](Data::RequestParams&& /*param*/, ActionTransport<Action::DiscoverRequest>& transport)
     {
-        static Data::DiscoverResult    result
+        Data::DiscoverResult    result
         {
             .resultType         = Data::ResultType::complete,
             .supportedVersions  = args.supported,
             .capabilities       = {
-                .prompts = buildCapability<Data::Capability>(args, prompts),
-                .tools = buildCapability<Data::Capability>(args, tools),
-                .resources = buildCapability<Data::CapabilityResource>(args, resources)
+                .prompts = buildCapability<Data::Capability>(prompts, args.promptUpdateNotify),
+                .tools = buildCapability<Data::Capability>(tools, args.toolUpdateNotify),
+                .resources = buildCapability<Data::CapabilityResource>(resources, args.resourceUpdateNotify)
             },
             ._meta              = Data::ResultMetaObject{
                 .serverInfo = Data::Implementation{
@@ -83,7 +83,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
             throw MCP::MCPInvalidParam{"Unknown Prompt: no_such_promp"sv, LogInfoInternal{"me", param.name}};
         }
         ServerType::Prompt&         prompt = *(*find);
-        transport.sendResponse(Data::GetPromptResult{{}, Data::ResultType::complete, prompt.description, prompt.execute(param.arguments.value())});
+        transport.sendResponse(Data::GetPromptResult{{}, Data::ResultType::complete, prompt.description, prompt.execute(param.arguments.value_or(Data::ArgumentValues{}))});
     });
     addAction<Action::ResourceRead>([&](Data::ReadResourceRequestParams&& param, ActionTransport<Action::ResourceRead>& transport)
     {

@@ -116,7 +116,7 @@ using OptValueOptions = std::optional<ValueOptions>;
 
 struct SubProperty
 {
-    Type                    type;
+    Type                    type            = Type::Null;
     OptStrings              enumValue;          // Type is "string"                         "enumValue"    => "enum
     OptValueOptions         anyOf;
 
@@ -157,7 +157,7 @@ using OptProperties = std::optional<Properties>;
 struct InputSchema
 {
     OptString               schema;     // PODValue "https://json-schema.org/draft/2020-12/schema" (for MCP Version 2026-07-29)
-    Type                    type;       // Should be Object always
+    Type                    type        = Type::Object;    // Should be Object always
     Properties              properties;
     OptStrings              required;
     OptBool                 additionalProperties;
@@ -208,20 +208,20 @@ using RefTools = std::vector<std::reference_wrapper<Tool>>;
 struct ListToolsResult
 {
     RefTools                tools;
-    ResultType              resultType;
+    ResultType              resultType      = ResultType::complete;
     OptString               nextCursor;
-    CacheScope              cacheScope;
-    long                    ttlMs;
+    CacheScope              cacheScope      = CacheScope::Public;
+    long                    ttlMs           = 60'0000;
     OptResultMetaObject     _meta;
     // TODO [key: string]: unknown;
 };
 struct ListToolsResultDecode
 {
     Tools                   tools;
-    ResultType              resultType;
+    ResultType              resultType      = ResultType::complete;
     OptString               nextCursor;
-    CacheScope              cacheScope;
-    long                    ttlMs;
+    CacheScope              cacheScope      = CacheScope::Public;
+    long                    ttlMs           = 60'000;
     OptResultMetaObject     _meta;
     // TODO [key: string]: unknown;
 };
@@ -241,7 +241,7 @@ template<typename T>
 struct CallToolResult
 {
     OptResultMetaObject     _meta;
-    ResultType              resultType;
+    ResultType              resultType      = ResultType::complete;
     ContentBlocks           content;
     T                       structuredContent;
     OptBool                 isError;

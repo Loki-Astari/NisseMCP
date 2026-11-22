@@ -17,7 +17,7 @@ namespace ThorsAnvil::Nisse::MCP::Data
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#promptmessage
 struct PromptMessage
 {
-    Role                role;
+    Role                role            = Role::user;
     ContentBlock        content;
 };
 using PromptMessages  = std::vector<PromptMessage>;
@@ -50,10 +50,10 @@ using RefPrompts = std::vector<std::reference_wrapper<Prompt>>;
 struct ListPromptsResult
 {
     RefPrompts          prompts;
-    ResultType          resultType;
+    ResultType          resultType          = ResultType::complete;
     OptString           nextCursor;
     CacheScope          cacheScope;
-    long                ttlMs;
+    long                ttlMs               = 60'000;
     OptResultMetaObject _meta;
     // TODO [key: string]: unknown;
 };
@@ -62,8 +62,8 @@ struct ListPromptsResultDecode
     Prompts             prompts;
     ResultType          resultType;
     OptString           nextCursor;
-    CacheScope          cacheScope;
-    long                ttlMs;
+    CacheScope          cacheScope          = CacheScope::Public;
+    long                ttlMs               = 60'000;
     OptResultMetaObject _meta;
     // TODO [key: string]: unknown;
 };
