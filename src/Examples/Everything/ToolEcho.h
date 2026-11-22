@@ -10,7 +10,7 @@ class ToolEcho: public MCP::ServerType::Tool
 {
     public:
         ToolEcho();
-        virtual void call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapJSONObject const& arguments) const override;
+        virtual void call(MCP::ServerToolTransport& toolTransport, MCP::Data::PODValueMap const& values) override;
 };
 
 #endif

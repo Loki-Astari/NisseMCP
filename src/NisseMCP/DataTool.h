@@ -101,6 +101,7 @@ class PODValueSerializer: public ThorsAnvil::Serialize::CustomSerializer
         }
 };
 using OptPODValue = std::optional<PODValue>;
+using PODValueMap = std::map<std::string, PODValue>;
 
 struct ValueOption
 {

@@ -10,6 +10,7 @@
 #include "PathChecker.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
+using namespace std::string_literals;
 
 const Data::MapJSONObject    ServerType::Tool::defaultArguments;
 
@@ -86,15 +87,13 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     });
     addAction<Action::ResourceRead>([&](Data::ReadResourceRequestParams&& param, ActionTransport<Action::ResourceRead>& transport)
     {
-        TemplateValueMap    values;
         // TODO: Add session info to values.
-        //       Potentially add other values as well.
-        //       Environment and header information would be a good idea.
-        //       Template Resource will add PathMatch place holders here.
+        //       Probably need to pass some info.
+        TemplateValueMapWithEnvironment    values;
 
-        auto find = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto const& res){return res->checkEqual(param.uri, values);});
+        auto find = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto const& res){return res->matchURL(param.uri, values);});
         if (find == std::end(resources)) {
-            find = std::find_if(std::begin(resTemplates), std::end(resTemplates), [&param, &values](auto const& res){return res->checkEqual(param.uri, values);});
+            find = std::find_if(std::begin(resTemplates), std::end(resTemplates), [&param, &values](auto const& res){return res->matchURL(param.uri, values);});
             if (find == std::end(resTemplates)) {
                 throw MCP::MCPInvalidParam{"Resource not found"sv, LogInfoInternal{"me", param.uri}};
             }
@@ -107,6 +106,8 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     });
     addAction<Action::ToolCall>([&](Data::CallToolRequestParams&& param, ActionTransport<Action::ToolCall>& transport)
     {
+        Data::PODValueMap     values;
+
         auto find = std::find_if(std::begin(tools), std::end(tools), [&param](auto const& tool){return param.name == tool->name;});
         if (find == std::end(tools)) {
             throw MCP::MCPInvalidParam{"Tool not found"sv, LogInfoInternal{"me", param.name}};
@@ -114,11 +115,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
 
         ServerType::Tool&           tool = *(*find);
         ServerToolTransport         toolTransport{transport};
-        // TODO: Need to add session information to the arguments that go to the tool.
-        //       Environment and header information would be a good idea.
-        // TODO: Extracting values from the arguments object is a pain. Need to improve the interface.
-        //       See any of the tool types in the Everything Server.
-        tool.callTool(transport, toolTransport, param.arguments);
+        tool.callTool(transport, toolTransport, values, param.arguments);
         if (toolTransport.isOk()) {
             transport.sendResponse(Data::CallToolResult<std::optional<int>>{{}, Data::ResultType::complete, std::move(toolTransport).getContent(), {}, {}});
         }
@@ -152,12 +149,12 @@ void Server::addResource(ServerType::Resource& resource)
     }
 }
 
-void ServerType::Tool::callTool(ActionTransport<Action::ToolCall>& transport, ServerToolTransport& toolTransport, Data::OptMapJSONObject const& inputArguments)
+void ServerType::Tool::callTool(ActionTransport<Action::ToolCall>& transport, ServerToolTransport& toolTransport, Data::PODValueMap& values, Data::OptMapJSONObject& arguments)
 {
-    Data::MapJSONObject const&          arguments = inputArguments.has_value() ? inputArguments.value() : defaultArguments;
     try
     {
-        this->call(toolTransport, arguments);
+        extractParm(values, arguments);
+        this->call(toolTransport, values);
     }
     catch (std::exception const& e)
     {
@@ -183,20 +180,162 @@ void ServerType::Tool::callTool(ActionTransport<Action::ToolCall>& transport, Se
     }
 }
 
-ServerType::Resource::Resource(std::string_view uriParam)
+bool ServerType::Tool::getBool(typename Data::MapJSONObject::value_type& arg) const
 {
-    PathChecker   pathChecker{uriParam};
-
-    if (!pathChecker.isTemplate()) {
-        pathMatcher = [uriName = std::string{uriParam}](std::string_view uri, TemplateValueMap&) {return uriName == uri;};
-        aTemplate = false;
-        uri = uriParam;
-        uriTemplate = {};
+    std::string_view view = arg.second.getView();
+    if (view == "true") {
+        return true;
     }
-    else {
-        pathMatcher = [pathChecker = std::move(pathChecker)](std::string_view uri, TemplateValueMap& valueMap) {return pathChecker.match(uri, valueMap);};
-        aTemplate = true;
-        uri = {};
-        uriTemplate = uriParam;
+    if (view == "false") {
+        return false;
+    }
+    throw std::runtime_error(std::format("{}{}{}{}{}",
+                                            "Invalid type: Expecting boolean. But parameter '",
+                                            arg.first,
+                                            "' has the value >",
+                                            view,
+                                            "<"));
+}
+
+void* ServerType::Tool::getNull(typename Data::MapJSONObject::value_type& arg) const
+{
+    std::string_view view = arg.second.getView();
+    if (view == "null") {
+        return static_cast<void*>(nullptr);
+    }
+    throw std::runtime_error(std::format("{}{}{}{}{}",
+                                            "Invalid type: Expecting null. But parameter '",
+                                            arg.first,
+                                            "' has the value >",
+                                            view,
+                                            "<"));
+}
+
+std::string ServerType::Tool::getString(typename Data::MapJSONObject::value_type& arg) const
+{
+    std::string_view view = arg.second.getView();
+    if (view.size() >= 2 && view[0] == '"' && view[view.size() - 1] == '"') {
+        return std::string{view.substr(1, view.size() - 2)};
+    }
+    throw std::runtime_error(std::format("{}{}{}{}{}",
+                                            "Invalid type: Expecting string. But parameter '",
+                                            arg.first,
+                                            "' has the value >",
+                                            view,
+                                            "<"));
+}
+
+long ServerType::Tool::getInt(typename Data::MapJSONObject::value_type& arg) const
+{
+    std::string_view view = arg.second.getView();
+    long result;
+    char const* viewStart = &view[0];
+    char const* viewEnd   = &view[view.size()];
+    auto [ptr, ec] = std::from_chars(viewStart, viewEnd, result);
+    if (ec == std::errc() && ptr == viewEnd) {
+        return result;
+    }
+
+    throw std::runtime_error(std::format("{}{}{}{}{}",
+                                            "Invalid type: Expecting integer. But parameter '",
+                                            arg.first,
+                                            "' has the value >",
+                                            view,
+                                            "<"));
+}
+
+Data::JSONObject ServerType::Tool::getArray(typename Data::MapJSONObject::value_type& arg) const
+{
+    std::string_view view = arg.second.getView();
+    if (view.size() >= 2 && view[0] == '[' && view[view.size() - 1] == ']') {
+        return std::move(arg.second);
+    }
+    throw std::runtime_error(std::format("{}{}{}{}{}",
+                                            "Invalid type: Expecting array. But parameter '",
+                                            arg.first,
+                                            "' has the value >",
+                                            view,
+                                            "<"));
+}
+
+Data::JSONObject ServerType::Tool::getObject(typename Data::MapJSONObject::value_type& arg) const
+{
+    std::string_view view = arg.second.getView();
+    if (view.size() >= 2 && view[0] == '{' && view[view.size() - 1] == '}') {
+        return std::move(arg.second);
+    }
+    throw std::runtime_error(std::format("{}{}{}{}{}",
+                                            "Invalid type: Expecting object. But parameter '",
+                                            arg.first,
+                                            "' has the value >",
+                                            view,
+                                            "<"));
+}
+
+double ServerType::Tool::getNumber(typename Data::MapJSONObject::value_type& arg) const
+{
+    std::string_view view = arg.second.getView();
+    double result;
+    char const* viewStart = &view[0];
+    char const* viewEnd   = &view[view.size()];
+    auto [ptr, ec] = std::from_chars(viewStart, viewEnd, result);
+    if (ec == std::errc() && ptr == viewEnd) {
+        return result;
+    }
+
+    throw std::runtime_error(std::format("{}{}{}{}{}",
+                                            "Invalid type: Expecting double. But parameter '",
+                                            arg.first,
+                                            "' has the value >",
+                                            view,
+                                            "<"));
+}
+
+void ServerType::Tool::extractParm(Data::PODValueMap& values, Data::OptMapJSONObject& optArguments) const
+{
+    if (optArguments.has_value()) {
+
+        Data::MapJSONObject& arguments = optArguments.value();
+
+        // Pull data from the input.
+        for (auto& arg: arguments) {
+            auto find = inputSchema.properties.find(arg.first);
+            Data::Type argType = find == std::end(inputSchema.properties) ? Data::Type::String : find->second.type.value_or(Data::Type::String);
+            switch (argType)
+            {
+                case Data::Type::String:    values.insert_or_assign(arg.first, getString(arg));     break;
+                case Data::Type::Boolean:   values.insert_or_assign(arg.first, getBool(arg));       break;
+                case Data::Type::Integer:   values.insert_or_assign(arg.first, getInt(arg));        break;
+                case Data::Type::Number:    values.insert_or_assign(arg.first, getNumber(arg));     break;
+                case Data::Type::Array:     values.insert_or_assign(arg.first, getArray(arg));      break;
+                case Data::Type::Object:    values.insert_or_assign(arg.first, getObject(arg));     break;
+                case Data::Type::Null:      values.insert_or_assign(arg.first, getNull(arg));       break;
+            }
+        }
+    }
+
+    // check required parameters.
+    if (inputSchema.required.has_value()) {
+        std::string missing;
+        std::string sep;
+        for (auto const& required: inputSchema.required.value()) {
+            auto find = values.find(required);
+            if (find == std::end(values)) {
+                missing += sep + required;
+                sep = ", ";
+            }
+        }
+        if (!missing.empty()) {
+            // TODO: missing required parameter.
+            throw std::runtime_error("Missing parameter(s): "s + missing);
+        }
+    }
+
+    // provide default values for properties that are not provided.
+    for (auto const& property: inputSchema.properties) {
+        auto find = values.find(property.first);
+        if (find == std::end(values) && property.second.defaultValue.has_value()) {
+            values.insert_or_assign(property.first, property.second.defaultValue.value());
+        }
     }
 }

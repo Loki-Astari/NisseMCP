@@ -9,7 +9,9 @@
 #include "DataDiscovery.h"
 #include "DataPrompt.h"
 #include "DataResource.h"
+#include "DataTool.h"
 #include "ServerTransport.h"
+#include "PathChecker.h"
 
 #include "ThorSerialize/JsonThor.h"
 
@@ -58,22 +60,33 @@ class Tool: public Data::Tool
         static const Data::MapJSONObject    defaultArguments;
     public:
         virtual ~Tool()     {}
-        virtual void call(ServerToolTransport& toolTransport, Data::MapJSONObject const& arguments) const = 0;
+        virtual void call(ServerToolTransport& toolTransport, Data::PODValueMap const& values) = 0;
 
-        void callTool(ActionTransport<Action::ToolCall>& transport, ServerToolTransport& toolTransport, Data::OptMapJSONObject const& inputArguments);
+        void callTool(ActionTransport<Action::ToolCall>& transport, ServerToolTransport& toolTransport, Data::PODValueMap& values, Data::OptMapJSONObject& arguments);
+    private:
+        void extractParm(Data::PODValueMap& values, Data::OptMapJSONObject& arguments) const;
+
+        double              getNumber(typename Data::MapJSONObject::value_type& arg) const;
+        Data::JSONObject    getObject(typename Data::MapJSONObject::value_type& arg) const;
+        Data::JSONObject    getArray(typename Data::MapJSONObject::value_type& arg)  const;
+        std::string         getString(typename Data::MapJSONObject::value_type& arg) const;
+        long                getInt(typename Data::MapJSONObject::value_type& arg)    const;
+        void*               getNull(typename Data::MapJSONObject::value_type& arg)   const;
+        bool                getBool(typename Data::MapJSONObject::value_type& arg)   const;
 };
 
 class Resource: public Data::Resource
 {
-    std::function<bool(std::string_view uri,TemplateValueMap&)>   pathMatcher;
-    bool                                        aTemplate;
+    PathChecker pathChecker;
     public:
-        Resource(std::string_view uri);
+        Resource(std::string_view uri)
+            : pathChecker{uri}
+        {}
         virtual ~Resource()  {}
         virtual void getResource(ServerResourceTransport& resourceTransport, TemplateValueMap const& val) const = 0;
 
-        bool checkEqual(std::string_view uri, TemplateValueMap& valueMap)   const {return pathMatcher(uri, valueMap);}
-        bool isTemplate()                                                   const {return aTemplate;}
+        bool isTemplate()                                               const {return pathChecker.isTemplate();}
+        bool matchURL(std::string_view uri, TemplateValueMap& valueMap) const {return pathChecker.match(uri, valueMap);}
 };
 
 }

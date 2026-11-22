@@ -2,13 +2,17 @@
 
 using namespace ThorsAnvil::Nisse::MCP;
 
-PathChecker::PathChecker(std::string_view uri)
+PathChecker::PathChecker(std::string_view uriIn)
 {
+    auto find = uriIn.find_first_of("?&#");
+    std::string_view uri = uriIn.substr(0, find);
+
     std::size_t const size = std::size(uri);
     std::size_t next = 0;
     std::size_t varb = std::min(size, uri.find('{', next));
     std::size_t vare = std::min(size, uri.find('}', varb));
     if (varb == std::size(uri)) {
+        prefix.emplace_back(uri);
         return;
     }
     while (next != size) {
@@ -36,31 +40,61 @@ bool PathChecker::isTemplate() const
     return prefix.size() > 1;
 }
 
-bool PathChecker::match(std::string_view uri, TemplateValueMap& valueMap) const
+void PathChecker::extractQueryStringParameters(std::string_view uriIn, std::size_t find, TemplateValueMap& valueMap) const
 {
-    if (!uri.starts_with(prefix[0])) {
-        return false;
+    if (find != std::string_view::npos && (uriIn[find] == '?' || uriIn[find] == '&')) {
+        auto size = std::size(uriIn);
+        for (auto variableNameBegin = find+1; variableNameBegin != size;) {
+            auto variableNameEnd   = std::min(size, uriIn.find_first_of("=&", variableNameBegin));
+            auto valueBegin = variableNameEnd == size || uriIn[variableNameEnd] == '&' ? variableNameEnd : variableNameEnd + 1;
+            auto valueEnd   = std::min(size, uriIn.find('&', valueBegin));
+
+            valueMap[std::string{uriIn.substr(variableNameBegin, variableNameEnd - variableNameBegin)}] = std::string{uriIn.substr(valueBegin, valueEnd - valueBegin)};
+
+            variableNameBegin = std::min(size, valueEnd + 1);
+        }
     }
-    if (!uri.ends_with(prefix.back())) {
-        return false;
-    }
+}
 
-    std::size_t varb = std::size(prefix[0]);
-    TemplateValueMap  result;
-
-    for (std::size_t loop = 0; loop < std::size(variable) - 1; ++loop) {
-
-        std::size_t vare = uri.find(prefix[loop + 1], varb + 1);
-        if (vare == std::string_view::npos) {
+bool PathChecker::match(std::string_view uriIn, TemplateValueMap& valueMap) const
+{
+    auto find = uriIn.find_first_of("?&#");
+    std::string_view uri = uriIn.substr(0, find);
+    if (!isTemplate()) {
+        // Not a template so plain match
+        if (uri != prefix[0]) {
             return false;
         }
-        result[variable[loop]] = uri.substr(varb, vare - varb);
-        varb = vare + std::size(prefix[loop + 1]);
     }
-    std::size_t vare = std::size(uri) - std::size(prefix.back());
-    result[variable.back()] = uri.substr(varb, vare - varb);
+    else
+    {
+        if (!uri.starts_with(prefix[0])) {
+            return false;
+        }
+        if (!uri.ends_with(prefix.back())) {
+            return false;
+        }
 
-    valueMap.swap(result);
+        std::size_t varb = std::size(prefix[0]);
+        TemplateValueMap  result;
 
+        for (std::size_t loop = 0; loop < std::size(variable) - 1; ++loop) {
+
+            std::size_t vare = uri.find(prefix[loop + 1], varb + 1);
+            if (vare == std::string_view::npos) {
+                return false;
+            }
+            result[variable[loop]] = uri.substr(varb, vare - varb);
+            varb = vare + std::size(prefix[loop + 1]);
+        }
+        std::size_t vare = std::size(uri) - std::size(prefix.back());
+        result[variable.back()] = uri.substr(varb, vare - varb);
+
+        for (auto& item: result) {
+            valueMap.insert_or_assign(std::move(item.first), std::move(item.second));
+        }
+    }
+
+    extractQueryStringParameters(uriIn, find, valueMap);
     return true;
 }

@@ -25,14 +25,14 @@ ToolEcho::ToolEcho()
     inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Object,
+        .type = MCP::Data::Type::Object,
     };
-    inputSchema.properties["message"] = {.type = MCP::Data::String};
+    inputSchema.properties["message"] = {.type = MCP::Data::Type::String};
 }
 
-void ToolEcho::call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapJSONObject const& arguments) const
+void ToolEcho::call(MCP::ServerToolTransport& toolTransport, MCP::Data::PODValueMap const& values)
 {
-    std::string message = getOrDefaultByRef(arguments, "message", MCP::Data::JSONObject{}).getString();
+    std::string message = std::get<std::string>(getOrDefaultByRef(values, "message", MCP::Data::PODValue{""}).getValue());
 
     toolTransport.sendContent(MCP::Data::TextContent{.text = std::format("Echo: {}", message)});
 }

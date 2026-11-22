@@ -31,7 +31,7 @@ ToolGetEnv::ToolGetEnv()
     inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Object,
+        .type = MCP::Data::Type::Object,
     };
     icons = toolIcons;
     annotations =
@@ -94,7 +94,7 @@ std::map<std::string, std::string> ToolGetEnv::maskEnv() const
     return result;
 }
 
-void ToolGetEnv::call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapJSONObject const& /*arguments*/) const
+void ToolGetEnv::call(MCP::ServerToolTransport& toolTransport, MCP::Data::PODValueMap const& /*values*/)
 {
     std::stringstream output;
     output << ThorsAnvil::Serialize::jsonExporter(maskEnv(), ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});

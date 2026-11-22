@@ -15,7 +15,7 @@ class ToolGetEnv: public MCP::ServerType::Tool
 
     public:
         ToolGetEnv();
-        virtual void call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapJSONObject const& arguments) const override;
+        virtual void call(MCP::ServerToolTransport& toolTransport, MCP::Data::PODValueMap const& values) override;
     private:
         bool isCredentialName(std::string key) const;
         bool includeSecrets() const;

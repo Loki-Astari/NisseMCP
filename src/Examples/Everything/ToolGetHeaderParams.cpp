@@ -27,19 +27,19 @@ ToolGetHeaderParam::ToolGetHeaderParam()
     inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Object,
+        .type = MCP::Data::Type::Object,
         .required = {{"region"}},
         .additionalProperties = false,
     };
     inputSchema.properties["region"] =
     {
-        .type = MCP::Data::String,
+        .type = MCP::Data::Type::String,
         .description = "A region name, e.g. eu-west. Mirrored into the Mcp-Param-Region HTTP header.",
         .xMCPHeader = "Region"
     };
     inputSchema.properties["repeat"] =
     {
-        .type = MCP::Data::Integer,
+        .type = MCP::Data::Type::Integer,
         .description = "How many times to repeat the region in the result (1-3)",
         .defaultValue = 1L,
         .minimum = 1,
@@ -48,23 +48,23 @@ ToolGetHeaderParam::ToolGetHeaderParam()
     outputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Object,
+        .type = MCP::Data::Type::Object,
         .required = {{"region", "regionHeader", "repeated"}},
         .additionalProperties = false,
     };
     outputSchema->properties["region"] =
     {
-        .type = MCP::Data::String,
+        .type = MCP::Data::Type::String,
     };
     outputSchema->properties["regionHeader"] =
     {
         .description = "The Mcp-Param-Region header the request carried, if any",
-        .anyOf = {{{ .type = MCP::Data::String}, { .type = MCP::Data::Null }}},
+        .anyOf = {{{ .type = MCP::Data::Type::String}, { .type = MCP::Data::Type::Null }}},
     };
     outputSchema->properties["repeated"] =
     {
-        .type   = MCP::Data::Array,
-        .items   = {{.type = MCP::Data::String}},
+        .type   = MCP::Data::Type::Array,
+        .items   = {{.type = MCP::Data::Type::String}},
     };
 }
 
@@ -77,12 +77,11 @@ struct LocalStructuredData
     MCP::Strings    repeated;
 };
 ThorsAnvil_MakeTrait(LocalStructuredData, region, regionHeader, repeated);
-void ToolGetHeaderParam::call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapJSONObject const& arguments) const
+void ToolGetHeaderParam::call(MCP::ServerToolTransport& toolTransport, MCP::Data::PODValueMap const& values)
 {
-    std::string region      = getOrDefaultByRef(arguments, "region", MCP::Data::JSONObject{}).getString();
-    region = region.substr(1, region.size() - 2);
-    std::string repeatStr   = getOrDefaultByRef(arguments, "repeat", MCP::Data::JSONObject{}).getString();
-    std::string headerStr   = getOrDefaultByRef(arguments, "mcp-param-region", MCP::Data::JSONObject{}).getString();
+    std::string region      = std::get<std::string>(getOrDefaultByRef(values, "region", MCP::Data::PODValue{""}).getValue());
+    std::string repeatStr   = std::get<std::string>(getOrDefaultByRef(values, "repeat", MCP::Data::PODValue{""}).getValue());
+    std::string headerStr   = std::get<std::string>(getOrDefaultByRef(values, "mcp-param-region", MCP::Data::PODValue{""}).getValue());
 
     long            repeat  = repeatStr == "" ? 1 : std::stol(repeatStr);
     StringNull      header  = headerStr == "" ? nullptr : std::make_unique<std::string>(headerStr);
