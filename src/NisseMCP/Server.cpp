@@ -5,6 +5,8 @@
 #include "ActionTool.h"
 #include "DataCommon.h"
 #include "JsonRPC.h"
+#include "PODValue.h"
+#include "ThorSerialize/JsonThor.h"
 #include "Transport.h"
 #include "ServerTransport.h"
 #include "PathChecker.h"
@@ -106,8 +108,6 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     });
     addAction<Action::ToolCall>([&](Data::CallToolRequestParams&& param, ActionTransport<Action::ToolCall>& transport)
     {
-        Data::PODValueMap     values;
-
         auto find = std::find_if(std::begin(tools), std::end(tools), [&param](auto const& tool){return param.name == tool->name;});
         if (find == std::end(tools)) {
             throw MCP::MCPInvalidParam{"Tool not found"sv, LogInfoInternal{"me", param.name}};
@@ -115,9 +115,27 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
 
         ServerType::Tool&           tool = *(*find);
         ServerToolTransport         toolTransport{transport};
-        tool.callTool(transport, toolTransport, values, param.arguments);
-        if (toolTransport.isOk()) {
-            transport.sendResponse(Data::CallToolResult<std::optional<int>>{{}, Data::ResultType::complete, std::move(toolTransport).getContent(), {}, {}});
+        Data::PODValueMap           alternativeValues;
+        Data::PODValueMap&          values = param.arguments.has_value() ? param.arguments.value() : alternativeValues;
+        try
+        {
+            if (tool.validateArguments(toolTransport, values)) {
+                tool.call(toolTransport, values);
+            }
+        }
+        catch (std::exception const& e) {toolTransport.sendContent(Data::TextContent{.text = std::format("Tool Exception: {}", e.what())}, true);}
+        catch (...)                     {toolTransport.sendContent(Data::TextContent{.text = "Tool Exception: Unknown"}, true);}
+
+        if (!toolTransport.replyAreadySent())
+        {
+            transport.sendResponse(Data::CallToolResult<std::optional<int>>
+            {
+                ._meta              = {},
+                .resultType         = Data::ResultType::complete,
+                .content            = std::move(toolTransport).getContent(),
+                .structuredContent  = {},
+                .isError            = toolTransport.hasError(),
+            });
         }
     });
 
@@ -149,193 +167,193 @@ void Server::addResource(ServerType::Resource& resource)
     }
 }
 
-void ServerType::Tool::callTool(ActionTransport<Action::ToolCall>& transport, ServerToolTransport& toolTransport, Data::PODValueMap& values, Data::OptMapJSONObject& arguments)
+bool ServerType::Tool::validateType(ServerToolTransport& toolTransport, std::string const& argumentName, Data::PODValue const& argumentValue, Data::Property const& property) const
 {
-    try
+    Data::PODType   argumentType  = argumentValue.getType();
+    if (property.type.has_value())
     {
-        extractParm(values, arguments);
-        this->call(toolTransport, values);
-    }
-    catch (std::exception const& e)
-    {
-        transport.sendResponse(Data::CallToolResult<std::optional<int>>
-        {
-            ._meta              = {},
-            .resultType         = Data::ResultType::complete,
-            .content            = {Data::TextContent{.text = std::format("Tool Exception: {}", e.what())}},
-            .structuredContent  = {},
-            .isError            = true
-        });
-    }
-    catch (...)
-    {
-        transport.sendResponse<Data::CallToolResult<std::optional<int>>>(
-        {
-            ._meta              = {},
-            .resultType         = Data::ResultType::complete,
-            .content            = {Data::TextContent{.text = "Tool Exception: Unknown"}},
-            .structuredContent  = {},
-            .isError            = true
-        });
-    }
-}
-
-bool ServerType::Tool::getBool(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    if (view == "true") {
-        return true;
-    }
-    if (view == "false") {
-        return false;
-    }
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting boolean. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
-
-void* ServerType::Tool::getNull(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    if (view == "null") {
-        return static_cast<void*>(nullptr);
-    }
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting null. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
-
-std::string ServerType::Tool::getString(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    if (view.size() >= 2 && view[0] == '"' && view[view.size() - 1] == '"') {
-        return std::string{view.substr(1, view.size() - 2)};
-    }
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting string. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
-
-long ServerType::Tool::getInt(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    long result;
-    char const* viewStart = &view[0];
-    char const* viewEnd   = &view[view.size()];
-    auto [ptr, ec] = std::from_chars(viewStart, viewEnd, result);
-    if (ec == std::errc() && ptr == viewEnd) {
-        return result;
-    }
-
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting integer. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
-
-Data::JSONObject ServerType::Tool::getArray(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    if (view.size() >= 2 && view[0] == '[' && view[view.size() - 1] == ']') {
-        return std::move(arg.second);
-    }
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting array. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
-
-Data::JSONObject ServerType::Tool::getObject(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    if (view.size() >= 2 && view[0] == '{' && view[view.size() - 1] == '}') {
-        return std::move(arg.second);
-    }
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting object. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
-
-double ServerType::Tool::getNumber(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    double result;
-    char const* viewStart = &view[0];
-    char const* viewEnd   = &view[view.size()];
-    auto [ptr, ec] = std::from_chars(viewStart, viewEnd, result);
-    if (ec == std::errc() && ptr == viewEnd) {
-        return result;
-    }
-
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting double. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
-
-void ServerType::Tool::extractParm(Data::PODValueMap& values, Data::OptMapJSONObject& optArguments) const
-{
-    if (optArguments.has_value()) {
-
-        Data::MapJSONObject& arguments = optArguments.value();
-
-        // Pull data from the input.
-        for (auto& arg: arguments) {
-            auto find = inputSchema.properties.find(arg.first);
-            Data::Type argType = find == std::end(inputSchema.properties) ? Data::Type::String : find->second.type.value_or(Data::Type::String);
-            switch (argType)
-            {
-                case Data::Type::String:    values.insert_or_assign(arg.first, getString(arg));     break;
-                case Data::Type::Boolean:   values.insert_or_assign(arg.first, getBool(arg));       break;
-                case Data::Type::Integer:   values.insert_or_assign(arg.first, getInt(arg));        break;
-                case Data::Type::Number:    values.insert_or_assign(arg.first, getNumber(arg));     break;
-                case Data::Type::Array:     values.insert_or_assign(arg.first, getArray(arg));      break;
-                case Data::Type::Object:    values.insert_or_assign(arg.first, getObject(arg));     break;
-                case Data::Type::Null:      values.insert_or_assign(arg.first, getNull(arg));       break;
-            }
+        // Input argument found. Check that it is the correct type.
+        if (argumentType != property.type.value()) {
+            toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} type {} but expected {}", argumentName, Data::to_string_view(argumentType), Data::to_string_view(property.type.value()))}, true);
+            return false;
         }
     }
+    else if (property.anyOf.has_value())
+    {
+        bool ok = false;
+        for (auto const& sub: property.anyOf.value()) {
+            if (argumentType == sub.type) {
+                ok = true;
+                break;
+            }
+        }
+        if (!ok) {
+            std::string sep;
+            std::stringstream expectedTypes;
+            for (auto const& sub: property.anyOf.value()) {
+                expectedTypes << sep << Data::to_string_view(sub.type);
+                sep = ", ";
+            }
+
+            toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} type {} but expected any of {}", argumentName,  Data::to_string_view(argumentType), expectedTypes.str())}, true);
+            return false;
+        }
+    }
+    return true;
+}
+bool ServerType::Tool::validateNull(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, Data::Property const& /*property*/) const
+{
+    return true;
+}
+
+bool ServerType::Tool::validateBool(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, bool const& /*value*/, Data::Property const& /*property*/) const
+{
+    return true;
+}
+
+bool ServerType::Tool::validateString(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value, Data::Property const& property) const
+{
+    if (property.enumValue.has_value()) {
+        auto find = std::find(std::begin(property.enumValue.value()), std::end(property.enumValue.value()), value);
+        if (find == std::end(property.enumValue.value())) {
+            std::stringstream message;
+            std::string sep;
+            for (auto const& enumItem: property.enumValue.value()) {
+                message << sep << enumItem;
+                sep = ", ";
+            }
+            toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} enum value expected >{}< got >{}<", argumentName, message.str(), value)});
+            return false;
+        }
+        return true;
+    }
+    bool ok = true;
+    if (property.maxLength.has_value()) {
+        if (value.size() > static_cast<std::size_t>(property.maxLength.value())) {
+            toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} exceeds maxLength {} with a length of {}", argumentName, property.maxLength.value(), value.size())});
+            ok = false;
+        }
+    }
+    if (property.format.has_value()) {
+        switch (property.format.value())
+        {
+            case Data::StringFormat::None:  break;
+            case Data::StringFormat::Uri:   ok = validateURI(toolTransport, argumentName, value) && ok;break;
+        }
+    }
+    return ok;
+
+#if 0
+    // TODO
+    OptStrings              enumNames;          // This is a display values for the enumValues field.
+#endif
+}
+
+bool ServerType::Tool::validateURI(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const
+{
+    auto find = value.find("://");
+    if (find == std::string::npos || find+3 == value.size()) {
+        toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} does not have expected format of URI >{}<", argumentName, value)});
+        return false;
+    }
+    return true;
+}
+
+bool ServerType::Tool::validateInteger(ServerToolTransport& toolTransport, std::string const& argumentName, long const& value, Data::Property const& property) const
+{
+    bool ok = true;
+    if (property.minimum.has_value() && (value < property.minimum.value())) {
+        toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} below minimum {} with >{}<", argumentName, property.minimum.value(), value)});
+        ok = false;
+    }
+    if (property.maximum.has_value() && (value > property.maximum.value())) {
+        toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} above maximum {} with >{}<", argumentName, property.maximum.value(), value)});
+        ok = false;
+    }
+    return ok;
+}
+
+bool ServerType::Tool::validateNumber(ServerToolTransport& toolTransport, std::string const& argumentName, double const& value, Data::Property const& property) const
+{
+    bool ok = true;
+    if (property.minimum.has_value() && (value < property.minimum.value())) {
+        toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} below minimum {} with >{}<", argumentName, property.minimum.value(), value)});
+        ok = false;
+    }
+    if (property.maximum.has_value() && (value > property.maximum.value())) {
+        toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} above maximum {} with >{}<", argumentName, property.maximum.value(), value)});
+        ok = false;
+    }
+    return ok;
+}
+
+bool ServerType::Tool::validateObject(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, Data::JSONObject const& /*value*/, Data::Property const& /*property*/) const
+{
+    // TODO
+    return true;
+}
+
+bool ServerType::Tool::validateArray(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, Data::JSONObject const& /*value*/, Data::Property const& /*property*/) const
+{
+#if 0
+    // TODO
+    OptSubProperty          items;              // When type is Array
+#endif
+    return true;
+}
+
+// void ServerType::Tool::extractParm(Data::PODValueMap& values, Data::OptMapJSONObject& optArguments) const
+bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Data::PODValueMap& values) const
+{
+    bool ok = true;
 
     // check required parameters.
     if (inputSchema.required.has_value()) {
-        std::string missing;
-        std::string sep;
         for (auto const& required: inputSchema.required.value()) {
             auto find = values.find(required);
             if (find == std::end(values)) {
-                missing += sep + required;
-                sep = ", ";
+                toolTransport.sendContent(Data::TextContent{.text = std::format("Missing required parameter {}", required)}, true);
+                ok = false;
             }
-        }
-        if (!missing.empty()) {
-            // TODO: missing required parameter.
-            throw std::runtime_error("Missing parameter(s): "s + missing);
         }
     }
 
     // provide default values for properties that are not provided.
     for (auto const& property: inputSchema.properties) {
         auto find = values.find(property.first);
-        if (find == std::end(values) && property.second.defaultValue.has_value()) {
-            values.insert_or_assign(property.first, property.second.defaultValue.value());
+        if (find == std::end(values))
+        {
+            // No value in the arguments from the client.
+            // But the input schema has a default value.
+            if (property.second.defaultValue.has_value()) {
+                values.insert_or_assign(property.first, Data::PODValue{property.second.defaultValue.value()});
+            }
+        }
+        else
+        {
+            auto const&     argumentName  = find->first;
+            Data::PODValue& argumentValue = find->second;
+
+            if (!validateType(toolTransport, argumentName, argumentValue, property.second)) {
+                ok = false;
+                continue;
+            }
+
+            switch (argumentValue.getType())
+            {
+                case Data::PODType::Null:       ok = validateNull(toolTransport, argumentName, property.second)                                         && ok;break;
+                case Data::PODType::Boolean:    ok = validateBool(toolTransport, argumentName, argumentValue.getData<bool>(), property.second)          && ok;break;
+                case Data::PODType::String:     ok = validateString(toolTransport, argumentName, argumentValue.getData<std::string>(), property.second) && ok;break;
+                case Data::PODType::Integer:    ok = validateInteger(toolTransport, argumentName, argumentValue.getData<long>(), property.second)       && ok;break;
+                case Data::PODType::Number:     ok = validateNumber(toolTransport, argumentName, argumentValue.getData<double>(), property.second)      && ok;break;
+                case Data::PODType::Object:     ok = validateObject(toolTransport, argumentName, argumentValue.getData<Data::JSONObject>(), property.second) && ok;break;
+                case Data::PODType::Array:      ok = validateArray(toolTransport, argumentName, argumentValue.getData<Data::JSONObject>(), property.second)  && ok;break;
+            }
+#if 0
+    // TODO ??
+    OptValueOptions         oneOf;
+#endif
         }
     }
+    return ok;
 }

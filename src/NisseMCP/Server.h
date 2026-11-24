@@ -65,18 +65,19 @@ class Tool: public Data::Tool
     public:
         virtual ~Tool()     {}
         virtual void call(ServerToolTransport& toolTransport, Data::PODValueMap const& values) = 0;
-
-        void callTool(ActionTransport<Action::ToolCall>& transport, ServerToolTransport& toolTransport, Data::PODValueMap& values, Data::OptMapJSONObject& arguments);
+        bool validateArguments(ServerToolTransport& toolTransport, Data::PODValueMap& values) const;
     private:
-        void extractParm(Data::PODValueMap& values, Data::OptMapJSONObject& arguments) const;
+        // void extractParm(Data::PODValueMap& values, Data::OptMapJSONObject& arguments) const;
+        bool validateType(ServerToolTransport& toolTransport, std::string const& argumentName, Data::PODValue const& argumentValue, Data::Property const& property) const;
+        bool validateNull(ServerToolTransport& toolTransport, std::string const& argumentName, Data::Property const& property) const;
+        bool validateBool(ServerToolTransport& toolTransport, std::string const& argumentName, bool const& value, Data::Property const& property) const;
+        bool validateString(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value, Data::Property const& property) const;
+        bool validateInteger(ServerToolTransport& toolTransport, std::string const& argumentName, long const& value, Data::Property const& property) const;
+        bool validateNumber(ServerToolTransport& toolTransport, std::string const& argumentName, double const& value, Data::Property const& property) const;
+        bool validateObject(ServerToolTransport& toolTransport, std::string const& argumentName, Data::JSONObject const& value, Data::Property const& property) const;
+        bool validateArray(ServerToolTransport& toolTransport, std::string const& argumentName, Data::JSONObject const& value, Data::Property const& property) const;
 
-        double              getNumber(typename Data::MapJSONObject::value_type& arg) const;
-        Data::JSONObject    getObject(typename Data::MapJSONObject::value_type& arg) const;
-        Data::JSONObject    getArray(typename Data::MapJSONObject::value_type& arg)  const;
-        std::string         getString(typename Data::MapJSONObject::value_type& arg) const;
-        long                getInt(typename Data::MapJSONObject::value_type& arg)    const;
-        void*               getNull(typename Data::MapJSONObject::value_type& arg)   const;
-        bool                getBool(typename Data::MapJSONObject::value_type& arg)   const;
+        bool validateURI(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
 };
 
 class Resource: public Data::Resource

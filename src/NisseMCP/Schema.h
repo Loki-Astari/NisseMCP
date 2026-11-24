@@ -32,7 +32,7 @@ class Zod
 
     friend class Schema;
     public:
-        Zod(std::string name, Data::OptType type = {})
+        Zod(std::string name, Data::OptPODType type = {})
             : name{std::move(name)}
             , required{false}
             , prop{.type = type}
@@ -53,25 +53,25 @@ class Zod
         Zod&& anyOf(Data::SubProperties list)  &&{prop.anyOf = std::move(list);      return std::move(*this);}
         Zod&& oneOf(Data::ValueOptions list)   &&{prop.oneOf = std::move(list);      return std::move(*this);}
         // Extended helper.
-        Zod&& items(Data::Type t)              &&{prop.items = Data::SubProperty{.type = t}; return std::move(*this);}
+        Zod&& items(Data::PODType t)           &&{prop.items = Data::SubProperty{.type = t}; return std::move(*this);}
         Zod&& range(long m1, long m2)          &&{prop.minimum = m1;prop.maximum = m2;return std::move(*this);}
-        Zod&& anyOf(Data::ListType list)       &&{prop.anyOf = buildList<Data::SubProperties>(std::move(list)); return std::move(*this);}
+        Zod&& anyOf(Data::ListPODType list)    &&{prop.anyOf = buildList<Data::SubProperties>(std::move(list)); return std::move(*this);}
         Zod&& oneOf(Data::ListValueOption list)&&{prop.oneOf = buildList<Data::ValueOptions>(std::move(list));   return std::move(*this);}
 };
 class Schema
 {
     std::string             schemaUrl;              //   = "https://json-schema.org/draft/2020-12/schema";
-    Data::OptType           type;
+    Data::OptPODType        type;
     OptBool                 additionalProperties;
     Strings                 required;
     Data::Properties        properties;
     public:
-        Schema(std::string s, Data::OptType type);
+        Schema(std::string s, Data::OptPODType type);
         Schema(std::string s);
-        Schema(Data::Type type);
+        Schema(Data::PODType type);
         Schema();
-        // Schema&     schema(std::string s, Data::OptType type = {});
-        // Schema&     schema(Data::Type type);
+        // Schema&     schema(std::string s, Data::OptPODType type = {});
+        // Schema&     schema(Data::PODType type);
         Schema&     allowAdditionalProperties(bool v);
         Schema&     addProperty(Zod&& z);
 

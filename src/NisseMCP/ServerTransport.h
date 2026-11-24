@@ -42,26 +42,43 @@ class SimpleServerResourceTransport: public ServerResourceTransport
 
 class ServerToolTransport
 {
-    ActionTransport<Action::ToolCall>&    transport;
-    Data::ContentBlocks                 content;
+    ActionTransport<Action::ToolCall>&      transport;
+    Data::ContentBlocks                     content;
+    bool                                    isError;
     public:
         ServerToolTransport(ActionTransport<Action::ToolCall>& transport)
             : transport{transport}
+            , isError{false}
         {}
-        bool isOk() const {return !transport.hasReplied();}
+        bool replyAreadySent()          const {return transport.hasReplied();}
+        std::optional<bool> hasError()  const {return isError ? std::optional<bool>{true} : std::optional<bool>{};}
         Data::ContentBlocks getContent() &&
         {
             return std::move(content);
         }
 
-        void sendContent(Data::ContentBlock&& data)
+        void sendContent(Data::ContentBlock&& data, bool error = false)
         {
+            if (!error && isError) {
+                // Ignore good content if we have error messages.
+                return;
+            }
+            // If we are adding errors (then clear all good input first).
+            // We are either going to send error messages or results not both.
+            if (error && !isError) {
+                content.clear();
+            }
             content.emplace_back(std::move(data));
+            isError = isError || error;
         }
 
         template<typename T>
         void sendStructuredData(T&& data)
         {
+            if (isError) {
+                // Not going to send structured data if there is an error.
+                return;
+            }
             static const ThorsAnvil::Serialize::PrinterConfig config{ThorsAnvil::Serialize::OutputType::Stream};
 
             std::stringstream  content;

@@ -8,7 +8,7 @@ TEST(DataToolTest, PODValueDefault)
 {
     PODValue    valuePOD;
     auto&       value = valuePOD.getValue();
-    EXPECT_EQ(0, std::get<long>(value));
+    EXPECT_EQ(nullptr, std::get<int*>(value));
 }
 
 TEST(DataToolTest, PODValueString)
@@ -161,7 +161,8 @@ TEST(DataToolTest, SerializeStructure)
     if (in >> ThorsAnvil::Serialize::jsonImporter(valuePOD)) {
         test = true;
     }
-    EXPECT_FALSE(test);
+    EXPECT_TRUE(test);
+    EXPECT_EQ(PODType::Object, valuePOD.getType());
 }
 
 

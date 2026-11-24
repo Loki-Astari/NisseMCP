@@ -10,11 +10,11 @@ TEST(SchemaTest, ToolGetEnvInputOriginal)
     MCP::Data::InputSchema inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Type::Object,
+        .type = MCP::Data::PODType::Object,
     };
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
-    EXPECT_EQ(MCP::Data::Type::Object, inputSchema.type);
+    EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
     EXPECT_FALSE(inputSchema.additionalProperties.has_value());
     EXPECT_FALSE(inputSchema.required.has_value());
     EXPECT_TRUE(inputSchema.properties.size() == 0);
@@ -25,7 +25,7 @@ TEST(SchemaTest, ToolGetEnvInputSchema)
     MCP::Data::InputSchema inputSchema = MCP::Schema{"https://json-schema.org/draft/2020-12/schema"};
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
-    EXPECT_EQ(MCP::Data::Type::Object, inputSchema.type);
+    EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
     EXPECT_FALSE(inputSchema.additionalProperties.has_value());
     EXPECT_FALSE(inputSchema.required.has_value());
     EXPECT_TRUE(inputSchema.properties.size() == 0);
@@ -36,12 +36,12 @@ TEST(SchemaTest, ToolEchoInputOriginal)
     MCP::Data::InputSchema inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Type::Object,
+        .type = MCP::Data::PODType::Object,
     };
-    inputSchema.properties["message"] = {.type = MCP::Data::Type::String};
+    inputSchema.properties["message"] = {.type = MCP::Data::PODType::String};
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
-    EXPECT_EQ(MCP::Data::Type::Object, inputSchema.type);
+    EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
     EXPECT_FALSE(inputSchema.additionalProperties.has_value());
     EXPECT_FALSE(inputSchema.required.has_value());
     EXPECT_TRUE(inputSchema.properties.size() == 1);
@@ -50,7 +50,7 @@ TEST(SchemaTest, ToolEchoInputOriginal)
     auto find = inputSchema.properties.find("message");
     ASSERT_NE(std::end(inputSchema.properties), find);
     MCP::Data::Property& message = find->second;
-    EXPECT_EQ(MCP::Data::Type::String, message.type);
+    EXPECT_EQ(MCP::Data::PODType::String, message.type);
 
     EXPECT_FALSE(message.anyOf.has_value());
     EXPECT_FALSE(message.defaultValue.has_value());
@@ -72,10 +72,10 @@ TEST(SchemaTest, ToolEchoInputOriginal)
 TEST(SchemaTest, ToolEchoInputSchema)
 {
     MCP::Data::InputSchema inputSchema = MCP::Schema{"https://json-schema.org/draft/2020-12/schema"}
-                                            .addProperty(MCP::Zod{"message", MCP::Data::Type::String});
+                                            .addProperty(MCP::Zod{"message", MCP::Data::PODType::String});
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
-    EXPECT_EQ(MCP::Data::Type::Object, inputSchema.type);
+    EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
     EXPECT_FALSE(inputSchema.additionalProperties.has_value());
     EXPECT_FALSE(inputSchema.required.has_value());
     EXPECT_TRUE(inputSchema.properties.size() == 1);
@@ -84,7 +84,7 @@ TEST(SchemaTest, ToolEchoInputSchema)
     auto find = inputSchema.properties.find("message");
     ASSERT_NE(std::end(inputSchema.properties), find);
     MCP::Data::Property& message = find->second;
-    EXPECT_EQ(MCP::Data::Type::String, message.type);
+    EXPECT_EQ(MCP::Data::PODType::String, message.type);
 
     EXPECT_FALSE(message.anyOf.has_value());
     EXPECT_FALSE(message.defaultValue.has_value());
@@ -108,19 +108,19 @@ TEST(SchemaTest, ToolGetHeaderParamsInputOriginal)
     MCP::Data::InputSchema inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Type::Object,
+        .type = MCP::Data::PODType::Object,
         .required = {{"region"}},
         .additionalProperties = false,
     };
     inputSchema.properties["region"] =
     {
-        .type = MCP::Data::Type::String,
+        .type = MCP::Data::PODType::String,
         .description = "A region name, e.g. eu-west. Mirrored into the Mcp-Param-Region HTTP header.",
         .xMCPHeader = "Region"
     };
     inputSchema.properties["repeat"] =
     {
-        .type = MCP::Data::Type::Integer,
+        .type = MCP::Data::PODType::Integer,
         .description = "How many times to repeat the region in the result (1-3)",
         .defaultValue = 1L,
         .minimum = 1,
@@ -128,7 +128,7 @@ TEST(SchemaTest, ToolGetHeaderParamsInputOriginal)
     };
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
-    EXPECT_EQ(MCP::Data::Type::Object, inputSchema.type);
+    EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
     EXPECT_EQ(false, inputSchema.additionalProperties.value_or(true));
     EXPECT_EQ(MCP::Strings{"region"}, inputSchema.required.value_or({}));
     EXPECT_TRUE(inputSchema.properties.size() == 2);
@@ -137,7 +137,7 @@ TEST(SchemaTest, ToolGetHeaderParamsInputOriginal)
     auto find = inputSchema.properties.find("region");
     ASSERT_NE(std::end(inputSchema.properties), find);
     MCP::Data::Property& region = find->second;
-    EXPECT_EQ(MCP::Data::Type::String, region.type);
+    EXPECT_EQ(MCP::Data::PODType::String, region.type);
     EXPECT_EQ("A region name, e.g. eu-west. Mirrored into the Mcp-Param-Region HTTP header.", region.description.value_or(""));
     EXPECT_EQ("Region", region.xMCPHeader.value_or(""));
 
@@ -158,7 +158,7 @@ TEST(SchemaTest, ToolGetHeaderParamsInputOriginal)
     find = inputSchema.properties.find("repeat");
     ASSERT_NE(std::end(inputSchema.properties), find);
     MCP::Data::Property& repeat = find->second;
-    EXPECT_EQ(MCP::Data::Type::Integer, repeat.type);
+    EXPECT_EQ(MCP::Data::PODType::Integer, repeat.type);
     EXPECT_EQ("How many times to repeat the region in the result (1-3)", repeat.description.value_or(""));
     EXPECT_EQ(MCP::Data::PODValue{1L}, repeat.defaultValue.value_or(1L));
     EXPECT_EQ(1, repeat.minimum.value_or(0));
@@ -181,17 +181,17 @@ TEST(SchemaTest, ToolGetHeaderParamsInputSchema)
 {
     MCP::Data::InputSchema inputSchema = MCP::Schema{"https://json-schema.org/draft/2020-12/schema"}
                                                 .allowAdditionalProperties(false)
-                                                .addProperty(MCP::Zod{"region", MCP::Data::Type::String}
+                                                .addProperty(MCP::Zod{"region", MCP::Data::PODType::String}
                                                         .description("A region name, e.g. eu-west. Mirrored into the Mcp-Param-Region HTTP header.")
                                                         .xMCPHeader("Region")
                                                         .isRequired())
-                                                .addProperty(MCP::Zod{"repeat", MCP::Data::Type::Integer}
+                                                .addProperty(MCP::Zod{"repeat", MCP::Data::PODType::Integer}
                                                         .description("How many times to repeat the region in the result (1-3)")
                                                         .defaultValue(1L)
                                                         .range(1, 3));
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
-    EXPECT_EQ(MCP::Data::Type::Object, inputSchema.type);
+    EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
     EXPECT_EQ(false, inputSchema.additionalProperties.value_or(true));
     EXPECT_EQ(MCP::Strings{"region"}, inputSchema.required.value_or({}));
     EXPECT_TRUE(inputSchema.properties.size() == 2);
@@ -200,7 +200,7 @@ TEST(SchemaTest, ToolGetHeaderParamsInputSchema)
     auto find = inputSchema.properties.find("region");
     ASSERT_NE(std::end(inputSchema.properties), find);
     MCP::Data::Property& region = find->second;
-    EXPECT_EQ(MCP::Data::Type::String, region.type);
+    EXPECT_EQ(MCP::Data::PODType::String, region.type);
     EXPECT_EQ("A region name, e.g. eu-west. Mirrored into the Mcp-Param-Region HTTP header.", region.description.value_or(""));
     EXPECT_EQ("Region", region.xMCPHeader.value_or(""));
 
@@ -221,7 +221,7 @@ TEST(SchemaTest, ToolGetHeaderParamsInputSchema)
     find = inputSchema.properties.find("repeat");
     ASSERT_NE(std::end(inputSchema.properties), find);
     MCP::Data::Property& repeat = find->second;
-    EXPECT_EQ(MCP::Data::Type::Integer, repeat.type);
+    EXPECT_EQ(MCP::Data::PODType::Integer, repeat.type);
     EXPECT_EQ("How many times to repeat the region in the result (1-3)", repeat.description.value_or(""));
     EXPECT_EQ(MCP::Data::PODValue{1L}, repeat.defaultValue.value_or(1L));
     EXPECT_EQ(1, repeat.minimum.value_or(0));
@@ -245,27 +245,27 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputOriginal)
     MCP::Data::OutputSchema outputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Type::Object,
+        .type = MCP::Data::PODType::Object,
         .required = {{"region", "regionHeader", "repeated"}},
         .additionalProperties = false,
     };
     outputSchema.properties["region"] =
     {
-        .type = MCP::Data::Type::String,
+        .type = MCP::Data::PODType::String,
     };
     outputSchema.properties["regionHeader"] =
     {
         .description = "The Mcp-Param-Region header the request carried, if any",
-        .anyOf = {{{ .type = MCP::Data::Type::String}, { .type = MCP::Data::Type::Null }}},
+        .anyOf = {{{ .type = MCP::Data::PODType::String}, { .type = MCP::Data::PODType::Null }}},
     };
     outputSchema.properties["repeated"] =
     {
-        .type   = MCP::Data::Type::Array,
-        .items   = {{.type = MCP::Data::Type::String}},
+        .type   = MCP::Data::PODType::Array,
+        .items   = {{.type = MCP::Data::PODType::String}},
     };
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", outputSchema.schema);
-    EXPECT_EQ(MCP::Data::Type::Object, outputSchema.type);
+    EXPECT_EQ(MCP::Data::PODType::Object, outputSchema.type);
     EXPECT_EQ(false, outputSchema.additionalProperties.value_or(true));
     EXPECT_EQ("region", outputSchema.required.value_or({})[0]);
     EXPECT_EQ("regionHeader", outputSchema.required.value_or({})[1]);
@@ -276,7 +276,7 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputOriginal)
     auto find = outputSchema.properties.find("region");
     ASSERT_NE(std::end(outputSchema.properties), find);
     MCP::Data::Property& region = find->second;
-    EXPECT_EQ(MCP::Data::Type::String, region.type);
+    EXPECT_EQ(MCP::Data::PODType::String, region.type);
 
     EXPECT_FALSE(region.anyOf.has_value());
     EXPECT_FALSE(region.defaultValue.has_value());
@@ -300,8 +300,8 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputOriginal)
     MCP::Data::Property& regionHeader = find->second;
     EXPECT_EQ("The Mcp-Param-Region header the request carried, if any", regionHeader.description.value_or(""));
     MCP::Data::SubProperties    prop{{
-                                        MCP::Data::SubProperty{MCP::Data::Type::String, {}, {}},
-                                        MCP::Data::SubProperty{MCP::Data::Type::Null, {}, {}}
+                                        MCP::Data::SubProperty{MCP::Data::PODType::String, {}, {}},
+                                        MCP::Data::SubProperty{MCP::Data::PODType::Null, {}, {}}
                                     }};
     EXPECT_EQ(prop, regionHeader.anyOf.value_or(MCP::Data::SubProperties{}));
 
@@ -324,8 +324,8 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputOriginal)
     find = outputSchema.properties.find("repeated");
     ASSERT_NE(std::end(outputSchema.properties), find);
     MCP::Data::Property& repeated = find->second;
-    EXPECT_EQ(MCP::Data::Type::Array, repeated.type);
-    MCP::Data::SubProperty  subProperty{MCP::Data::Type::String, {}, {}};
+    EXPECT_EQ(MCP::Data::PODType::Array, repeated.type);
+    MCP::Data::SubProperty  subProperty{MCP::Data::PODType::String, {}, {}};
     EXPECT_EQ(subProperty, repeated.items.value_or({}));
 
     EXPECT_FALSE(repeated.anyOf.has_value());
@@ -346,20 +346,20 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputOriginal)
 
 TEST(SchemaTest, ToolGetHeaderParamsOutputScheam)
 {
-    MCP::Data::OutputSchema outputSchema = MCP::Schema{"https://json-schema.org/draft/2020-12/schema", MCP::Data::Type::Object}
+    MCP::Data::OutputSchema outputSchema = MCP::Schema{"https://json-schema.org/draft/2020-12/schema", MCP::Data::PODType::Object}
                                             .allowAdditionalProperties(false)
-                                            .addProperty(MCP::Zod{"region", MCP::Data::Type::String}.isRequired())
+                                            .addProperty(MCP::Zod{"region", MCP::Data::PODType::String}.isRequired())
                                             .addProperty(MCP::Zod{"regionHeader"}
                                                             .description("The Mcp-Param-Region header the request carried, if any")
-                                                            .anyOf({MCP::Data::Type::String, MCP::Data::Type::Null})
+                                                            .anyOf({MCP::Data::PODType::String, MCP::Data::PODType::Null})
                                                             .isRequired())
-                                            .addProperty(MCP::Zod{"repeated", MCP::Data::Type::Array}
-                                                            .items(MCP::Data::Type::String)
+                                            .addProperty(MCP::Zod{"repeated", MCP::Data::PODType::Array}
+                                                            .items(MCP::Data::PODType::String)
                                                             .isRequired());
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", outputSchema.schema);
     ASSERT_TRUE(outputSchema.type.has_value());
-    EXPECT_EQ(MCP::Data::Type::Object, outputSchema.type);
+    EXPECT_EQ(MCP::Data::PODType::Object, outputSchema.type);
     EXPECT_EQ(false, outputSchema.additionalProperties.value_or(true));
     EXPECT_EQ("region", outputSchema.required.value_or(MCP::Strings{{"No"}})[0]);
     EXPECT_EQ("regionHeader", outputSchema.required.value_or({})[1]);
@@ -370,7 +370,7 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputScheam)
     auto find = outputSchema.properties.find("region");
     ASSERT_NE(std::end(outputSchema.properties), find);
     MCP::Data::Property& region = find->second;
-    EXPECT_EQ(MCP::Data::Type::String, region.type);
+    EXPECT_EQ(MCP::Data::PODType::String, region.type);
 
     EXPECT_FALSE(region.anyOf.has_value());
     EXPECT_FALSE(region.defaultValue.has_value());
@@ -394,8 +394,8 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputScheam)
     MCP::Data::Property& regionHeader = find->second;
     EXPECT_EQ("The Mcp-Param-Region header the request carried, if any", regionHeader.description.value_or(""));
     MCP::Data::SubProperties    prop{{
-                                        MCP::Data::SubProperty{MCP::Data::Type::String, {}, {}},
-                                        MCP::Data::SubProperty{MCP::Data::Type::Null, {}, {}}
+                                        MCP::Data::SubProperty{MCP::Data::PODType::String, {}, {}},
+                                        MCP::Data::SubProperty{MCP::Data::PODType::Null, {}, {}}
                                     }};
     EXPECT_EQ(prop, regionHeader.anyOf.value_or(MCP::Data::SubProperties{}));
 
@@ -418,8 +418,8 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputScheam)
     find = outputSchema.properties.find("repeated");
     ASSERT_NE(std::end(outputSchema.properties), find);
     MCP::Data::Property& repeated = find->second;
-    EXPECT_EQ(MCP::Data::Type::Array, repeated.type);
-    MCP::Data::SubProperty  subProperty{MCP::Data::Type::String, {}, {}};
+    EXPECT_EQ(MCP::Data::PODType::Array, repeated.type);
+    MCP::Data::SubProperty  subProperty{MCP::Data::PODType::String, {}, {}};
     EXPECT_EQ(subProperty, repeated.items.value_or({}));
 
     EXPECT_FALSE(repeated.anyOf.has_value());
@@ -443,23 +443,23 @@ TEST(SchemaTest, ToolGetAnnotatedMessageInputOriginal)
     MCP::Data::InputSchema inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Type::Object,
+        .type = MCP::Data::PODType::Object,
     };
     inputSchema.properties["messageType"] =
     {
-        .type = MCP::Data::Type::String,
+        .type = MCP::Data::PODType::String,
         .description = "Type of message to demonstrate different annotation patterns",
         .enumValue = {{"error", "success", "debug"}}
     };
     inputSchema.properties["includeImage"] =
     {
-        .type = MCP::Data::Type::Boolean,
+        .type = MCP::Data::PODType::Boolean,
         .description = "Whether to include an example image",
         .defaultValue = false,
     };
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
-    EXPECT_EQ(MCP::Data::Type::Object, inputSchema.type);
+    EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
     EXPECT_FALSE(inputSchema.additionalProperties.has_value());
     EXPECT_FALSE(inputSchema.required.has_value());
     EXPECT_TRUE(inputSchema.properties.size() == 2);
@@ -468,7 +468,7 @@ TEST(SchemaTest, ToolGetAnnotatedMessageInputOriginal)
     auto find = inputSchema.properties.find("messageType");
     ASSERT_NE(std::end(inputSchema.properties), find);
     MCP::Data::Property& messageType = find->second;
-    EXPECT_EQ(MCP::Data::Type::String, messageType.type);
+    EXPECT_EQ(MCP::Data::PODType::String, messageType.type);
     EXPECT_EQ("Type of message to demonstrate different annotation patterns", messageType.description.value_or(""));
     EXPECT_EQ("error", messageType.enumValue.value()[0]);
     EXPECT_EQ("success", messageType.enumValue.value()[1]);
@@ -492,7 +492,7 @@ TEST(SchemaTest, ToolGetAnnotatedMessageInputOriginal)
     find = inputSchema.properties.find("includeImage");
     ASSERT_NE(std::end(inputSchema.properties), find);
     MCP::Data::Property& includeImage = find->second;
-    EXPECT_EQ(MCP::Data::Type::Boolean, includeImage.type);
+    EXPECT_EQ(MCP::Data::PODType::Boolean, includeImage.type);
     EXPECT_EQ("Whether to include an example image", includeImage.description.value_or(""));
     EXPECT_EQ(MCP::Data::PODValue{false}, includeImage.defaultValue.value_or(true));
 
@@ -514,15 +514,15 @@ TEST(SchemaTest, ToolGetAnnotatedMessageInputOriginal)
 TEST(SchemaTest, ToolGetAnnotatedMessageInputSchema)
 {
     MCP::Data::InputSchema inputSchema = MCP::Schema{"https://json-schema.org/draft/2020-12/schema"}
-                                            .addProperty(MCP::Zod{"messageType", MCP::Data::Type::String}
+                                            .addProperty(MCP::Zod{"messageType", MCP::Data::PODType::String}
                                                             .description("Type of message to demonstrate different annotation patterns")
                                                             .enumValue({"error", "success", "debug"}))
-                                            .addProperty(MCP::Zod{"includeImage", MCP::Data::Type::Boolean}
+                                            .addProperty(MCP::Zod{"includeImage", MCP::Data::PODType::Boolean}
                                                             .description("Whether to include an example image")
                                                             .defaultValue(false));
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
-    EXPECT_EQ(MCP::Data::Type::Object, inputSchema.type);
+    EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
     EXPECT_FALSE(inputSchema.additionalProperties.has_value());
     EXPECT_FALSE(inputSchema.required.has_value());
     EXPECT_TRUE(inputSchema.properties.size() == 2);
@@ -531,7 +531,7 @@ TEST(SchemaTest, ToolGetAnnotatedMessageInputSchema)
     auto find = inputSchema.properties.find("messageType");
     ASSERT_NE(std::end(inputSchema.properties), find);
     MCP::Data::Property& messageType = find->second;
-    EXPECT_EQ(MCP::Data::Type::String, messageType.type);
+    EXPECT_EQ(MCP::Data::PODType::String, messageType.type);
     EXPECT_EQ("Type of message to demonstrate different annotation patterns", messageType.description.value_or(""));
     EXPECT_EQ("error", messageType.enumValue.value()[0]);
     EXPECT_EQ("success", messageType.enumValue.value()[1]);
@@ -555,7 +555,7 @@ TEST(SchemaTest, ToolGetAnnotatedMessageInputSchema)
     find = inputSchema.properties.find("includeImage");
     ASSERT_NE(std::end(inputSchema.properties), find);
     MCP::Data::Property& includeImage = find->second;
-    EXPECT_EQ(MCP::Data::Type::Boolean, includeImage.type);
+    EXPECT_EQ(MCP::Data::PODType::Boolean, includeImage.type);
     EXPECT_EQ("Whether to include an example image", includeImage.description.value_or(""));
     EXPECT_EQ(MCP::Data::PODValue{false}, includeImage.defaultValue.value_or(true));
 

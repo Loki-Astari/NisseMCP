@@ -145,7 +145,7 @@ TEST(ServerTransportTest, ToolOK)
     ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
     ServerToolTransport                 toolTransport{actionTransport};
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
 }
 
 TEST(ServerTransportTest, ToolNotOK)
@@ -157,7 +157,7 @@ TEST(ServerTransportTest, ToolNotOK)
 
     toolTransport.sendStructuredData(12);
 
-    EXPECT_FALSE(toolTransport.isOk());
+    EXPECT_TRUE(toolTransport.replyAreadySent());
 }
 
 TEST(ServerTransportTest, ToolContentToOutput)
@@ -172,7 +172,7 @@ TEST(ServerTransportTest, ToolContentToOutput)
     toolTransport.sendContent(Data::TextContent{"Hi There 3"});
     toolTransport.sendContent(Data::TextContent{"Hi There 4"});
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
     Data::ContentBlocks  output1 = std::move(toolTransport).getContent();
     Data::ContentBlocks  output2 = std::move(toolTransport).getContent();
     ASSERT_EQ(4, output1.size());
@@ -188,7 +188,7 @@ TEST(ServerTransportTest, ToolContentText)
 
     toolTransport.sendContent(Data::TextContent{"Hi There 1"});
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
     Data::ContentBlocks  output = std::move(toolTransport).getContent();
     ASSERT_EQ(1, output.size());
     EXPECT_TRUE(std::holds_alternative<Data::TextContent>(output[0]));
@@ -203,9 +203,9 @@ TEST(ServerTransportTest, ToolContentImage)
 
     toolTransport.sendContent(Data::ImageContent{"Image Data", "image/jpg"});
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
     Data::ContentBlocks  output = std::move(toolTransport).getContent();
     ASSERT_EQ(1, output.size());
     EXPECT_TRUE(std::holds_alternative<Data::ImageContent>(output[0]));
@@ -220,9 +220,9 @@ TEST(ServerTransportTest, ToolContentAudio)
 
     toolTransport.sendContent(Data::AudioContent{"Audio Data", "audio/sound"});
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
     Data::ContentBlocks  output = std::move(toolTransport).getContent();
     ASSERT_EQ(1, output.size());
     EXPECT_TRUE(std::holds_alternative<Data::AudioContent>(output[0]));
@@ -237,9 +237,9 @@ TEST(ServerTransportTest, ToolContentResourceLink)
 
     toolTransport.sendContent(Data::ResourceLink{{}, "Resource Data", "Resource Title", "ResourceURI", "Resource that I am testing", "resource/mime"});
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
     Data::ContentBlocks  output = std::move(toolTransport).getContent();
     ASSERT_EQ(1, output.size());
     EXPECT_TRUE(std::holds_alternative<Data::ResourceLink>(output[0]));
@@ -255,9 +255,9 @@ TEST(ServerTransportTest, ToolContentEmpededResource)
     toolTransport.sendContent(Data::EmbeddedResource{Data::TextBlobResourceContent{"URI://text", "Mime/text", {}, "Text", {}}});
     toolTransport.sendContent(Data::EmbeddedResource{Data::TextBlobResourceContent{"URI://blob", "Mime/blob", {}, {}, "Text"}});
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
     Data::ContentBlocks  output = std::move(toolTransport).getContent();
     ASSERT_EQ(2, output.size());
     EXPECT_TRUE(std::holds_alternative<Data::EmbeddedResource>(output[0]));

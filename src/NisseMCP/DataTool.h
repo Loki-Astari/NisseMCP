@@ -4,6 +4,7 @@
 #include "NisseMCPConfig.h"
 #include "DataCommon.h"
 #include "DataContent.h"
+#include "PODValue.h"
 
 #include "ThorSerialize/Traits.h"
 #include "ThorSerialize/SerUtil.h"
@@ -16,92 +17,6 @@
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {
-
-enum class Type      {String, Boolean, Integer, Number, Array, Object, Null};
-using OptType = std::optional<Type>;
-using Types = std::vector<Type>;
-using ListType = std::initializer_list<Type>;
-
-enum StringFormat   {None, Uri};
-using OptStringFormat = std::optional<StringFormat>;
-
-class PODValueSerializer;
-class PODValue
-{
-    public:
-    using PrintableType = std::variant<std::string, bool, long, double, JSONObject>;
-    private:
-    Type               type;
-    PrintableType      value;
-    friend class PODValueSerializer;
-
-    Data::Type checkJsonObjectIsArrayOrObject(JSONObject& v){std::string_view view = v.getView(); return view.size() != 0 && view[0] == '[' ? Type::Array : Type::Object;}
-
-    public:
-        PODValue()               : type{Type::Null}, value{0} {}
-        PODValue(PODValue const&)             = default;
-        PODValue(PODValue&&)                  = default;
-        PODValue& operator=(PODValue const&)  = default;
-        PODValue& operator=(PODValue&&)       = default;
-
-        PODValue(std::string v)  : type{Type::String},  value{std::move(v)} {}
-        PODValue(char const* v)  : type{Type::String},  value{std::move(v)} {}
-        PODValue(bool v)         : type{Type::Boolean}, value{v} {}
-        PODValue(long v)         : type{Type::Integer}, value{v} {}
-        PODValue(double v)       : type{Type::Number},  value{v} {}
-        PODValue(std::nullptr_t) : type{Type::Null},    value{0} {}
-        PODValue(JSONObject v)   : type{checkJsonObjectIsArrayOrObject(v)},  value{std::move(v)} {}
-
-        PODValue& operator=(std::string v)   {type = Type::String;    value = std::move(v);return *this;}
-        PODValue& operator=(char const* v)   {type = Type::String;    value = std::move(v);return *this;}
-        PODValue& operator=(bool v)          {type = Type::Boolean;   value = v;return *this;}
-        PODValue& operator=(long v)          {type = Type::Integer;   value = v;return *this;}
-        PODValue& operator=(double v)        {type = Type::Number;    value = v;return *this;}
-
-        bool operator==(PODValue const& rhs) const {return type == rhs.type && value == rhs.value;}
-
-        PrintableType&       getValue()         {return value;}
-        PrintableType const& getValue() const   {return value;}
-};
-template<typename T>
-requires std::is_same_v<std::remove_const_t<T>, PODValue>
-ThorsAnvil::Serialize::GetPrintableType_t<T>& streamableValue(T& object) {return object.getValue();}
-
-class PODValueSerializer: public ThorsAnvil::Serialize::CustomSerializer
-{
-    public:
-        template<typename T>
-        static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& parser, T& object)
-        {
-            auto token = parser.getToken();
-            if (token != ThorsAnvil::Serialize::ParserToken::Value) {
-                ThorsLogAndThrowDebug(std::runtime_error, "ThorsAnvil::Nisse::MCP::IdSerializer", "readCustom", "Expected Value! Got: ", ThorsAnvil::Serialize::jsonExporter(token));
-            }
-            switch (parser.peekType())
-            {
-                case ThorsAnvil::Serialize::ValueType::Bool:    {bool value;        parser.getValue(value);object.type = Type::Boolean;   object.value = value;break;}
-                case ThorsAnvil::Serialize::ValueType::String:  {std::string value; parser.getValue(value);object.type = Type::String;    object.value = value;break;}
-                case ThorsAnvil::Serialize::ValueType::Number:
-                {
-                    double value;
-                    parser.getValue(value);
-                    if (value == static_cast<long>(value)) {
-                        object.type = Type::Integer;
-                        object.value = static_cast<long>(value);
-                    }
-                    else {
-                        object.type = Type::Number;
-                        object.value = value;
-                    }
-                    break;
-                }
-                default:
-                    ThorsLogAndThrowDebug(std::runtime_error, "ThorsAnvil::Nisse::MCP::IdSerializer", "readCustom", "Expected integer or string for id");
-            }
-        }
-};
-using OptPODValue = std::optional<PODValue>;
-using PODValueMap = std::map<std::string, PODValue>;
 
 struct ValueOption
 {
@@ -116,7 +31,7 @@ using OptValueOptions = std::optional<ValueOptions>;
 
 struct SubProperty
 {
-    Type                    type            = Type::Null;
+    PODType                 type            = PODType::Null;
     OptStrings              enumValue;          // Type is "string"                         "enumValue"    => "enum
     OptValueOptions         anyOf;
 
@@ -132,7 +47,7 @@ using OptMetaInfo = std::optional<MetaInfo>;
 
 struct Property
 {
-    OptType                 type;
+    OptPODType              type;
     OptString               description;
     OptPODValue             defaultValue;       // Type coresponds to "type"                "defaultValue" => "default"
     OptStrings              enumValue;          // Type is "string"                         "enumValue"    => "enum
@@ -157,7 +72,7 @@ using OptProperties = std::optional<Properties>;
 struct InputSchema
 {
     OptString               schema;     // PODValue "https://json-schema.org/draft/2020-12/schema" (for MCP Version 2026-07-29)
-    Type                    type        = Type::Object;    // Should be Object always
+    PODType                 type        = PODType::Object;    // Should be Object always
     Properties              properties;
     OptStrings              required;
     OptBool                 additionalProperties;
@@ -169,7 +84,7 @@ struct InputSchema
 struct OutputSchema
 {
     OptString               schema;
-    OptType                 type;       // Should be Object always
+    OptPODType              type;       // Should be Object always
     Properties              properties;
     OptStrings              required;
     OptBool                 additionalProperties;
@@ -233,7 +148,7 @@ struct CallToolRequestParams
     OptInputResponses       inputResponses;
     OptString               requestState;
     std::string             name;
-    OptMapJSONObject        arguments;
+    OptPODValueMap          arguments;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresult
@@ -250,7 +165,6 @@ struct CallToolResult
 
 }
 
-ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::PODValue, ThorsAnvil::Nisse::MCP::Data::PODValueSerializer);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ValueOption,                 constValue, title);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubProperty,                 type, enumValue, anyOf);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Property,                    type, description, defaultValue, enumValue, enumNames, minimum, maximum, maxLength, format, xMCPHeader, items, anyOf, oneOf, meta, optional, title);
@@ -270,6 +184,5 @@ ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::OutputSchema, {"schema", "
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::Property, {"defaultValue", "default"}, {"enumValue", "enum"}, {"xMCPHeader", "x-mcp-header"});
 
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::StringFormat, "none", "uri");
-ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Type, "string", "boolean", "integer", "number", "array", "object", "null");
 
 #endif
