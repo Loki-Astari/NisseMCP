@@ -17,19 +17,8 @@
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {
+
 enum class PODType      {String, Boolean, Integer, Number, Array, Object, Null};
-enum class PODSpecial   {Array, Object};
-}
-
-ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::PODType, "string", "boolean", "integer", "number", "array", "object", "null");
-
-namespace ThorsAnvil::Nisse::MCP::Data
-{
-
-inline std::string_view to_string_view(PODType type)
-{
-    return ThorsAnvil::Serialize::Traits<PODType>::getValues()[static_cast<int>(type)];
-}
 
 using OptPODType = std::optional<PODType>;
 using PODTypes = std::vector<PODType>;
@@ -63,7 +52,8 @@ class PODValue
         PODValue(long v)         : type{PODType::Integer}, value{v} {}
         PODValue(double v)       : type{PODType::Number},  value{v} {}
         PODValue(std::nullptr_t) : type{PODType::Null},    value{nullptr} {}
-        PODValue(PODSpecial specialType, JSONObject json);
+
+        static PODValue scanJSON(std::string_view json);
 
         PODValue& operator=(std::string v)   {type = PODType::String;    value = std::move(v);return *this;}
         PODValue& operator=(char const* v)   {type = PODType::String;    value = std::move(v);return *this;}
@@ -126,5 +116,16 @@ using OptMapPODValue = std::optional<MapPODValue>;
 
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::PODValue, ThorsAnvil::Nisse::MCP::Data::PODValueSerializer);
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::MapPODValue, ThorsAnvil::Nisse::MCP::Data::MapPODValueSerializer);
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::PODType, "string", "boolean", "integer", "number", "array", "object", "null");
+
+namespace ThorsAnvil::Nisse::MCP::Data
+{
+
+inline std::string_view to_string_view(PODType type)
+{
+    return ThorsAnvil::Serialize::Traits<PODType>::getValues()[static_cast<int>(type)];
+}
+
+}
 
 #endif

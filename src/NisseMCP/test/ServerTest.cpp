@@ -705,20 +705,14 @@ TEST(ServerTest, ToolCall)
 
     std::stringstream   in;
     Data::MapPODValue   arguments;
-    Data::JSONObject  array;
-    array.openArray();
-    array.closeArray();
-    Data::JSONObject    object;
-    object.openMap();
-    object.closeMap();
 
-    arguments.insert_or_assign("PropArray", Data::PODValue{Data::PODSpecial::Array, std::move(array)});
+    arguments.insert_or_assign("PropArray", Data::PODValue::scanJSON("[]"));
     arguments.insert_or_assign("PropString", "DataString");
     arguments.insert_or_assign("PropInteger", 5L);
     arguments.insert_or_assign("PropNumber", 5.4);
     arguments.insert_or_assign("PropBool", true);
     arguments.insert_or_assign("PropNull", nullptr);
-    arguments.insert_or_assign("PropObject", Data::PODValue{Data::PODSpecial::Object, std::move(object)});
+    arguments.insert_or_assign("PropObject", Data::PODValue::scanJSON("{}"));
     arguments.insert_or_assign("Traffic", "Red");
     arguments.insert_or_assign("Small", "A");
     arguments.insert_or_assign("URI", "http://stuff");
