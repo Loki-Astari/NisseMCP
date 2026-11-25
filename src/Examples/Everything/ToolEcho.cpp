@@ -1,6 +1,10 @@
 #include "ToolEcho.h"
+#include "NisseMCP/NisseMCPConfig.h"
+#include "NisseMCP/PODValue.h"
 #include "ServerIcons.h"
 #include "Utility.h"
+
+#include "NisseMCP/Schema.h"
 
 #include <string>
 #include <variant>
@@ -22,17 +26,11 @@ ToolEcho::ToolEcho()
         .idempotentHint = true,
         .openWorldHint = false,
     };
-    inputSchema =
-    {
-        .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::PODType::Object,
-    };
-    inputSchema.properties["message"] = {.type = MCP::Data::PODType::String};
+    inputSchema = MCP::Schema{}
+                    .addProperty(MCP::Zod{"message", MCP::Data::PODType::String});
 }
 
 void ToolEcho::call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
 {
-    std::string message = std::get<std::string>(getOrDefaultByRef(values, "message", MCP::Data::PODValue{""}).getValue());
-
-    toolTransport.sendContent(MCP::Data::TextContent{.text = std::format("Echo: {}", message)});
+    toolTransport.sendContent(MCP::Data::TextContent{.text = std::format("Echo: {}", values["message"])});
 }
