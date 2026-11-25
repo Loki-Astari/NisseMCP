@@ -2,6 +2,7 @@
 #include "Common.h"
 #include "DataCommon.h"
 #include "DataContent.h"
+#include "PODValue.h"
 #include "Server.h"
 #include "JsonRPC.h"
 #include "ActionDiscovery.h"
@@ -276,12 +277,15 @@ struct TestTool: ServerType::Tool
             name = "TestTool";
             inputSchema = Schema{"schema://A"}
                             .addProperty(Zod{"PropString", Data::PODType::String}.isRequired())
-                            .addProperty(Zod{"PropInteger", Data::PODType::Integer})
-                            .addProperty(Zod{"PropNumber", Data::PODType::Number})
-                            .addProperty(Zod{"PropBool", Data::PODType::Boolean})
+                            .addProperty(Zod{"PropInteger", Data::PODType::Integer}.defaultValue(42L).minimum(4).maximum(100))
+                            .addProperty(Zod{"PropNumber", Data::PODType::Number}.minimum(5).maximum(255))
+                            .addProperty(Zod{"PropBool"}.anyOf({Data::PODType::Boolean, Data::PODType::Null}))
                             .addProperty(Zod{"PropNull", Data::PODType::Null})
                             .addProperty(Zod{"PropArray", Data::PODType::Array})
-                            .addProperty(Zod{"PropObject", Data::PODType::Object});
+                            .addProperty(Zod{"PropObject", Data::PODType::Object})
+                            .addProperty(Zod{"Traffic", Data::PODType::String}.enumValue({"Red", "Amber", "Green"}))
+                            .addProperty(Zod{"Small", Data::PODType::String}.maxLength(3))
+                            .addProperty(Zod{"URI", Data::PODType::String}.format(Data::StringFormat::Uri));
         }
         virtual void call(ServerToolTransport& toolTransport, Data::PODValueMap const& values) override
         {
@@ -707,9 +711,6 @@ TEST(ServerTest, ToolCall)
     Data::JSONObject    object;
     object.openMap();
     object.closeMap();
-    Data::JSONObject    object1;
-    object1.openMap();
-    object1.closeMap();
 
     arguments.insert_or_assign("PropArray", Data::PODValue{Data::PODSpecial::Array, std::move(array)});
     arguments.insert_or_assign("PropString", "DataString");
@@ -718,8 +719,9 @@ TEST(ServerTest, ToolCall)
     arguments.insert_or_assign("PropBool", true);
     arguments.insert_or_assign("PropNull", nullptr);
     arguments.insert_or_assign("PropObject", Data::PODValue{Data::PODSpecial::Object, std::move(object)});
-
-    // Request     request{.name = "TestTool", .arguments = arguments};
+    arguments.insert_or_assign("Traffic", "Red");
+    arguments.insert_or_assign("Small", "A");
+    arguments.insert_or_assign("URI", "http://stuff");
 
     in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
 
@@ -748,7 +750,7 @@ TEST(ServerTest, ToolCall)
     }
     ASSERT_TRUE(ok);
 
-    ASSERT_EQ(7, response.content.size());
+    ASSERT_EQ(10, response.content.size());
     ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
     ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[1]));
     ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[2]));
@@ -756,6 +758,9 @@ TEST(ServerTest, ToolCall)
     ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[4]));
     ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[5]));
     ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[6]));
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[7]));
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[8]));
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[9]));
     EXPECT_EQ("Prop: PropArray  Type: Array    Value: []", std::get<Data::TextContent>(response.content[0]).text);
     EXPECT_EQ("Prop: PropBool  Type: Bool     Value: true", std::get<Data::TextContent>(response.content[1]).text);
     EXPECT_EQ("Prop: PropInteger  Type: Int      Value: 5", std::get<Data::TextContent>(response.content[2]).text);
@@ -763,6 +768,9 @@ TEST(ServerTest, ToolCall)
     EXPECT_EQ("Prop: PropNumber  Type: Number   Value: 5.4", std::get<Data::TextContent>(response.content[4]).text);
     EXPECT_EQ("Prop: PropObject  Type: Object   Value: {}", std::get<Data::TextContent>(response.content[5]).text);
     EXPECT_EQ("Prop: PropString  Type: String   Value: DataString", std::get<Data::TextContent>(response.content[6]).text);
+    EXPECT_EQ("Prop: Small  Type: String   Value: A", std::get<Data::TextContent>(response.content[7]).text);
+    EXPECT_EQ("Prop: Traffic  Type: String   Value: Red", std::get<Data::TextContent>(response.content[8]).text);
+    EXPECT_EQ("Prop: URI  Type: String   Value: http://stuff", std::get<Data::TextContent>(response.content[9]).text);
 }
 
 TEST(ServerTest, ToolCallNoSuchTool)
@@ -800,4 +808,501 @@ TEST(ServerTest, ToolCallNoSuchTool)
     EXPECT_EQ(response.code, -32602);
 }
 
+TEST(ServerTest, ToolCallNoRequiredParameter)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool"}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Missing required parameter"));
+}
+
+TEST(ServerTest, ToolCallGetDefaultValue)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    Data::PODValueMap   arguments;
+    arguments.insert_or_assign("PropString", "DataString");     // Required parameter.
+    // PropInteger will get a default value.
+
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    // Get the JsonRPC output.
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(ok);
+    ASSERT_FALSE(response.isError.value_or(false));
+    ASSERT_EQ(2, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[1]));    // PropString
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));    // PropInteger
+    ASSERT_EQ("Prop: PropInteger  Type: Int      Value: 42", std::get<Data::TextContent>(response.content[0]).text);
+}
+
+TEST(ServerTest, ToolCallAddDefaultValue)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool"}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Missing required parameter"));
+}
+
+TEST(ServerTest, ToolCallParameterBadType)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    Data::PODValueMap   arguments;
+    arguments.insert_or_assign("PropString", 32L);     // Expected String proving integer
+
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Invalid Type."));
+}
+
+TEST(ServerTest, ToolCallParameterBadAnyOf)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    Data::PODValueMap   arguments;
+    arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
+    arguments.insert_or_assign("PropBool", 32L);              // Expected Bool or Null proving integer
+
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Invalid Type."));
+}
+
+TEST(ServerTest, ToolCallParameterBadEnum)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    Data::PODValueMap   arguments;
+    arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
+    arguments.insert_or_assign("Traffic", "Blue");            // Expected value is Red/Amber/Green
+
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Bad Enum."));
+}
+
+TEST(ServerTest, ToolCallParameterExceedMax)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    Data::PODValueMap   arguments;
+    arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
+    arguments.insert_or_assign("Small", "Blue");              // Expected Blue exceeds size of 3
+
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Bad Length."));
+}
+
+TEST(ServerTest, ToolCallParameterInvalidURI)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    Data::PODValueMap   arguments;
+    arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
+    arguments.insert_or_assign("URI", "http://");             // Bad URI format
+
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Invalid Format URI."));
+}
+
+TEST(ServerTest, ToolCallParameterBadMinimum)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    Data::PODValueMap   arguments;
+    arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
+    arguments.insert_or_assign("PropInteger", 1L);            // Minimum value 4
+
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Bad Range."));
+}
+
+TEST(ServerTest, ToolCallParameterBadMaximum)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    Data::PODValueMap   arguments;
+    arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
+    arguments.insert_or_assign("PropInteger", 200L);          // Maximum value 100
+
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Bad Range."));
+}
+
+TEST(ServerTest, ToolCallParameterBadMinimumNumber)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    Data::PODValueMap   arguments;
+    arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
+    arguments.insert_or_assign("PropNumber", 1.25);           // Minimum value 5.25
+
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Bad Range."));
+}
+
+TEST(ServerTest, ToolCallParameterBadMaximumNumber)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    Data::PODValueMap   arguments;
+    arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
+    arguments.insert_or_assign("PropNumber", 256.78);         // Maximum value 255.75
+
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Bad Range."));
+}
 

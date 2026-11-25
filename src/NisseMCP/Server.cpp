@@ -184,7 +184,7 @@ bool ServerType::Tool::validateType(ServerToolTransport& toolTransport, std::str
     {
         // Input argument found. Check that it is the correct type.
         if (argumentType != property.type.value()) {
-            toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} type {} but expected {}", argumentName, Data::to_string_view(argumentType), Data::to_string_view(property.type.value()))}, true);
+            toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Invalid Type. Input argument {} type {} but expected {}", argumentName, Data::to_string_view(argumentType), Data::to_string_view(property.type.value()))}, true);
             return false;
         }
     }
@@ -205,7 +205,7 @@ bool ServerType::Tool::validateType(ServerToolTransport& toolTransport, std::str
                 sep = ", ";
             }
 
-            toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} type {} but expected any of {}", argumentName,  Data::to_string_view(argumentType), expectedTypes.str())}, true);
+            toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Invalid Type. Input argument {} type {} but expected any of {}", argumentName,  Data::to_string_view(argumentType), expectedTypes.str())}, true);
             return false;
         }
     }
@@ -232,7 +232,7 @@ bool ServerType::Tool::validateString(ServerToolTransport& toolTransport, std::s
                 message << sep << enumItem;
                 sep = ", ";
             }
-            toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} enum value expected >{}< got >{}<", argumentName, message.str(), value)});
+            toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Bad Enum. Input argument {} enum value expected >{}< got >{}<", argumentName, message.str(), value)}, true);
             return false;
         }
         return true;
@@ -240,7 +240,7 @@ bool ServerType::Tool::validateString(ServerToolTransport& toolTransport, std::s
     bool ok = true;
     if (property.maxLength.has_value()) {
         if (value.size() > static_cast<std::size_t>(property.maxLength.value())) {
-            toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} exceeds maxLength {} with a length of {}", argumentName, property.maxLength.value(), value.size())});
+            toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Bad Length. Input argument {} exceeds maxLength {} with a length of {}", argumentName, property.maxLength.value(), value.size())}, true);
             ok = false;
         }
     }
@@ -263,7 +263,7 @@ bool ServerType::Tool::validateURI(ServerToolTransport& toolTransport, std::stri
 {
     auto find = value.find("://");
     if (find == std::string::npos || find+3 == value.size()) {
-        toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} does not have expected format of URI >{}<", argumentName, value)});
+        toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Invalid Format URI. Input argument {} does not have expected format of URI >{}<", argumentName, value)}, true);
         return false;
     }
     return true;
@@ -273,11 +273,11 @@ bool ServerType::Tool::validateInteger(ServerToolTransport& toolTransport, std::
 {
     bool ok = true;
     if (property.minimum.has_value() && (value < property.minimum.value())) {
-        toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} below minimum {} with >{}<", argumentName, property.minimum.value(), value)});
+        toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} below minimum {} with >{}<", argumentName, property.minimum.value(), value)}, true);
         ok = false;
     }
     if (property.maximum.has_value() && (value > property.maximum.value())) {
-        toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} above maximum {} with >{}<", argumentName, property.maximum.value(), value)});
+        toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} above maximum {} with >{}<", argumentName, property.maximum.value(), value)}, true);
         ok = false;
     }
     return ok;
@@ -287,11 +287,11 @@ bool ServerType::Tool::validateNumber(ServerToolTransport& toolTransport, std::s
 {
     bool ok = true;
     if (property.minimum.has_value() && (value < property.minimum.value())) {
-        toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} below minimum {} with >{}<", argumentName, property.minimum.value(), value)});
+        toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} below minimum {} with >{}<", argumentName, property.minimum.value(), value)}, true);
         ok = false;
     }
     if (property.maximum.has_value() && (value > property.maximum.value())) {
-        toolTransport.sendContent(Data::TextContent{.text = std::format("Input argument {} above maximum {} with >{}<", argumentName, property.maximum.value(), value)});
+        toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} above maximum {} with >{}<", argumentName, property.maximum.value(), value)}, true);
         ok = false;
     }
     return ok;
@@ -322,7 +322,7 @@ bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Dat
         for (auto const& required: inputSchema.required.value()) {
             auto find = values.find(required);
             if (find == std::end(values)) {
-                toolTransport.sendContent(Data::TextContent{.text = std::format("Missing required parameter {}", required)}, true);
+                toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Missing required parameter {}", required)}, true);
                 ok = false;
             }
         }
