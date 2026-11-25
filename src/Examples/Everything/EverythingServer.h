@@ -1,7 +1,6 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_SERVER_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_SERVER_H
 
-#include "ResourceFile.h"
 #include "PromptArgs.h"
 #include "PromptCompletion.h"
 #include "PromptResource.h"

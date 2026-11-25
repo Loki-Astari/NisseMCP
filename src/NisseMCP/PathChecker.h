@@ -1,7 +1,8 @@
 #ifndef THORSANVIL_NISSE_MCP_PATH_CHECKER_H
 #define THORSANVIL_NISSE_MCP_PATH_CHECKER_H
 
-#include "JsonCommon.h"
+#include "NisseMCPConfig.h"
+#include "DataCommon.h"
 
 #include <vector>
 #include <string>
@@ -18,7 +19,7 @@ class PathChecker
     public:
         PathChecker(std::string_view uri);
         bool isTemplate() const;
-        bool match(std::string_view uri, TemplateValueMap& valueMap) const;
+        bool match(std::string_view uri, MapTemplateValue& valueMap) const;
 };
 
 }

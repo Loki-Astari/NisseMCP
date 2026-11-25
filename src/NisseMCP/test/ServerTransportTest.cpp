@@ -10,7 +10,7 @@ TEST(ServerTransportTest, ResourceConstruct)
 {
     SimpleServerResourceTransport        resourceTransport;
 
-    Json::TextBlobResourceContents output = std::move(resourceTransport).getContent();
+    Data::TextBlobResourceContents output = std::move(resourceTransport).getContent();
 
     EXPECT_EQ(0, std::size(output));
 }
@@ -19,9 +19,9 @@ TEST(ServerTransportTest, ResourceOneStreamEmptyText)
 {
     SimpleServerResourceTransport        resourceTransport;
 
-    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Json::ResourceContentType::Text, "text/mytype"sv);
+    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Text, "text/mytype"sv);
 
-    Json::TextBlobResourceContents output = std::move(resourceTransport).getContent();
+    Data::TextBlobResourceContents output = std::move(resourceTransport).getContent();
 
     ASSERT_EQ(1, std::size(output));
     EXPECT_EQ("text/mytype"sv, output[0].mimeType);
@@ -37,9 +37,9 @@ TEST(ServerTransportTest, ResourceOneStreamEmptyTextDefaultMime)
     SimpleServerResourceTransport        resourceTransport;
 
 
-    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Json::ResourceContentType::Text);
+    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Text);
 
-    Json::TextBlobResourceContents output = std::move(resourceTransport).getContent();
+    Data::TextBlobResourceContents output = std::move(resourceTransport).getContent();
 
     ASSERT_EQ(1, std::size(output));
     EXPECT_EQ("text/plain"sv, output[0].mimeType);
@@ -54,9 +54,9 @@ TEST(ServerTransportTest, ResourceOneStreamEmptyBlob)
 {
     SimpleServerResourceTransport        resourceTransport;
 
-    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Json::ResourceContentType::Blob, "text/mytype"sv);
+    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Blob, "text/mytype"sv);
 
-    Json::TextBlobResourceContents output = std::move(resourceTransport).getContent();
+    Data::TextBlobResourceContents output = std::move(resourceTransport).getContent();
 
     ASSERT_EQ(1, std::size(output));
     EXPECT_EQ("text/mytype"sv, output[0].mimeType);
@@ -72,9 +72,9 @@ TEST(ServerTransportTest, ResourceOneStreamEmptyBlobDefaultMime)
     SimpleServerResourceTransport        resourceTransport;
 
 
-    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Json::ResourceContentType::Blob);
+    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Blob);
 
-    Json::TextBlobResourceContents output = std::move(resourceTransport).getContent();
+    Data::TextBlobResourceContents output = std::move(resourceTransport).getContent();
 
     ASSERT_EQ(1, std::size(output));
     EXPECT_EQ("application/octet-stream"sv, output[0].mimeType);
@@ -90,10 +90,10 @@ TEST(ServerTransportTest, ResourceOneStreamText)
     SimpleServerResourceTransport        resourceTransport;
 
 
-    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Json::ResourceContentType::Text);
+    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Text);
     stream << "Some Text\n";
 
-    Json::TextBlobResourceContents output = std::move(resourceTransport).getContent();
+    Data::TextBlobResourceContents output = std::move(resourceTransport).getContent();
 
     ASSERT_EQ(1, std::size(output));
     EXPECT_EQ("Some Text\n", output[0].text.value());
@@ -104,10 +104,10 @@ TEST(ServerTransportTest, ResourceOneStreamBlob)
     SimpleServerResourceTransport        resourceTransport;
 
 
-    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Json::ResourceContentType::Blob);
+    std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Blob);
     stream << "Some Text\n";
 
-    Json::TextBlobResourceContents output = std::move(resourceTransport).getContent();
+    Data::TextBlobResourceContents output = std::move(resourceTransport).getContent();
 
     ASSERT_EQ(1, std::size(output));
     EXPECT_EQ("U29tZSBUZXh0Cg==", output[0].blob.value());
@@ -118,12 +118,12 @@ TEST(ServerTransportTest, ResourceTwoStream)
     SimpleServerResourceTransport        resourceTransport;
 
 
-    std::ostream& stream1 = resourceTransport.getOutput("http://path1"sv, Json::ResourceContentType::Text);
+    std::ostream& stream1 = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Text);
     stream1 << "Some Text For Line 1\n";
-    std::ostream& stream2 = resourceTransport.getOutput("http://path2"sv, Json::ResourceContentType::Blob);
+    std::ostream& stream2 = resourceTransport.getOutput("http://path2"sv, Data::ResourceContentType::Blob);
     stream2 << "Some BLOB For Line 2\n";
 
-    Json::TextBlobResourceContents output = std::move(resourceTransport).getContent();
+    Data::TextBlobResourceContents output = std::move(resourceTransport).getContent();
 
     ASSERT_EQ(2, std::size(output));
     EXPECT_EQ("Some Text For Line 1\n", output[0].text.value());
@@ -134,7 +134,7 @@ TEST(ServerTransportTest, ToolConstruct)
 {
     std::stringstream                   io;
     Transport                           transport{io, io};
-    ActionTransport<Json::ToolCall>     actionTransport{transport, 1};
+    ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
     ServerToolTransport                 toolTransport{actionTransport};
 }
 
@@ -142,39 +142,39 @@ TEST(ServerTransportTest, ToolOK)
 {
     std::stringstream                   io;
     Transport                           transport{io, io};
-    ActionTransport<Json::ToolCall>     actionTransport{transport, 1};
+    ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
     ServerToolTransport                 toolTransport{actionTransport};
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
 }
 
 TEST(ServerTransportTest, ToolNotOK)
 {
     std::stringstream                   io;
     Transport                           transport{io, io};
-    ActionTransport<Json::ToolCall>     actionTransport{transport, 1};
+    ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
     ServerToolTransport                 toolTransport{actionTransport};
 
     toolTransport.sendStructuredData(12);
 
-    EXPECT_FALSE(toolTransport.isOk());
+    EXPECT_TRUE(toolTransport.replyAreadySent());
 }
 
 TEST(ServerTransportTest, ToolContentToOutput)
 {
     std::stringstream                   io;
     Transport                           transport{io, io};
-    ActionTransport<Json::ToolCall>     actionTransport{transport, 1};
+    ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
     ServerToolTransport                 toolTransport{actionTransport};
 
-    toolTransport.sendContent(Json::TextContent{"Hi There 1"});
-    toolTransport.sendContent(Json::TextContent{"Hi There 2"});
-    toolTransport.sendContent(Json::TextContent{"Hi There 3"});
-    toolTransport.sendContent(Json::TextContent{"Hi There 4"});
+    toolTransport.sendContent(Data::TextContent{"Hi There 1"});
+    toolTransport.sendContent(Data::TextContent{"Hi There 2"});
+    toolTransport.sendContent(Data::TextContent{"Hi There 3"});
+    toolTransport.sendContent(Data::TextContent{"Hi There 4"});
 
-    EXPECT_TRUE(toolTransport.isOk());
-    Json::ContentBlocks  output1 = std::move(toolTransport).getContent();
-    Json::ContentBlocks  output2 = std::move(toolTransport).getContent();
+    EXPECT_FALSE(toolTransport.replyAreadySent());
+    Data::ContentBlocks  output1 = std::move(toolTransport).getContent();
+    Data::ContentBlocks  output2 = std::move(toolTransport).getContent();
     ASSERT_EQ(4, output1.size());
     ASSERT_EQ(0, output2.size());
 }
@@ -183,85 +183,85 @@ TEST(ServerTransportTest, ToolContentText)
 {
     std::stringstream                   io;
     Transport                           transport{io, io};
-    ActionTransport<Json::ToolCall>     actionTransport{transport, 1};
+    ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
     ServerToolTransport                 toolTransport{actionTransport};
 
-    toolTransport.sendContent(Json::TextContent{"Hi There 1"});
+    toolTransport.sendContent(Data::TextContent{"Hi There 1"});
 
-    EXPECT_TRUE(toolTransport.isOk());
-    Json::ContentBlocks  output = std::move(toolTransport).getContent();
+    EXPECT_FALSE(toolTransport.replyAreadySent());
+    Data::ContentBlocks  output = std::move(toolTransport).getContent();
     ASSERT_EQ(1, output.size());
-    EXPECT_TRUE(std::holds_alternative<Json::TextContent>(output[0]));
+    EXPECT_TRUE(std::holds_alternative<Data::TextContent>(output[0]));
 }
 
 TEST(ServerTransportTest, ToolContentImage)
 {
     std::stringstream                   io;
     Transport                           transport{io, io};
-    ActionTransport<Json::ToolCall>     actionTransport{transport, 1};
+    ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
     ServerToolTransport                 toolTransport{actionTransport};
 
-    toolTransport.sendContent(Json::ImageContent{"Image Data", "image/jpg"});
+    toolTransport.sendContent(Data::ImageContent{"Image Data", "image/jpg"});
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
 
-    EXPECT_TRUE(toolTransport.isOk());
-    Json::ContentBlocks  output = std::move(toolTransport).getContent();
+    EXPECT_FALSE(toolTransport.replyAreadySent());
+    Data::ContentBlocks  output = std::move(toolTransport).getContent();
     ASSERT_EQ(1, output.size());
-    EXPECT_TRUE(std::holds_alternative<Json::ImageContent>(output[0]));
+    EXPECT_TRUE(std::holds_alternative<Data::ImageContent>(output[0]));
 }
 
 TEST(ServerTransportTest, ToolContentAudio)
 {
     std::stringstream                   io;
     Transport                           transport{io, io};
-    ActionTransport<Json::ToolCall>     actionTransport{transport, 1};
+    ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
     ServerToolTransport                 toolTransport{actionTransport};
 
-    toolTransport.sendContent(Json::AudioContent{"Audio Data", "audio/sound"});
+    toolTransport.sendContent(Data::AudioContent{"Audio Data", "audio/sound"});
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
 
-    EXPECT_TRUE(toolTransport.isOk());
-    Json::ContentBlocks  output = std::move(toolTransport).getContent();
+    EXPECT_FALSE(toolTransport.replyAreadySent());
+    Data::ContentBlocks  output = std::move(toolTransport).getContent();
     ASSERT_EQ(1, output.size());
-    EXPECT_TRUE(std::holds_alternative<Json::AudioContent>(output[0]));
+    EXPECT_TRUE(std::holds_alternative<Data::AudioContent>(output[0]));
 }
 
 TEST(ServerTransportTest, ToolContentResourceLink)
 {
     std::stringstream                   io;
     Transport                           transport{io, io};
-    ActionTransport<Json::ToolCall>     actionTransport{transport, 1};
+    ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
     ServerToolTransport                 toolTransport{actionTransport};
 
-    toolTransport.sendContent(Json::ResourceLink{{}, "Resource Data", "Resource Title", "ResourceURI", "Resource that I am testing", "resource/mime"});
+    toolTransport.sendContent(Data::ResourceLink{{}, "Resource Data", "Resource Title", "ResourceURI", "Resource that I am testing", "resource/mime"});
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
 
-    EXPECT_TRUE(toolTransport.isOk());
-    Json::ContentBlocks  output = std::move(toolTransport).getContent();
+    EXPECT_FALSE(toolTransport.replyAreadySent());
+    Data::ContentBlocks  output = std::move(toolTransport).getContent();
     ASSERT_EQ(1, output.size());
-    EXPECT_TRUE(std::holds_alternative<Json::ResourceLink>(output[0]));
+    EXPECT_TRUE(std::holds_alternative<Data::ResourceLink>(output[0]));
 }
 
 TEST(ServerTransportTest, ToolContentEmpededResource)
 {
     std::stringstream                   io;
     Transport                           transport{io, io};
-    ActionTransport<Json::ToolCall>     actionTransport{transport, 1};
+    ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
     ServerToolTransport                 toolTransport{actionTransport};
 
-    toolTransport.sendContent(Json::EmbeddedResource{Json::TextBlobResourceContent{"URI://text", "Mime/text", {}, "Text", {}}});
-    toolTransport.sendContent(Json::EmbeddedResource{Json::TextBlobResourceContent{"URI://blob", "Mime/blob", {}, {}, "Text"}});
+    toolTransport.sendContent(Data::EmbeddedResource{Data::TextBlobResourceContent{"URI://text", "Mime/text", {}, "Text", {}}});
+    toolTransport.sendContent(Data::EmbeddedResource{Data::TextBlobResourceContent{"URI://blob", "Mime/blob", {}, {}, "Text"}});
 
-    EXPECT_TRUE(toolTransport.isOk());
+    EXPECT_FALSE(toolTransport.replyAreadySent());
 
-    EXPECT_TRUE(toolTransport.isOk());
-    Json::ContentBlocks  output = std::move(toolTransport).getContent();
+    EXPECT_FALSE(toolTransport.replyAreadySent());
+    Data::ContentBlocks  output = std::move(toolTransport).getContent();
     ASSERT_EQ(2, output.size());
-    EXPECT_TRUE(std::holds_alternative<Json::EmbeddedResource>(output[0]));
-    EXPECT_TRUE(std::holds_alternative<Json::EmbeddedResource>(output[1]));
+    EXPECT_TRUE(std::holds_alternative<Data::EmbeddedResource>(output[0]));
+    EXPECT_TRUE(std::holds_alternative<Data::EmbeddedResource>(output[1]));
 }
 
 struct TestDataSubBlock
@@ -283,7 +283,7 @@ TEST(ServerTransportTest, ToolStructuredData)
 {
     std::stringstream                   io;
     Transport                           transport{io, io};
-    ActionTransport<Json::ToolCall>     actionTransport{transport, 1};
+    ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
     ServerToolTransport                 toolTransport{actionTransport};
 
     toolTransport.sendStructuredData(TestDataBlock{"Block", 15, {1,33}});
@@ -312,15 +312,15 @@ TEST(ServerTransportTest, ToolStructuredData)
 #if 0
 class ServerToolTransport
 {
-    ActionTransport<Json::ToolCall>&    transport;
-    Json::ContentBlocks                 content;
+    ActionTransport<Data::ToolCall>&    transport;
+    Data::ContentBlocks                 content;
     public:
-        Json::ContentBlocks getContent() &&
+        Data::ContentBlocks getContent() &&
         {
             return std::move(content);
         }
 
-        void sendContent(Json::ContentBlock&& data)
+        void sendContent(Data::ContentBlock&& data)
         {
             content.emplace_back(std::move(data));
         }
@@ -331,11 +331,11 @@ class ServerToolTransport
             std::stringstream  content;
             content << ThorsAnvil::Serialize::jsonExporter(data);
 
-            transport.sendResponse(Json::CallToolResult<T>
+            transport.sendResponse(Data::CallToolResult<T>
             {
                 ._meta              = {},
-                .resultType         = Json::ResultType::complete,
-                .content            = {Json::TextContent{std::move(content).str(), {}, {}}},
+                .resultType         = Data::ResultType::complete,
+                .content            = {Data::TextContent{std::move(content).str(), {}, {}}},
                 .structuredContent  = std::move(data),
                 .isError            = {}
             });

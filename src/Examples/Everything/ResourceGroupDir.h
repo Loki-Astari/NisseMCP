@@ -1,8 +1,10 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_GROUP_DIR_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_GROUP_DIR_H
 
-#include "NisseMCP/Server.h"
 #include "ResourceFile.h"
+
+#include <string>
+#include <string_view>
 #include <map>
 
 namespace MCP = ThorsAnvil::Nisse::MCP;

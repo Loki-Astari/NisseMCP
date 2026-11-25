@@ -1,9 +1,13 @@
 #include "ToolEcho.h"
-
-#include "NisseMCP/JsonTool.h"
+#include "NisseMCP/NisseMCPConfig.h"
+#include "NisseMCP/PODValue.h"
 #include "ServerIcons.h"
 #include "Utility.h"
-#include "NisseMCP/JsonContent.h"
+
+#include "NisseMCP/Schema.h"
+
+#include <string>
+#include <variant>
 
 namespace MCP = ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
@@ -22,17 +26,11 @@ ToolEcho::ToolEcho()
         .idempotentHint = true,
         .openWorldHint = false,
     };
-    inputSchema =
-    {
-        .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Json::Object,
-    };
-    inputSchema.properties["message"] = {.type = MCP::Json::String};
+    inputSchema = MCP::Schema{}
+                    .addProperty(MCP::Zod{"message", MCP::Data::PODType::String});
 }
 
-void ToolEcho::call(MCP::ServerToolTransport& toolTransport, MCP::Json::MapJSONObject const& arguments) const
+void ToolEcho::call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
 {
-    std::string message = getOrDefaultByRef(arguments, "message", MCP::Json::JSONObject{}).getString();
-
-    toolTransport.sendContent(MCP::Json::TextContent{.text = std::format("Echo: {}", message)});
+    toolTransport.sendContent(MCP::Data::TextContent{.text = std::format("Echo: {}", values["message"])});
 }

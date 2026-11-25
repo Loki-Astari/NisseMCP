@@ -1,7 +1,9 @@
 #include "PromptCompletion.h"
 #include "ServerIcons.h"
 #include "Utility.h"
-#include "NisseMCP/JsonCommon.h"
+
+#include <string_view>
+#include <format>
 
 using namespace std::string_view_literals;
 
@@ -21,11 +23,11 @@ PromptCompletion::PromptCompletion()
                 };
 }
 
-MCP::Json::PromptMessages PromptCompletion::execute(MCP::Json::ArgumentValues const& arguments) const
+MCP::Data::PromptMessages PromptCompletion::execute(MCP::Data::ArgumentValues const& arguments) const
 {
     std::string_view department = getOrDefault(arguments, "department", ""sv);
     std::string_view name = getOrDefault(arguments, "name", ""sv);
     return {
-                {MCP::Json::Role::user, MCP::Json::TextContent{.text = std::format("Please promote {} to the head of the {} team", name, department)}}
+                {MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("Please promote {} to the head of the {} team", name, department)}}
            };
 }

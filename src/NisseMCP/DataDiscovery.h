@@ -2,12 +2,13 @@
 #define THORSANVIL_NISSE_MCP_JSON_DISCOVERY_H
 
 #include "NisseMCPConfig.h"
-#include "JsonCommon.h"
-#include "ThorSerialize/SerUtil.h"
-#include "ThorSerialize/Traits.h"
-#include <string>
+#include "DataCommon.h"
 
-namespace ThorsAnvil::Nisse::MCP::Json
+#include "ThorSerialize/Traits.h"
+
+#include <optional>
+
+namespace ThorsAnvil::Nisse::MCP::Data
 {
 
 struct Capability
@@ -37,25 +38,25 @@ struct ServerCapabilities
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#discoverresult
 struct DiscoverResult
 {
-    ResultType                  resultType;
+    ResultType                  resultType          = ResultType::complete;
     CRefVersions                supportedVersions;
     ServerCapabilities          capabilities;
     OptResultMetaObject         _meta;
     OptStringView               instructions;
-    long                        ttlMs;
+    long                        ttlMs               = 60'000;
     CacheScope                  cacheScope;
     //  TODO [key: string]: unknown;
 };
 struct DiscoverResultDecode
 {
     // Variant used on the client end to decode the result.
-    ResultType                  resultType;
+    ResultType                  resultType          = ResultType::complete;
     Versions                    supportedVersions;
     ServerCapabilities          capabilities;
     OptResultMetaObject         _meta;
     OptString                   instructions;
-    long                        ttlMs;
-    CacheScope                  cacheScope;
+    long                        ttlMs               = 60'000;
+    CacheScope                  cacheScope          = CacheScope::Public;
     //  TODO [key: string]: unknown;
 };
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#requestparams
@@ -64,23 +65,13 @@ struct RequestParams
     RequestMetaObject           _meta;
 };
 
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#server%2Fdiscover
-struct DiscoverRequest
-{
-    static std::string const method;
-    using Request           = RequestParams;
-    using Response          = DiscoverResult;
-    using ClientResponse    = DiscoverResultDecode;
-};
-
-
 }
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Capability,          listChanged);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::CapabilityResource,  subscribe, listChanged);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ServerCapabilities,  prompts, tools, resources);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestParams,       _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::DiscoverResult,      resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::DiscoverResultDecode,resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Capability,          listChanged);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CapabilityResource,  subscribe, listChanged);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ServerCapabilities,  prompts, tools, resources);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::RequestParams,       _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::DiscoverResult,      resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::DiscoverResultDecode,resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
 
 #endif

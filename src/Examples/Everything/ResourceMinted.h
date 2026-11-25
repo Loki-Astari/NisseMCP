@@ -3,6 +3,12 @@
 
 #include "NisseMCP/Server.h"
 
+#include <string>
+#include <string_view>
+#include <map>
+#include <list>
+#include <chrono>
+
 namespace MCP = ThorsAnvil::Nisse::MCP;
 
 
@@ -31,7 +37,7 @@ class MintedData
     public:
         MintedResource const& getResource(std::string const& uri);
         void clearMintedResources();
-        ThorsAnvil::Nisse::MCP::Json::ResourceLink  mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob);
+        ThorsAnvil::Nisse::MCP::Data::ResourceLink  mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob);
 
     private:
         void sweep(Time now);
@@ -45,7 +51,7 @@ class ResourceMinted: public MCP::ServerType::Resource
     MintedData&     mintedData;
     public:
         ResourceMinted(MintedData& mintedData);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::TemplateValueMap const& val) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const& val) const override;
 };
 
 #endif

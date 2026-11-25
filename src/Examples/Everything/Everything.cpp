@@ -1,5 +1,5 @@
-#include "NisseMCP/Server.h"
 #include "EverythingServer.h"
+
 #include "ThorsLogging/ThorsLogging.h"
 
 int main()

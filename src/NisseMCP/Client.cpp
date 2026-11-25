@@ -1,5 +1,9 @@
 #include "Client.h"
-#include <chrono>
+#include "ActionDiscovery.h"
+#include "ActionPrompt.h"
+#include "ActionTool.h"
+#include "ActionResource.h"
+
 #include <condition_variable>
 #include <mutex>
 
@@ -157,9 +161,9 @@ void Client::retrieveFromServer(CachedData data)
 
 void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
 {
-    transport.sendRequest<Json::DiscoverRequest>(Json::RequestParams{}, [&, followup = std::move(followup)](Json::DiscoverResultDecode&& response)
+    transport.sendRequest<Action::DiscoverRequest>(Data::RequestParams{}, [&, followup = std::move(followup)](Data::DiscoverResultDecode&& response)
     {
-        if (response.resultType != Json::ResultType::complete) {
+        if (response.resultType != Data::ResultType::complete) {
             // Error
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.
@@ -167,7 +171,7 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
             followup();
             return;
         }
-        if (response.cacheScope != Json::CacheScope::Public) {
+        if (response.cacheScope != Data::CacheScope::Public) {
             // ????
             // TODO: Handle Private context
             //       This is a future todo.
@@ -210,9 +214,9 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
 
 void Client::retrieveFromServerPromptList(std::function<void()>&& followup, OptString cursor)
 {
-    transport.sendRequest<Json::PromptList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListPromptsResultDecode&& response) mutable
+    transport.sendRequest<Action::PromptList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListPromptsResultDecode&& response) mutable
     {
-        if (response.resultType != Json::ResultType::complete) {
+        if (response.resultType != Data::ResultType::complete) {
             // Error
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.
@@ -220,7 +224,7 @@ void Client::retrieveFromServerPromptList(std::function<void()>&& followup, OptS
             followup();
             return;
         }
-        if (response.cacheScope != Json::CacheScope::Public) {
+        if (response.cacheScope != Data::CacheScope::Public) {
             // ????
             // TODO: Handle Private context
             //       This is a future todo.
@@ -239,9 +243,9 @@ void Client::retrieveFromServerPromptList(std::function<void()>&& followup, OptS
 
 void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptString cursor)
 {
-    transport.sendRequest<Json::ToolList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListToolsResultDecode&& response) mutable
+    transport.sendRequest<Action::ToolList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListToolsResultDecode&& response) mutable
     {
-        if (response.resultType != Json::ResultType::complete) {
+        if (response.resultType != Data::ResultType::complete) {
             // Error
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.
@@ -249,7 +253,7 @@ void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptStr
             followup();
             return;
         }
-        if (response.cacheScope != Json::CacheScope::Public) {
+        if (response.cacheScope != Data::CacheScope::Public) {
             // ????
             // TODO: Handle Private context
             //       This is a future todo.
@@ -268,9 +272,9 @@ void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptStr
 
 void Client::retrieveFromServerResourceList(std::function<void()>&& followup, OptString cursor)
 {
-    transport.sendRequest<Json::ResourceList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListResourcesResultDecode&& response) mutable
+    transport.sendRequest<Action::ResourceList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListResourcesResultDecode&& response) mutable
     {
-        if (response.resultType != Json::ResultType::complete) {
+        if (response.resultType != Data::ResultType::complete) {
             // Error
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.
@@ -278,7 +282,7 @@ void Client::retrieveFromServerResourceList(std::function<void()>&& followup, Op
             followup();
             return;
         }
-        if (response.cacheScope != Json::CacheScope::Public) {
+        if (response.cacheScope != Data::CacheScope::Public) {
             // ????
             // TODO: Handle Private context
             //       This is a future todo.
@@ -297,9 +301,9 @@ void Client::retrieveFromServerResourceList(std::function<void()>&& followup, Op
 
 void Client::retrieveFromServerResTemplateList(std::function<void()>&& followup, OptString cursor)
 {
-    transport.sendRequest<Json::ResourceTemplatesList>(Json::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Json::ListResourceTemplatesResultDecode&& response) mutable
+    transport.sendRequest<Action::ResourceTemplatesList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListResourceTemplatesResultDecode&& response) mutable
     {
-        if (response.resultType != Json::ResultType::complete) {
+        if (response.resultType != Data::ResultType::complete) {
             // Error
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.
@@ -307,7 +311,7 @@ void Client::retrieveFromServerResTemplateList(std::function<void()>&& followup,
             followup();
             return;
         }
-        if (response.cacheScope != Json::CacheScope::Public) {
+        if (response.cacheScope != Data::CacheScope::Public) {
             // ????
             // TODO: Handle Private context
             //       This is a future todo.

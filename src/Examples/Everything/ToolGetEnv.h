@@ -3,6 +3,10 @@
 
 #include "NisseMCP/Server.h"
 
+#include <string>
+#include <set>
+#include <map>
+
 namespace MCP = ThorsAnvil::Nisse::MCP;
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/get-env.ts
@@ -15,7 +19,7 @@ class ToolGetEnv: public MCP::ServerType::Tool
 
     public:
         ToolGetEnv();
-        virtual void call(MCP::ServerToolTransport& toolTransport, MCP::Json::MapJSONObject const& arguments) const override;
+        virtual void call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values) override;
     private:
         bool isCredentialName(std::string key) const;
         bool includeSecrets() const;

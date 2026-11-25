@@ -1,5 +1,6 @@
 #include "ResourceGroupDir.h"
 
+#include <format>
 #include <filesystem>
 
 ResourceGroupDir::ResourceGroupDir(std::string_view dirNameParam, std::string_view uriBaseParam)

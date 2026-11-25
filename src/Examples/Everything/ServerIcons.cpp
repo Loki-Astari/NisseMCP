@@ -1,7 +1,10 @@
 #include "ServerIcons.h"
-#include "PromptArgs.h"
 #include "Utility.h"
-#include "NisseMCP/JsonCommon.h"
+
+#include <string_view>
+#include <array>
+#include <format>
+#include <algorithm>
 
 using namespace std::string_view_literals;
 
@@ -10,16 +13,16 @@ std::string_view constexpr darkThemeStroke  = "#F9FAFB"sv;  /** Stroke colour of
 
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/server/icons.ts#L29C42-L36C44
-MCP::Json::Icons themedIcons(std::string_view glyph)
+MCP::Data::Icons themedIcons(std::string_view glyph)
 {
-    static constexpr std::array<std::pair<MCP::Json::Theme, std::string_view>, 2> themes
+    static constexpr std::array<std::pair<MCP::Data::Theme, std::string_view>, 2> themes
     {{
-        {MCP::Json::Theme::light, lightThemeStroke},
-        {MCP::Json::Theme::dark,  darkThemeStroke},
+        {MCP::Data::Theme::light, lightThemeStroke},
+        {MCP::Data::Theme::dark,  darkThemeStroke},
      }
     };
 
-    auto toIcon = [glyph](auto const& entry) -> MCP::Json::Icon
+    auto toIcon = [glyph](auto const& entry) -> MCP::Data::Icon
     {
         auto const& [theme, stroke] = entry;          // destructuring ([theme, stroke])
 
@@ -29,7 +32,7 @@ MCP::Json::Icons themedIcons(std::string_view glyph)
                 "{}</svg>",
                 stroke, glyph);
 
-        return MCP::Json::Icon{
+        return MCP::Data::Icon{
                                 .src      = "data:image/svg+xml;base64," + base64Encode(svg),
                                 .mimeType = "image/svg+xml",
                                 .sizes    = {{"any"}},
@@ -41,7 +44,7 @@ MCP::Json::Icons themedIcons(std::string_view glyph)
     return {view.begin(), view.end()};
 }
 
-const MCP::Json::Icons promptIcons = themedIcons(R"(<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>)");
-const MCP::Json::Icons toolIcons = themedIcons(R"(<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>)");
-const MCP::Json::Icons resourceIcons = themedIcons(R"(<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>)");
-const MCP::Json::Icons resourceTemplateIcons = themedIcons(R"(<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M10.5 11c-1 0-1 .8-1 1.5s0 1.5-1 1.5c1 0 1 .8 1 1.5s0 1.5 1 1.5"/><path d="M13.5 11c1 0 1 .8 1 1.5s0 1.5 1 1.5c-1 0-1 .8-1 1.5s0 1.5-1 1.5"/>)");
+const MCP::Data::Icons promptIcons = themedIcons(R"(<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>)");
+const MCP::Data::Icons toolIcons = themedIcons(R"(<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>)");
+const MCP::Data::Icons resourceIcons = themedIcons(R"(<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>)");
+const MCP::Data::Icons resourceTemplateIcons = themedIcons(R"(<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M10.5 11c-1 0-1 .8-1 1.5s0 1.5-1 1.5c1 0 1 .8 1 1.5s0 1.5 1 1.5"/><path d="M13.5 11c1 0 1 .8 1 1.5s0 1.5 1 1.5c-1 0-1 .8-1 1.5s0 1.5-1 1.5"/>)");

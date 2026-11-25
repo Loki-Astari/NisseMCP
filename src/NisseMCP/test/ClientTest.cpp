@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include "Client.h"
 #include "Common.h"
-#include "JsonCommon.h"
+#include "DataCommon.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
 // ThorsLogLevelSet(9);
@@ -31,9 +31,9 @@ TEST(ClientTest, ConstructNoCapabilities)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -63,9 +63,9 @@ TEST(ClientTest, ConstructPrompt)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -95,9 +95,9 @@ TEST(ClientTest, ConstructTool)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -127,9 +127,9 @@ TEST(ClientTest, ConstructResources)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -159,9 +159,9 @@ TEST(ClientTest, ConstructPromptTool)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -191,9 +191,9 @@ TEST(ClientTest, ConstructPromptResource)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -223,9 +223,9 @@ TEST(ClientTest, ConstructToolResource)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -255,9 +255,9 @@ TEST(ClientTest, ConstructAllCap)
     EXPECT_EQ(serverInfo.icons[0].mimeType, "a/a1");
     EXPECT_EQ(serverInfo.icons[1].mimeType, "b/b2");
     EXPECT_EQ(serverInfo.icons[2].mimeType, "c/c3");
-    EXPECT_EQ(serverInfo.icons[0].theme, Json::Theme::dark);
-    EXPECT_EQ(serverInfo.icons[1].theme, Json::Theme::light);
-    EXPECT_EQ(serverInfo.icons[2].theme, Json::Theme::light);
+    EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
+    EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
+    EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
     EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
@@ -319,7 +319,6 @@ TEST(ClientTest, ConstructCheckPromptInfo)
 
 TEST(ClientTest, ConstructCheckPromptInfoWithCursor)
 {
-    ThorsLogLevelSet(9);
     Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2"}).addVersion(Version::v2026_07_28).build()};
 
     auto const& prompts = client.getPrompts();
@@ -335,7 +334,6 @@ TEST(ClientTest, ConstructCheckPromptInfoWithCursor)
 
 TEST(ClientTest, ForcedCallToGetPrompts)
 {
-    ThorsLogLevelSet(9);
     Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2", "1"}).addVersion(Version::v2026_07_28).build()};
 
     auto const& prompts1 = client.getPrompts();
@@ -413,7 +411,6 @@ TEST(ClientTest, ConstructCheckResourceInfo)
 
 TEST(ClientTest, ConstructCheckResourceInfoWithCursor)
 {
-    ThorsLogLevelSet(9);
     Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true", "", "", "", "2"}).addVersion(Version::v2026_07_28).build()};
 
     auto const& resource = client.getResources();
@@ -429,7 +426,6 @@ TEST(ClientTest, ConstructCheckResourceInfoWithCursor)
 
 TEST(ClientTest, ForcedCallToGetResource)
 {
-    ThorsLogLevelSet(9);
     Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true", "", "", "", "2", "1"}).addVersion(Version::v2026_07_28).build()};
 
     auto const& resource1 = client.getResources();
@@ -443,11 +439,3 @@ TEST(ClientTest, ForcedCallToGetResource)
     ASSERT_EQ(8, resource2.size());
 }
 
-#if 0
-    {
-        "resultType":"complete",
-        "supportedVersions":['${version}'],
-        "cacheScope":"public",
-        }
-    }
-#endif

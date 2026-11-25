@@ -1,11 +1,20 @@
 #ifndef THORSANVIL_NISSE_MCP_JSON_COMMON_H
 #define THORSANVIL_NISSE_MCP_JSON_COMMON_H
 
+#include "NisseMCPConfig.h"
 #include "Common.h"
 #include "SerializableId.h"
+
 #include "ThorSerialize/Traits.h"
 
-namespace ThorsAnvil::Nisse::MCP::Json
+#include <string>
+#include <string_view>
+#include <vector>
+#include <array>
+#include <map>
+#include <optional>
+
+namespace ThorsAnvil::Nisse::MCP::Data
 {
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resulttype
@@ -113,7 +122,7 @@ struct ClientCapabilities
 struct RequestMetaObject
 {
     OptProgressToken            progressToken;
-    Version                     protocolVersion;
+    Version                     protocolVersion     = Version::v2026_07_28;
     OptImplementation           clientInfo;
     ClientCapabilities          clientCapabilities;
     OptLoggingLevel             logLevel;
@@ -177,23 +186,23 @@ struct NotificationParams
 
 }
 
-ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Json::CacheScope,                "public", "private");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::CacheScope,                "public", "private");
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Icon,                        src, mimeType, sizes, theme);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Implementation,              icons, name, title, version, description, websiteUrl);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Sampling,                    context, tools);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Elicitation,                 form, url);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ClientCapabilities,          experimental, roots, sampling, elicitation, extensions, tasks);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::RequestMetaObject,           progressToken, protocolVersion, clientInfo, clientCapabilities, logLevel);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::PaginatedRequestParams,      _meta, cursor);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::ResultMetaObject,            serverInfo);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::Annotations,                 audience, priority, lastModified);
-ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Json::TextBlobResourceContent,    uri, mimeType, text, blob, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::NotificationMetaObject,      subscriptionId);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Json::NotificationParams,          _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Icon,                        src, mimeType, sizes, theme);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Implementation,              icons, name, title, version, description, websiteUrl);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Sampling,                    context, tools);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Elicitation,                 form, url);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ClientCapabilities,          experimental, roots, sampling, elicitation, extensions, tasks);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::RequestMetaObject,           progressToken, protocolVersion, clientInfo, clientCapabilities, logLevel);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::PaginatedRequestParams,      _meta, cursor);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ResultMetaObject,            serverInfo);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Annotations,                 audience, priority, lastModified);
+ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Data::TextBlobResourceContent,    uri, mimeType, text, blob, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::NotificationMetaObject,      subscriptionId);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::NotificationParams,          _meta);
 
-ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::RequestMetaObject,        {"protocolVersion", "io.modelcontextprotocol/protocolVersion"}, {"clientInfo", "io.modelcontextprotocol/clientInfo"}, {"clientCapabilities", "io.modelcontextprotocol/clientCapabilities"}, {"logLevel", "io.modelcontextprotocol/logLevel"});
-ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::ResultMetaObject,         {"serverInfo", "io.modelcontextprotocol/serverInfo"});
-ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Json::NotificationMetaObject,   {"subscriptionId", "io.modelcontextprotocol/subscriptionId"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::RequestMetaObject,        {"protocolVersion", "io.modelcontextprotocol/protocolVersion"}, {"clientInfo", "io.modelcontextprotocol/clientInfo"}, {"clientCapabilities", "io.modelcontextprotocol/clientCapabilities"}, {"logLevel", "io.modelcontextprotocol/logLevel"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::ResultMetaObject,         {"serverInfo", "io.modelcontextprotocol/serverInfo"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::NotificationMetaObject,   {"subscriptionId", "io.modelcontextprotocol/subscriptionId"});
 
 #endif

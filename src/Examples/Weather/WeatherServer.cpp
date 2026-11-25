@@ -1,8 +1,6 @@
 #include "WeatherServer.h"
+
 #include <chrono>
-#include "NisseMCP/JsonDiscovery.h"
-#include "NisseMCP/JsonPrompt.h"
-#include "NisseMCP/Server.h"
 
 WeatherServer::WeatherServer(ThorsAnvil::Nisse::MCP::Transport& transport)
     : Server(ThorsAnvil::Nisse::MCP::ServerArgs{"Weather", "1.0.0", "This server provides weather and resource utilities."}
@@ -21,20 +19,20 @@ PlanVacationPrompt::PlanVacationPrompt()
     //icons;
     arguments   =
     {
-        ThorsAnvil::Nisse::MCP::Json::PromptArgument{.name = "destination", /*.type = "string",*/ .required = true},
-        ThorsAnvil::Nisse::MCP::Json::PromptArgument{.name = "duration",    /*.type = "number",*/ .description = "days"},
-        ThorsAnvil::Nisse::MCP::Json::PromptArgument{.name = "budget",      /*.type = "number",*/ .required = false},
-        ThorsAnvil::Nisse::MCP::Json::PromptArgument{.name = "interest",    /*.type = "array",*/  /*.items = {.type = "string"}*/}
+        ThorsAnvil::Nisse::MCP::Data::PromptArgument{.name = "destination", /*.type = "string",*/ .required = true},
+        ThorsAnvil::Nisse::MCP::Data::PromptArgument{.name = "duration",    /*.type = "number",*/ .description = "days"},
+        ThorsAnvil::Nisse::MCP::Data::PromptArgument{.name = "budget",      /*.type = "number",*/ .required = false},
+        ThorsAnvil::Nisse::MCP::Data::PromptArgument{.name = "interest",    /*.type = "array",*/  /*.items = {.type = "string"}*/}
     };
 }
 
-ThorsAnvil::Nisse::MCP::Json::PromptMessages PlanVacationPrompt::execute(ThorsAnvil::Nisse::MCP::Json::ArgumentValues const& /*arguments*/) const
+ThorsAnvil::Nisse::MCP::Data::PromptMessages PlanVacationPrompt::execute(ThorsAnvil::Nisse::MCP::Data::ArgumentValues const& /*arguments*/) const
 {
-    using ThorsAnvil::Nisse::MCP::Json::Role;
-    using ThorsAnvil::Nisse::MCP::Json::TextContent;
-    using ThorsAnvil::Nisse::MCP::Json::AudioContent;
-    using ThorsAnvil::Nisse::MCP::Json::ResourceLink;
-    using ThorsAnvil::Nisse::MCP::Json::EmbeddedResource;
+    using ThorsAnvil::Nisse::MCP::Data::Role;
+    using ThorsAnvil::Nisse::MCP::Data::TextContent;
+    using ThorsAnvil::Nisse::MCP::Data::AudioContent;
+    using ThorsAnvil::Nisse::MCP::Data::ResourceLink;
+    using ThorsAnvil::Nisse::MCP::Data::EmbeddedResource;
 
       return {
                 {.role = Role::user,      .content = TextContent{.text = "Some Text"}},

@@ -3,17 +3,14 @@
 
 #include "NisseMCPConfig.h"
 
-#include <ThorsLogging/ThorsLogging.h>
-#include <ThorSerialize/Traits.h>
-#include <ThorSerialize/SerUtil.h>
 #include <ThorSerialize/JsonThor.h>
+#include <ThorSerialize/CustomSerializer.h>
 
-#include <variant>
 #include <string>
-#include <type_traits>
-#include <any>
-#include <stdexcept>
+#include <variant>
 #include <optional>
+#include <ostream>
+#include <stdexcept>
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -38,44 +35,9 @@ struct SerializableId: public std::variant<std::string, long>
 using OptSerializableId             = std::optional<SerializableId>;
 
 
-class IdSerializer
+class IdSerializer: public ThorsAnvil::Serialize::CustomSerializer
 {
-    struct IdWriter
-    {
-        ThorsAnvil::Serialize::Serializer&          parent;
-        ThorsAnvil::Serialize::PrinterInterface&    printer;
-        template<typename T>
-        void operator()(T const& val) const
-        {
-            using Base = std::remove_cvref_t<T>;
-            using Traits = ThorsAnvil::Serialize::Traits<Base>;
-            Base const& val1 =  std::any_cast<Base>(val);
-            ThorsAnvil::Serialize::SerializerForBlock<Traits::type, Base> serializer(parent, printer, val1);
-            serializer.printMembers();
-        }
-    };
-    struct IdSizer
-    {
-        ThorsAnvil::Serialize::PrinterInterface&    printer;
-        template<typename T>
-        std::size_t operator()(T const& val) const
-        {
-            using Base = std::remove_cvref_t<T>;
-            using Traits = ThorsAnvil::Serialize::Traits<Base>;
-            return Traits::getPrintSize(printer, val, true);
-        }
-    };
     public:
-        template<typename T>
-        static std::size_t getPrintSize(ThorsAnvil::Serialize::PrinterInterface& printer, T const& object)
-        {
-            return std::visit(IdSizer{printer}, object);
-        }
-        template<typename T>
-        static void writeCustom(ThorsAnvil::Serialize::Serializer& parent, ThorsAnvil::Serialize::PrinterInterface& printer, T const& object)
-        {
-            std::visit(IdWriter{parent, printer}, object);
-        }
         template<typename T>
         static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& parser, T& object)
         {

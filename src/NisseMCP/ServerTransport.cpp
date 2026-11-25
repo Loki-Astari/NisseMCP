@@ -1,26 +1,28 @@
 #include "ServerTransport.h"
-#include "JsonCommon.h"
+#include "DataCommon.h"
+
 #include "ThorsCrypto/base64.h"
+
 #include <algorithm>
 
 using namespace ThorsAnvil::Nisse::MCP;
 
 
 // Just a convenience function for call the cirtual method.
-std::ostream& ServerResourceTransport::getOutput(std::string_view uri, Json::ResourceContentType type)
+std::ostream& ServerResourceTransport::getOutput(std::string_view uri, Data::ResourceContentType type)
 {
-    return getOutput(uri, type, Json::resourceContentTypeDefaultMimeType[type]);
+    return getOutput(uri, type, Data::resourceContentTypeDefaultMimeType[type]);
 }
 
-std::ostream& SimpleServerResourceTransport::getOutput(std::string_view uri, Json::ResourceContentType type, std::string_view mimeType)
+std::ostream& SimpleServerResourceTransport::getOutput(std::string_view uri, Data::ResourceContentType type, std::string_view mimeType)
 {
-    contents.emplace_back(Json::TextBlobResourceContent{std::string{uri}, std::string{mimeType}, {}, {}, {}});
+    contents.emplace_back(Data::TextBlobResourceContent{std::string{uri}, std::string{mimeType}, {}, {}, {}});
     auto value = streams.insert_or_assign(std::string{uri}, type);
 
     return value.first->second.output;
 }
 
-Json::TextBlobResourceContents SimpleServerResourceTransport::getContent() &&
+Data::TextBlobResourceContents SimpleServerResourceTransport::getContent() &&
 {
     for (auto& c: contents) {
         auto find = streams.find(c.uri);
@@ -28,7 +30,7 @@ Json::TextBlobResourceContents SimpleServerResourceTransport::getContent() &&
             // TODO Error
             break;
         }
-        if (find->second.type == Json::Text) {
+        if (find->second.type == Data::Text) {
             c.text = std::move(find->second.output).str();
         }
         else {

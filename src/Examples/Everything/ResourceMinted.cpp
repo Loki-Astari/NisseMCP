@@ -3,16 +3,10 @@
 #include "ServerIcons.h"
 #include "Utility.h"
 
-#include "NisseMCP/JsonPrompt.h"
-#include "NisseMCP/ServerTransport.h"
-
-#include <chrono>
-#include <cstdlib>
-#include <numeric>
-#include <string>
-#include <map>
-#include <chrono>
 #include <algorithm>
+#include <format>
+#include <stdexcept>
+#include <ostream>
 
 using namespace std::string_literals;
 
@@ -48,7 +42,7 @@ void MintedData::makeRoom(std::size_t bytes)
     }
 }
 
-ThorsAnvil::Nisse::MCP::Json::ResourceLink MintedData::mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob)
+ThorsAnvil::Nisse::MCP::Data::ResourceLink MintedData::mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob)
 {
   // One resource larger than the whole budget is refused outright, rather
   // than evicting everything else and still exceeding the budget.
@@ -95,10 +89,10 @@ ResourceMinted::ResourceMinted(MintedData& mintedData)
     description = "A resource a tool created for this client, such as gzip-file-as-resource's output. Readable for ten minutes at the URI the tool returned.";
 }
 
-void ResourceMinted::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::TemplateValueMap const& val) const
+void ResourceMinted::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const& val) const
 {
     const std::string uri = getOrDefault(val, "uri", ""s);
     MintedResource const& resource = mintedData.getResource(uri);
-    std::ostream& output = resourceTransport.getOutput(uri, MCP::Json::Blob, resource.mimeType);
+    std::ostream& output = resourceTransport.getOutput(uri, MCP::Data::Blob, resource.mimeType);
     output << resource.blob;
 }

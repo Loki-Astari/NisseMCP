@@ -5,22 +5,20 @@
 #include "SerializableId.h"
 #include "Common.h"
 #include "JsonRPC.h"
-#include "JsonCommon.h"
+#include "DataCommon.h"
+
 #include "ThorSerialize/JsonThor.h"
-#include "ThorSerialize/ParserConfig.h"
-#include "ThorSerialize/PrinterConfig.h"
-#include "ThorSerialize/Traits.h"
 #include "ThorSerialize/Logging.h"
 
-#include <iostream>
 #include <string>
 #include <string_view>
 #include <map>
-#include <atomic>
+#include <iostream>
 #include <functional>
-#include <utility>
 #include <chrono>
+#include <atomic>
 #include <mutex>
+#include <exception>
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -28,10 +26,10 @@ namespace ThorsAnvil::Nisse::MCP
 template<typename Response>
 using ResponseCB    = std::function<void(Response&&)>;
 using ResponseFunc  = std::function<void(std::string_view)>;
-using ResponseMap   = std::map<Json::RequestId, ResponseFunc>;
+using MapResponse   = std::map<Data::RequestId, ResponseFunc>;
 using ActionFunc    = std::function<void(OptSerializableId const&, std::string_view)>;
 using ErrorAction   = std::function<void(OptSerializableId const&, int)>;
-using ActionMap     = std::map<std::string, ActionFunc>;
+using MapAction     = std::map<std::string, ActionFunc>;
 
 struct LogInfo
 {
@@ -64,10 +62,18 @@ struct LogInfoInternal: public LogInfo
         {}
 };
 
+/* Used for reading LogInfoInternal from the stream */
+struct LogInfoRead
+{
+    std::string     user;
+    long            timestamp;
+};
+
 
 }
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::LogInfo,           user, timestamp);
 ThorsAnvil_ExpandTrait(ThorsAnvil::Nisse::MCP::LogInfo, ThorsAnvil::Nisse::MCP::LogInfoInternal, input, exception);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::LogInfoRead, user, timestamp);
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -81,7 +87,7 @@ class Transport
     static std::atomic<long>                        count;
 
     std::mutex          responseLock;
-    ResponseMap         responseMap;
+    MapResponse         responseMap;
     std::istream&       input;
     std::ostream&       output;
     ErrorAction         errorCB;
@@ -103,11 +109,11 @@ class Transport
         virtual ~Transport()    {}
 
         template<typename Action>
-        Json::RequestId sendRequest(typename Action::Request const& request, ResponseCB<typename Action::ClientResponse>&& action)
+        Data::RequestId sendRequest(typename Action::Request const& request, ResponseCB<typename Action::ClientResponse>&& action)
         {
             using Request = typename Action::Request;
             using Resonse = typename Action::ClientResponse;
-            Json::RequestId id = getNextId();
+            Data::RequestId id = getNextId();
             {
                 std::unique_lock    guard(responseLock);
                 responseMap[id] = [&, id, action = std::move(action)](std::string_view result)
