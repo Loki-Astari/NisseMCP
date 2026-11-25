@@ -312,7 +312,6 @@ bool ServerType::Tool::validateArray(ServerToolTransport& /*toolTransport*/, std
     return true;
 }
 
-// void ServerType::Tool::extractParm(Data::MapPODValue& values, Data::OptMapJSONObject& optArguments) const
 bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Data::MapPODValue& values) const
 {
     bool ok = true;

@@ -49,25 +49,12 @@ class PODValue
     friend class PODValueSerializer;
 
     public:
-        PODValue()               : type{PODType::Null}, value{nullptr} {}
+        PODValue();
         PODValue(PODValue const&)             = default;
-        PODValue(PODValue&& c) noexcept
-            : type{PODType::Null}
-            , value{nullptr}
-        {
-            swap(c);
-        }
-        PODValue& operator=(PODValue v) noexcept
-        {
-            swap(v);
-            return *this;
-        }
-        void swap(PODValue& other) noexcept
-        {
-            using std::swap;
-            swap(type,  other.type);
-            swap(value, other.value);
-        }
+        PODValue(PODValue&& c)          noexcept;
+        PODValue& operator=(PODValue v) noexcept;
+        void swap(PODValue& other)      noexcept;
+
         friend void swap(PODValue& lhs, PODValue& rhs)  {lhs.swap(rhs);}
 
         PODValue(std::string v)  : type{PODType::String},  value{std::move(v)} {}
@@ -76,15 +63,7 @@ class PODValue
         PODValue(long v)         : type{PODType::Integer}, value{v} {}
         PODValue(double v)       : type{PODType::Number},  value{v} {}
         PODValue(std::nullptr_t) : type{PODType::Null},    value{nullptr} {}
-        PODValue(PODSpecial specialType, JSONObject json)
-            : value{std::move(json)}
-        {
-            switch (specialType)
-            {
-                case PODSpecial::Array:  type = PODType::Array;     break;
-                case PODSpecial::Object: type = PODType::Object;    break;
-            }
-        }
+        PODValue(PODSpecial specialType, JSONObject json);
 
         PODValue& operator=(std::string v)   {type = PODType::String;    value = std::move(v);return *this;}
         PODValue& operator=(char const* v)   {type = PODType::String;    value = std::move(v);return *this;}
@@ -112,54 +91,40 @@ ThorsAnvil::Serialize::GetPrintableType_t<T>& streamableValue(T& object) {return
 class PODValueSerializer: public ThorsAnvil::Serialize::CustomSerializer
 {
     public:
-        template<typename T>
-        static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, T& object)
-        {
-            auto token = parser.getToken();
-            if ((token == ThorsAnvil::Serialize::ParserToken::MapStart) || (token == ThorsAnvil::Serialize::ParserToken::ArrayStart))
-            {
-                parser.pushBackToken(token);
-                object.type = (token == ThorsAnvil::Serialize::ParserToken::MapStart) ? PODType::Object : PODType::Array;
-
-                JSONObject  data;
-                ThorsAnvil::Serialize::DeSerializationForBlock<ThorsAnvil::Serialize::TraitType::AnyBlock, JSONObject>      block{parent, parser};
-                block.scanObject(data);
-                object.value= std::move(data);
-            }
-            else if (token == ThorsAnvil::Serialize::ParserToken::Value)
-            {
-
-                switch (parser.peekType())
-                {
-                    case ThorsAnvil::Serialize::ValueType::Bool:    {bool value;        parser.getValue(value);object.type = PODType::Boolean;   object.value = value;  break;}
-                    case ThorsAnvil::Serialize::ValueType::String:  {std::string value; parser.getValue(value);object.type = PODType::String;    object.value = value;  break;}
-                    case ThorsAnvil::Serialize::ValueType::Null:    {                 parser.ignoreDataValue();object.type = PODType::Null;      object.value = nullptr;break;}
-                    case ThorsAnvil::Serialize::ValueType::Number:
-                    {
-                        double value;
-                        parser.getValue(value);
-                        if (value == static_cast<long>(value)) {
-                            object.type = PODType::Integer;
-                            object.value = static_cast<long>(value);
-                        }
-                        else {
-                            object.type = PODType::Number;
-                            object.value = value;
-                        }
-                        break;
-                    }
-                    default:
-                        ThorsLogAndThrowDebug(std::runtime_error, "ThorsAnvil::Nisse::MCP::IdSerializer", "readCustom", "Expected integer or string for id");
-                }
-            }
-        }
+        static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, PODValue& object);
 };
 using OptPODValue = std::optional<PODValue>;
-using PODValueMap = std::map<std::string, PODValue>;
-using OptPODValueMap = std::optional<PODValueMap>;
+
+using MapPODValueStorage = std::map<std::string, PODValue>;
+class MapPODValueSerializer;
+class MapPODValue: private MapPODValueStorage
+{
+    friend class MapPODValueSerializer;
+    private:
+        static PODValue const  missedIndex;
+    public:
+        using MapPODValueStorage::insert_or_assign;
+        using MapPODValueStorage::find;
+        using MapPODValueStorage::begin;
+        using MapPODValueStorage::end;
+        using MapPODValueStorage::operator[];
+        PODValue const& operator[](std::string const& index) const;
+};
+class MapPODValueSerializer
+{
+    using Traits = ThorsAnvil::Serialize::Traits<MapPODValueStorage>;
+    static auto constexpr type = Traits::type;
+
+    public:
+        static std::size_t  getPrintSize(ThorsAnvil::Serialize::PrinterInterface& printer, MapPODValue const& object);
+        static void         writeCustom(ThorsAnvil::Serialize::Serializer& parent, ThorsAnvil::Serialize::PrinterInterface& printer, MapPODValue const& object);
+        static void         readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, MapPODValue& object);
+};
+using OptMapPODValue = std::optional<MapPODValue>;
 
 }
 
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::PODValue, ThorsAnvil::Nisse::MCP::Data::PODValueSerializer);
+ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::MapPODValue, ThorsAnvil::Nisse::MCP::Data::MapPODValueSerializer);
 
 #endif
