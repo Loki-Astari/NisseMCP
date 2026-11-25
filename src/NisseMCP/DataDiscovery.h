@@ -4,10 +4,9 @@
 #include "NisseMCPConfig.h"
 #include "DataCommon.h"
 
-#include "ThorSerialize/SerUtil.h"
 #include "ThorSerialize/Traits.h"
 
-#include <string>
+#include <optional>
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {

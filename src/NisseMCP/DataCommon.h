@@ -7,6 +7,13 @@
 
 #include "ThorSerialize/Traits.h"
 
+#include <string>
+#include <string_view>
+#include <vector>
+#include <array>
+#include <map>
+#include <optional>
+
 namespace ThorsAnvil::Nisse::MCP::Data
 {
 

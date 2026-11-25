@@ -1,6 +1,4 @@
-#include "NisseMCP/Server.h"
 #include "WeatherServer.h"
-#include "ThorsLogging/ThorsLogging.h"
 
 int main()
 {

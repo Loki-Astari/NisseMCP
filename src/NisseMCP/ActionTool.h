@@ -4,6 +4,8 @@
 #include "NisseMCPConfig.h"
 #include "DataTool.h"
 
+#include <string>
+
 namespace ThorsAnvil::Nisse::MCP::Action
 {
 

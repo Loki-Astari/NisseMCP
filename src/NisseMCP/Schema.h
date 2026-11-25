@@ -1,13 +1,11 @@
 #ifndef THORSANVIL_NISSE_MCP_SCHEMA_H
 #define THORSANVIL_NISSE_MCP_SCHEMA_H
 
+#include "NisseMCPConfig.h"
 #include "Common.h"
 #include "DataTool.h"
-#include "PODValue.h"
 
 #include <string>
-#include <vector>
-#include <initializer_list>
 
 namespace ThorsAnvil::Nisse::MCP
 {

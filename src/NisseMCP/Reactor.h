@@ -2,14 +2,12 @@
 #define THORSANVIL_NISSE_MCP_REACTOR_H
 
 #include "NisseMCPConfig.h"
-#include "Common.h"
 #include "Transport.h"
 
-#include <chrono>
-#include <string>
 #include <string_view>
+#include <chrono>
 #include <functional>
-#include <utility>
+#include <exception>
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -50,7 +48,7 @@ class ActionTransport
                 ThorsLogError("ThorsAnvil::Nisse::MCP::ActionTransport", "sendError", "Reply has already been sent to client");
                 return;
             }
-            using namespace std::literals;
+            using namespace std::string_view_literals;
             if (checkValue("error"sv)) {
                 transport.sendError(id.value(), error, className, method, message);
                 replied = true;
@@ -63,7 +61,7 @@ class ActionTransport
                 ThorsLogError("ThorsAnvil::Nisse::MCP::ActionTransport", "sendResponse", "Reply has already been sent to client");
                 return;
             }
-            using namespace std::literals;
+            using namespace std::string_view_literals;
             if (checkValue("response"sv)) {
                 transport.sendResponse(id.value(), response);
                 replied = true;

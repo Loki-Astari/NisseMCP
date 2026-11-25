@@ -6,10 +6,12 @@
 #include "DataResource.h"
 #include "Reactor.h"
 
-#include <sstream>
-#include <string_view>
 #include <string>
+#include <string_view>
 #include <map>
+#include <optional>
+#include <ostream>
+#include <sstream>
 
 namespace ThorsAnvil::Nisse::MCP
 {

@@ -10,6 +10,9 @@
 
 #include <string>
 #include <string_view>
+#include <optional>
+#include <functional>
+#include <type_traits>
 
 namespace ThorsAnvil::Nisse::MCP
 {

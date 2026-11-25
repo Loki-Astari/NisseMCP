@@ -7,13 +7,14 @@
 #include "PODValue.h"
 
 #include "ThorSerialize/Traits.h"
-#include "ThorSerialize/SerUtil.h"
-#include "ThorSerialize/JsonThor.h"
 
-#include <functional>
 #include <string>
-#include <type_traits>
-#include <variant>
+#include <vector>
+#include <map>
+#include <initializer_list>
+#include <tuple>
+#include <optional>
+#include <functional>
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {

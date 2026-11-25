@@ -5,9 +5,14 @@
 
 #include "ThorSerialize/Traits.h"
 
-#include <optional>
-#include <vector>
 #include <string>
+#include <string_view>
+#include <vector>
+#include <map>
+#include <initializer_list>
+#include <functional>
+#include <optional>
+
 #include <stdio.h>
 
 // From stdio.h
@@ -32,7 +37,7 @@ namespace ThorsAnvil::Nisse::MCP
     using OptStringView = std::optional<std::string_view>;
     using OptBool       = std::optional<bool>;
     using OptLong       = std::optional<long>;
-    using ListString = std::initializer_list<std::string>;
+    using ListString    = std::initializer_list<std::string>;
 
     using MapTemplateValue = std::map<std::string, std::string>;
 

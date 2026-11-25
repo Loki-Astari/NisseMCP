@@ -3,13 +3,12 @@
 #include "ActionDiscovery.h"
 #include "ActionResource.h"
 #include "ActionTool.h"
-#include "DataCommon.h"
 #include "JsonRPC.h"
 #include "PODValue.h"
-#include "ThorSerialize/JsonThor.h"
+
 #include "Transport.h"
-#include "ServerTransport.h"
-#include "PathChecker.h"
+
+#include "ThorSerialize/JsonThor.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;

@@ -1,10 +1,9 @@
 #include "ToolEcho.h"
-
-#include "NisseMCP/DataTool.h"
-#include "NisseMCP/PODValue.h"
 #include "ServerIcons.h"
 #include "Utility.h"
-#include "NisseMCP/DataContent.h"
+
+#include <string>
+#include <variant>
 
 namespace MCP = ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
@@ -31,7 +30,7 @@ ToolEcho::ToolEcho()
     inputSchema.properties["message"] = {.type = MCP::Data::PODType::String};
 }
 
-void ToolEcho::call(MCP::ServerToolTransport& toolTransport, MCP::Data::PODValueMap const& values)
+void ToolEcho::call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
 {
     std::string message = std::get<std::string>(getOrDefaultByRef(values, "message", MCP::Data::PODValue{""}).getValue());
 

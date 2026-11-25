@@ -1,7 +1,9 @@
 #include "PromptCompletion.h"
 #include "ServerIcons.h"
 #include "Utility.h"
-#include "NisseMCP/DataCommon.h"
+
+#include <string_view>
+#include <format>
 
 using namespace std::string_view_literals;
 

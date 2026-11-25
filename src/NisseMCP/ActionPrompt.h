@@ -4,6 +4,8 @@
 #include "NisseMCPConfig.h"
 #include "DataPrompt.h"
 
+#include <string>
+
 namespace ThorsAnvil::Nisse::MCP::Action
 {
 

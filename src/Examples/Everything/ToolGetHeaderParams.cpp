@@ -1,9 +1,12 @@
 #include "ToolGetHeaderParams.h"
 #include "ServerIcons.h"
-#include "NisseMCP/DataTool.h"
-#include "NisseMCP/DataCommon.h"
-#include "ThorSerialize/JsonThor.h"
 #include "Utility.h"
+
+#include <string>
+#include <memory>
+#include <variant>
+#include <map>
+#include <algorithm>
 
 using namespace std::string_literals;
 
@@ -77,7 +80,7 @@ struct LocalStructuredData
     MCP::Strings    repeated;
 };
 ThorsAnvil_MakeTrait(LocalStructuredData, region, regionHeader, repeated);
-void ToolGetHeaderParam::call(MCP::ServerToolTransport& toolTransport, MCP::Data::PODValueMap const& values)
+void ToolGetHeaderParam::call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
 {
     std::string region      = std::get<std::string>(getOrDefaultByRef(values, "region", MCP::Data::PODValue{""}).getValue());
     std::string repeatStr   = std::get<std::string>(getOrDefaultByRef(values, "repeat", MCP::Data::PODValue{""}).getValue());

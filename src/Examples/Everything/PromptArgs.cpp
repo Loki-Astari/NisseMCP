@@ -1,7 +1,10 @@
 #include "PromptArgs.h"
 #include "Utility.h"
 #include "ServerIcons.h"
-#include "NisseMCP/DataCommon.h"
+
+#include <string>
+#include <string_view>
+#include <format>
 
 using namespace std::string_view_literals;
 

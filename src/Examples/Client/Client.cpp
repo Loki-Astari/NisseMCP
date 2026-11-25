@@ -1,6 +1,5 @@
 #include "NisseMCP/NisseMCP.h"
 #include <string>
-#include <iostream>
 
 using ThorsAnvil::Nisse::MCP::Client;
 using ThorsAnvil::Nisse::MCP::ClientArgsBuilder;

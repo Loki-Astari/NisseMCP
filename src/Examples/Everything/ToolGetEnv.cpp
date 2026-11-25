@@ -1,11 +1,11 @@
 #include "ToolGetEnv.h"
 #include "ServerIcons.h"
-#include "ThorSerialize/PrinterConfig.h"
-#include "Utility.h"
 
-#include "NisseMCP/DataCommon.h"
-#include "NisseMCP/DataContent.h"
-#include "NisseMCP/DataTool.h"
+#include <format>
+#include <algorithm>
+#include <sstream>
+
+#include <stdlib.h>
 
 namespace MCP = ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
@@ -94,7 +94,7 @@ std::map<std::string, std::string> ToolGetEnv::maskEnv() const
     return result;
 }
 
-void ToolGetEnv::call(MCP::ServerToolTransport& toolTransport, MCP::Data::PODValueMap const& /*values*/)
+void ToolGetEnv::call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/)
 {
     std::stringstream output;
     output << ThorsAnvil::Serialize::jsonExporter(maskEnv(), ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});

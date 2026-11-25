@@ -1,6 +1,8 @@
 #include "ServerTransport.h"
 #include "DataCommon.h"
+
 #include "ThorsCrypto/base64.h"
+
 #include <algorithm>
 
 using namespace ThorsAnvil::Nisse::MCP;

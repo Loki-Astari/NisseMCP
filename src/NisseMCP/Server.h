@@ -3,20 +3,21 @@
 
 #include "NisseMCPConfig.h"
 #include "Common.h"
-#include "Reactor.h"
-#include "ActionTool.h"
-#include "DataContent.h"
 #include "DataDiscovery.h"
 #include "DataPrompt.h"
-#include "DataResource.h"
 #include "DataTool.h"
 #include "ServerTransport.h"
 #include "PathChecker.h"
 
 #include "ThorSerialize/JsonThor.h"
 
-#include <sstream>
 #include <string>
+#include <string_view>
+#include <vector>
+#include <optional>
+#include <functional>
+#include <chrono>
+#include <algorithm>
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -67,7 +68,6 @@ class Tool: public Data::Tool
         virtual void call(ServerToolTransport& toolTransport, Data::MapPODValue const& values) = 0;
         bool validateArguments(ServerToolTransport& toolTransport, Data::MapPODValue& values) const;
     private:
-        // void extractParm(Data::MapPODValue& values, Data::OptMapJSONObject& arguments) const;
         bool validateType(ServerToolTransport& toolTransport, std::string const& argumentName, Data::PODValue const& argumentValue, Data::Property const& property) const;
         bool validateNull(ServerToolTransport& toolTransport, std::string const& argumentName, Data::Property const& property) const;
         bool validateBool(ServerToolTransport& toolTransport, std::string const& argumentName, bool const& value, Data::Property const& property) const;

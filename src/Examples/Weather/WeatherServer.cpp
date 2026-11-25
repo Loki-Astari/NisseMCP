@@ -1,8 +1,6 @@
 #include "WeatherServer.h"
+
 #include <chrono>
-#include "NisseMCP/DataDiscovery.h"
-#include "NisseMCP/DataPrompt.h"
-#include "NisseMCP/Server.h"
 
 WeatherServer::WeatherServer(ThorsAnvil::Nisse::MCP::Transport& transport)
     : Server(ThorsAnvil::Nisse::MCP::ServerArgs{"Weather", "1.0.0", "This server provides weather and resource utilities."}

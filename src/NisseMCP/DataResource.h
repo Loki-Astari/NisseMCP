@@ -6,6 +6,10 @@
 
 #include "ThorSerialize/Traits.h"
 
+#include <string>
+#include <vector>
+#include <functional>
+
 namespace ThorsAnvil::Nisse::MCP::Data
 {
 

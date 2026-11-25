@@ -1,9 +1,11 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_UTILITY_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_UTILITY_H
 
-#include <map>
-#include <string>
 #include "ThorsCrypto/base64.h"
+
+#include <string>
+#include <string_view>
+#include <map>
 
 template<typename Map, typename Key, typename Default>
 Default getOrDefault(Map const& m, Key const& k, Default defaultValue)

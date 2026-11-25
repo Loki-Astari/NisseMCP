@@ -8,20 +8,17 @@
 #include "DataCommon.h"
 
 #include "ThorSerialize/JsonThor.h"
-#include "ThorSerialize/ParserConfig.h"
-#include "ThorSerialize/PrinterConfig.h"
-#include "ThorSerialize/Traits.h"
 #include "ThorSerialize/Logging.h"
 
-#include <iostream>
 #include <string>
 #include <string_view>
 #include <map>
-#include <atomic>
+#include <iostream>
 #include <functional>
-#include <utility>
 #include <chrono>
+#include <atomic>
 #include <mutex>
+#include <exception>
 
 namespace ThorsAnvil::Nisse::MCP
 {

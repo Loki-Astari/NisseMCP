@@ -1,6 +1,11 @@
 #include "PromptResource.h"
 #include "Utility.h"
-#include "NisseMCP/DataCommon.h"
+
+#include <string>
+#include <string_view>
+#include <format>
+#include <chrono>
+#include <charconv>
 
 using namespace std::string_view_literals;
 using namespace std::string_literals;

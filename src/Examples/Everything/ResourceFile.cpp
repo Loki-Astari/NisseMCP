@@ -1,10 +1,12 @@
 #include "ResourceFile.h"
 #include "ServerIcons.h"
-#include "NisseMCP/DataCommon.h"
-#include "NisseMCP/ServerTransport.h"
 
+#include <string>
+#include <string_view>
+#include <format>
 #include <cctype>
 #include <fstream>
+#include <algorithm>
 
 using namespace std::string_view_literals;
 
@@ -20,7 +22,7 @@ ResourceFile::ResourceFile(std::string_view localFileName, std::string_view exte
     icons = resourceIcons;
 }
 
-void ResourceFile::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::TemplateValueMap const&) const
+void ResourceFile::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const&) const
 {
     std::ostream& output = resourceTransport.getOutput(uri.value(), MCP::Data::Text, mimeType.value());
     std::ifstream file{fileName};

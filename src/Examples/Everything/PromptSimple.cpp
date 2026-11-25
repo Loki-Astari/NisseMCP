@@ -1,6 +1,5 @@
 #include "PromptSimple.h"
 #include "ServerIcons.h"
-#include "NisseMCP/DataCommon.h"
 
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/prompts/simple.ts

@@ -3,18 +3,14 @@
 
 #include "NisseMCPConfig.h"
 
-#include <ThorsLogging/ThorsLogging.h>
-#include <ThorSerialize/Traits.h>
-#include <ThorSerialize/SerUtil.h>
 #include <ThorSerialize/JsonThor.h>
 #include <ThorSerialize/CustomSerializer.h>
 
-#include <variant>
 #include <string>
-#include <type_traits>
-#include <any>
-#include <stdexcept>
+#include <variant>
 #include <optional>
+#include <ostream>
+#include <stdexcept>
 
 namespace ThorsAnvil::Nisse::MCP
 {
