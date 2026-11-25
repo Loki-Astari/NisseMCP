@@ -1,6 +1,8 @@
 #include "ToolGetEnv.h"
 #include "ServerIcons.h"
 
+#include "NisseMCP/Schema.h"
+
 #include <format>
 #include <algorithm>
 #include <sstream>
@@ -28,11 +30,7 @@ ToolGetEnv::ToolGetEnv()
         " unless ",
         includeSecretsVar,
         " is set to 1 or true in the server's environment.");
-    inputSchema =
-    {
-        .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::PODType::Object,
-    };
+    inputSchema = MCP::Schema{};
     icons = toolIcons;
     annotations =
     {
