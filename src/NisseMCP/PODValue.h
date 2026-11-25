@@ -14,10 +14,7 @@
 #include <optional>
 #include <variant>
 #include <type_traits>
-
-#if 0
-#include <utility>
-#endif
+#include <format>
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {
@@ -76,6 +73,20 @@ class PODValue
         template<typename T>
         T&&                  getData() &&       {return std::move(std::get<T>(value));}
     private:
+
+        friend std::ostream& operator<<(std::ostream& stream, PODValue const& data)
+        {
+            switch (data.type)
+            {
+                case PODType::String:       return stream << data.getData<std::string>();
+                case PODType::Boolean:      return stream << data.getData<bool>();
+                case PODType::Integer:      return stream << data.getData<long>();
+                case PODType::Number:       return stream << data.getData<double>();
+                case PODType::Array:        return stream << data.getData<JSONObject>().getView();
+                case PODType::Object:       return stream << data.getData<JSONObject>().getView();
+                case PODType::Null:         return stream << "null";
+            }
+        }
 };
 
 template<typename T>
@@ -131,5 +142,27 @@ inline std::string_view to_string_view(PODType type)
 }
 
 }
+
+template<>
+struct /**/ std::formatter<ThorsAnvil::Nisse::MCP::Data::PODValue, char>
+{
+    bool quoted = false;
+
+    template<class ParseContext>
+    constexpr ParseContext::iterator parse(ParseContext& ctx)
+    {
+        //throw std::runtime_error("ERORR: Trying to use std::formatter<ThorsAnvil::Nisse::MCP::Data::PODValue>::parse()");
+        return ctx.begin();
+    }
+
+    template<class FmtContext>
+    FmtContext::iterator format(ThorsAnvil::Nisse::MCP::Data::PODValue const& data, FmtContext& ctx) const
+    {
+        std::ostringstream out;
+        out << data;
+        return std::ranges::copy(std::move(out).str(), ctx.out()).out;
+    }
+};
+
 
 #endif
