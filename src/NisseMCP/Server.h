@@ -84,9 +84,16 @@ class Resource: public Data::Resource
 {
     PathChecker pathChecker;
     public:
-        Resource(std::string_view uri)
-            : pathChecker{uri}
-        {}
+        Resource(std::string_view uriValue)
+            : pathChecker{uriValue}
+        {
+            if (pathChecker.isTemplate()) {
+                uriTemplate = uriValue;
+            }
+            else {
+                uri = uriValue;
+            }
+        }
         virtual ~Resource()  {}
         virtual void getResource(ServerResourceTransport& resourceTransport, MapTemplateValue const& val) const = 0;
 
