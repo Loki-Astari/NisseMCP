@@ -103,7 +103,7 @@ class Server: public Reactor
     std::vector<ServerType::Prompt*>        prompts;
     std::vector<ServerType::Tool*>          tools;
     std::vector<ServerType::Resource*>      resources;
-    std::vector<ServerType::Resource*>   resTemplates;
+    std::vector<ServerType::Resource*>      resTemplates;
 
     public:
         Server(ServerArgs&& args, Transport& transport);
@@ -115,6 +115,7 @@ class Server: public Reactor
     private:
         template<typename R, typename T>
         static std::optional<R> buildCapability(std::vector<T*> const& data, bool updateNotify);
+        static std::optional<Data::CapabilityResource> buildCapabilityResource(std::vector<ServerType::Resource*> const& resources, std::vector<ServerType::Resource*> const& templateResources, bool updateNotify);
 
 
         template<typename Action, typename Source>

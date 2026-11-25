@@ -24,6 +24,15 @@ std::optional<R> Server::buildCapability(std::vector<T*> const& data, bool updat
         : R{.listChanged = updateNotify};
 }
 
+std::optional<Data::CapabilityResource> Server::buildCapabilityResource(std::vector<ServerType::Resource*> const& resources, std::vector<ServerType::Resource*> const& templateResources, bool updateNotify)
+{
+    auto result = buildCapability<Data::CapabilityResource>(resources, updateNotify);
+    if (result.has_value()) {
+        return result;
+    }
+    return buildCapability<Data::CapabilityResource>(templateResources, updateNotify);
+}
+
 Server::Server(ServerArgs&& inArgs, Transport& transport)
     : Reactor{transport}
     , args{std::move(inArgs)}
@@ -46,7 +55,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
             .capabilities       = {
                 .prompts = buildCapability<Data::Capability>(prompts, args.promptUpdateNotify),
                 .tools = buildCapability<Data::Capability>(tools, args.toolUpdateNotify),
-                .resources = buildCapability<Data::CapabilityResource>(resources, args.resourceUpdateNotify)
+                .resources = buildCapabilityResource(resources, resTemplates, args.resourceUpdateNotify)
             },
             ._meta              = Data::ResultMetaObject{
                 .serverInfo = Data::Implementation{
@@ -123,6 +132,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
                 tool.call(toolTransport, values);
             }
         }
+        catch (ErrorOut<LogInfoInternal> const&)    {throw;}
         catch (std::exception const& e) {toolTransport.sendContent(Data::TextContent{.text = std::format("Tool Exception: {}", e.what())}, true);}
         catch (...)                     {toolTransport.sendContent(Data::TextContent{.text = "Tool Exception: Unknown"}, true);}
 

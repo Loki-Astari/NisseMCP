@@ -65,10 +65,18 @@ struct LogInfoInternal: public LogInfo
         {}
 };
 
+/* Used for reading LogInfoInternal from the stream */
+struct LogInfoRead
+{
+    std::string     user;
+    long            timestamp;
+};
+
 
 }
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::LogInfo,           user, timestamp);
 ThorsAnvil_ExpandTrait(ThorsAnvil::Nisse::MCP::LogInfo, ThorsAnvil::Nisse::MCP::LogInfoInternal, input, exception);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::LogInfoRead, user, timestamp);
 
 namespace ThorsAnvil::Nisse::MCP
 {

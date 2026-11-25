@@ -1,17 +1,25 @@
 #include <gtest/gtest.h>
 #include "DataTool.h"
+#include "PODValue.h"
 #include "Schema.h"
 
 using namespace std::string_literals;
 using namespace ThorsAnvil::Nisse;
 
-TEST(SchemaTest, ToolGetEnvInputOriginal)
+TEST(SchemaTest, SchemaWithURLToInput)
 {
-    MCP::Data::InputSchema inputSchema =
-    {
-        .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::PODType::Object,
-    };
+    MCP::Data::InputSchema inputSchema = MCP::Schema{"https://json-schema.org/draft/2020-12/schema/456"};
+
+    EXPECT_EQ("https://json-schema.org/draft/2020-12/schema/456", inputSchema.schema);
+    EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
+    EXPECT_FALSE(inputSchema.additionalProperties.has_value());
+    EXPECT_FALSE(inputSchema.required.has_value());
+    EXPECT_TRUE(inputSchema.properties.size() == 0);
+}
+
+TEST(SchemaTest, SchemaDefaultToInput)
+{
+    MCP::Data::InputSchema inputSchema = MCP::Schema{};
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
     EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
@@ -20,15 +28,49 @@ TEST(SchemaTest, ToolGetEnvInputOriginal)
     EXPECT_TRUE(inputSchema.properties.size() == 0);
 }
 
-TEST(SchemaTest, ToolGetEnvInputSchema)
+TEST(SchemaTest, SchemaOutputTypeDoesNotAffectInputType)
 {
-    MCP::Data::InputSchema inputSchema = MCP::Schema{"https://json-schema.org/draft/2020-12/schema"};
+    MCP::Data::InputSchema inputSchema = MCP::Schema{}.setOutputType(MCP::Data::PODType::Number);
 
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
     EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
     EXPECT_FALSE(inputSchema.additionalProperties.has_value());
     EXPECT_FALSE(inputSchema.required.has_value());
     EXPECT_TRUE(inputSchema.properties.size() == 0);
+}
+
+TEST(SchemaTest, SchemaWithURLToOutput)
+{
+    MCP::Data::OutputSchema outputSchema = MCP::Schema{"https://json-schema.org/draft/2020-12/schema/897"};
+
+    EXPECT_EQ("https://json-schema.org/draft/2020-12/schema/897", outputSchema.schema);
+    EXPECT_FALSE(outputSchema.type.has_value());
+    EXPECT_FALSE(outputSchema.additionalProperties.has_value());
+    EXPECT_FALSE(outputSchema.required.has_value());
+    EXPECT_TRUE(outputSchema.properties.size() == 0);
+}
+
+TEST(SchemaTest, SchemaDefaultToOutput)
+{
+    MCP::Data::OutputSchema outputSchema = MCP::Schema{};
+
+    EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", outputSchema.schema);
+    EXPECT_FALSE(outputSchema.type.has_value());
+    EXPECT_FALSE(outputSchema.additionalProperties.has_value());
+    EXPECT_FALSE(outputSchema.required.has_value());
+    EXPECT_TRUE(outputSchema.properties.size() == 0);
+}
+
+TEST(SchemaTest, SchemaOutputTypeUsed)
+{
+    MCP::Data::OutputSchema outputSchema = MCP::Schema{}.setOutputType(MCP::Data::PODType::Number);
+
+    EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", outputSchema.schema);
+    ASSERT_TRUE(outputSchema.type.has_value());
+    EXPECT_EQ(MCP::Data::PODType::Number, outputSchema.type.value());
+    EXPECT_FALSE(outputSchema.additionalProperties.has_value());
+    EXPECT_FALSE(outputSchema.required.has_value());
+    EXPECT_TRUE(outputSchema.properties.size() == 0);
 }
 
 TEST(SchemaTest, ToolEchoInputOriginal)
@@ -346,7 +388,8 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputOriginal)
 
 TEST(SchemaTest, ToolGetHeaderParamsOutputScheam)
 {
-    MCP::Data::OutputSchema outputSchema = MCP::Schema{"https://json-schema.org/draft/2020-12/schema", MCP::Data::PODType::Object}
+    MCP::Data::OutputSchema outputSchema = MCP::Schema{"https://json-schema.org/draft/2020-12/schema"}
+                                            .setOutputType(MCP::Data::PODType::Object)
                                             .allowAdditionalProperties(false)
                                             .addProperty(MCP::Zod{"region", MCP::Data::PODType::String}.isRequired())
                                             .addProperty(MCP::Zod{"regionHeader"}

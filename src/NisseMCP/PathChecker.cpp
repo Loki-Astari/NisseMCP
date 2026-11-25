@@ -40,26 +40,8 @@ bool PathChecker::isTemplate() const
     return prefix.size() > 1;
 }
 
-void PathChecker::extractQueryStringParameters(std::string_view uriIn, std::size_t find, TemplateValueMap& valueMap) const
+bool PathChecker::match(std::string_view uri, TemplateValueMap& valueMap) const
 {
-    if (find != std::string_view::npos && (uriIn[find] == '?' || uriIn[find] == '&')) {
-        auto size = std::size(uriIn);
-        for (auto variableNameBegin = find+1; variableNameBegin != size;) {
-            auto variableNameEnd   = std::min(size, uriIn.find_first_of("=&", variableNameBegin));
-            auto valueBegin = variableNameEnd == size || uriIn[variableNameEnd] == '&' ? variableNameEnd : variableNameEnd + 1;
-            auto valueEnd   = std::min(size, uriIn.find('&', valueBegin));
-
-            valueMap[std::string{uriIn.substr(variableNameBegin, variableNameEnd - variableNameBegin)}] = std::string{uriIn.substr(valueBegin, valueEnd - valueBegin)};
-
-            variableNameBegin = std::min(size, valueEnd + 1);
-        }
-    }
-}
-
-bool PathChecker::match(std::string_view uriIn, TemplateValueMap& valueMap) const
-{
-    auto find = uriIn.find_first_of("?&#");
-    std::string_view uri = uriIn.substr(0, find);
     if (!isTemplate()) {
         // Not a template so plain match
         if (uri != prefix[0]) {
@@ -95,6 +77,5 @@ bool PathChecker::match(std::string_view uriIn, TemplateValueMap& valueMap) cons
         }
     }
 
-    extractQueryStringParameters(uriIn, find, valueMap);
     return true;
 }

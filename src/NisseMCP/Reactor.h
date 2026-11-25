@@ -120,6 +120,10 @@ class Reactor
                 {
                     func(std::move(request), localTransport);
                 }
+                catch (ErrorOut<LogInfoInternal> const& e)
+                {
+                    transport.sendError(id, e, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Application Code Exception");
+                }
                 catch (ErrorOut<ErrorMsg> const& e)
                 {
                     transport.sendError(id, e, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Application Code Exception");

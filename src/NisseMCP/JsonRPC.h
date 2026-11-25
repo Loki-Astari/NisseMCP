@@ -23,6 +23,8 @@ using Generic       = ThorsAnvil::Serialize::AnyBlock;
 using JsonId        = Data::RequestId;
 using OptJsonId     = std::optional<JsonId>;
 
+struct LogInfoRead;
+
 // Used for outgoing requests.
 template<typename Param>
 struct JsonRPCRequest
@@ -111,15 +113,15 @@ struct ErrorOut
     int                                 code;
     // TODO: Make this a string_view for outgoing. string for incoming.
     std::string                         message;
+    ErrorData                           logData;
     ErrorReturnTypeCRef                 data;
-    ErrorDataCRef                       logData;
 
     public:
-        ErrorOut(int code, std::string_view message, ErrorData const& data)
+        ErrorOut(int code, std::string_view message, ErrorData&& data)
             : code{code}
             , message{message}
-            , data{data}
-            , logData{data}
+            , logData{std::move(data)}
+            , data{logData}
         {}
 };
 template<typename ErrorData>
@@ -145,8 +147,8 @@ template<typename ErrorData = LogInfoInternal>
 struct MCPParseError: public ErrorOut<ErrorData>
 {
     public:
-        MCPParseError(ErrorData const& data)
-            : ErrorOut<ErrorData>{-32700, "Parser Error"sv, data}
+        MCPParseError(ErrorData&& data)
+            : ErrorOut<ErrorData>{-32700, "Parser Error"sv, std::move(data)}
         {}
 };
 
@@ -154,8 +156,8 @@ template<typename ErrorData = LogInfoInternal>
 struct MCPInvalidRequest: public ErrorOut<ErrorData>
 {
     public:
-        MCPInvalidRequest(ErrorData const& data)
-            : ErrorOut<ErrorData>{-32600, "Invalid Request"sv, data}
+        MCPInvalidRequest(ErrorData&& data)
+            : ErrorOut<ErrorData>{-32600, "Invalid Request"sv, std::move(data)}
         {}
 };
 
@@ -163,8 +165,8 @@ template<typename ErrorData = LogInfoInternal>
 struct MCPMethodNotFound: public ErrorOut<ErrorData>
 {
     public:
-        MCPMethodNotFound(ErrorData const& data)
-            : ErrorOut<ErrorData>{-32601, "Method not found"sv, data}
+        MCPMethodNotFound(ErrorData&& data)
+            : ErrorOut<ErrorData>{-32601, "Method not found"sv, std::move(data)}
         {}
 };
 
@@ -172,11 +174,11 @@ template<typename ErrorData = LogInfoInternal>
 struct MCPInvalidParam: public ErrorOut<ErrorData>
 {
     public:
-        MCPInvalidParam(ErrorData const& data)
-            : ErrorOut<ErrorData>{-32602, "Invalid params"sv, data}
+        MCPInvalidParam(ErrorData&& data)
+            : ErrorOut<ErrorData>{-32602, "Invalid params"sv, std::move(data)}
         {}
-        MCPInvalidParam(std::string_view errorMsg, ErrorData const& data)
-            : ErrorOut<ErrorData>{-32602, errorMsg, data}
+        MCPInvalidParam(std::string_view errorMsg, ErrorData&& data)
+            : ErrorOut<ErrorData>{-32602, errorMsg, std::move(data)}
         {}
 };
 
@@ -184,13 +186,13 @@ template<typename ErrorData = LogInfoInternal>
 struct MCPInternalError: public ErrorOut<ErrorData>
 {
     public:
-        MCPInternalError(ErrorData const& data)
-            : ErrorOut<ErrorData>{-32603, "Internal error"sv, data}
+        MCPInternalError(ErrorData&& data)
+            : ErrorOut<ErrorData>{-32603, "Internal error"sv, std::move(data)}
         {}
 };
 
 
-template<typename ErrorData = LogInfoInternal>
+template<typename ErrorData = LogInfoRead>
 struct ErrorIn
 {
     int                                 code;
@@ -198,7 +200,7 @@ struct ErrorIn
     std::optional<ErrorData>            data;
 };
 
-template<typename ErrorData = LogInfoInternal>
+template<typename ErrorData = LogInfoRead>
 struct JsonRPCErrorIn
 {
     std::string                         jsonrpc;

@@ -20,9 +20,6 @@ class PathChecker
         PathChecker(std::string_view uri);
         bool isTemplate() const;
         bool match(std::string_view uri, TemplateValueMap& valueMap) const;
-
-    private:
-        void extractQueryStringParameters(std::string_view uriIn, std::size_t find, TemplateValueMap& valueMap) const;
 };
 
 }

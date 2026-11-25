@@ -81,8 +81,8 @@ class PODValue
         {
             switch (specialType)
             {
-                case PODSpecial::Array:  type = PODType::Array;  break;
-                case PODSpecial::Object: type = PODType::Object; break;
+                case PODSpecial::Array:  type = PODType::Array;     break;
+                case PODSpecial::Object: type = PODType::Object;    break;
             }
         }
 
@@ -113,7 +113,7 @@ class PODValueSerializer: public ThorsAnvil::Serialize::CustomSerializer
 {
     public:
         template<typename T>
-        static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& parser, T& object)
+        static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, T& object)
         {
             auto token = parser.getToken();
             if ((token == ThorsAnvil::Serialize::ParserToken::MapStart) || (token == ThorsAnvil::Serialize::ParserToken::ArrayStart))
@@ -122,8 +122,7 @@ class PODValueSerializer: public ThorsAnvil::Serialize::CustomSerializer
                 object.type = (token == ThorsAnvil::Serialize::ParserToken::MapStart) ? PODType::Object : PODType::Array;
 
                 JSONObject  data;
-                ThorsAnvil::Serialize::DeSerializer                             deSerializer{parser, false};
-                ThorsAnvil::Serialize::DeSerializationForBlock<ThorsAnvil::Serialize::TraitType::AnyBlock, JSONObject>      block{deSerializer, parser};
+                ThorsAnvil::Serialize::DeSerializationForBlock<ThorsAnvil::Serialize::TraitType::AnyBlock, JSONObject>      block{parent, parser};
                 block.scanObject(data);
                 object.value= std::move(data);
             }
@@ -132,9 +131,9 @@ class PODValueSerializer: public ThorsAnvil::Serialize::CustomSerializer
 
                 switch (parser.peekType())
                 {
-                    case ThorsAnvil::Serialize::ValueType::Bool:    {bool value;        parser.getValue(value);object.type = PODType::Boolean;   object.value = value;break;}
-                    case ThorsAnvil::Serialize::ValueType::String:  {std::string value; parser.getValue(value);object.type = PODType::String;    object.value = value;break;}
-                    case ThorsAnvil::Serialize::ValueType::Null:    {                 parser.ignoreDataValue();object.type = PODType::Null;      object.value = 0L;   break;}
+                    case ThorsAnvil::Serialize::ValueType::Bool:    {bool value;        parser.getValue(value);object.type = PODType::Boolean;   object.value = value;  break;}
+                    case ThorsAnvil::Serialize::ValueType::String:  {std::string value; parser.getValue(value);object.type = PODType::String;    object.value = value;  break;}
+                    case ThorsAnvil::Serialize::ValueType::Null:    {                 parser.ignoreDataValue();object.type = PODType::Null;      object.value = nullptr;break;}
                     case ThorsAnvil::Serialize::ValueType::Number:
                     {
                         double value;

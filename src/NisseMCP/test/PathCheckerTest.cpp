@@ -151,3 +151,25 @@ TEST(PathCheckerTest, NameMatchBack)
     EXPECT_EQ("/path2/path3", values.begin()->second);
 }
 
+TEST(PathCheckerTest, InvalidTemplate)
+{
+    EXPECT_THROW(
+            PathChecker  pm{"http://path/{blob"},
+            std::runtime_error
+    );
+}
+
+TEST(PathCheckerTest, FailToMatchURI)
+{
+    PathChecker         pm{"http://path1"};
+    TemplateValueMap    values;
+    EXPECT_FALSE(pm.match("http://path10", values));
+}
+
+TEST(PathCheckerTest, FailPartialMatch)
+{
+    PathChecker         pm{"http://path1/{Bob}/path2/{Tail}"};
+    TemplateValueMap    values;
+    EXPECT_FALSE(pm.match("http://path1/XX/path3/tail", values));
+}
+

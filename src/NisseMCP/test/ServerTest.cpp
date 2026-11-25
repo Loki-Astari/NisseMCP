@@ -35,7 +35,6 @@ ThorsAnvil::Serialize::PrinterConfig  streamConfig{ThorsAnvil::Serialize::Output
 
 TEST(ServerTest, DiscoverySimpleInput)
 {
-    ThorsLogLevelSet(9);
     using Test     = Action::DiscoverRequest;
     using Request  = Test::Request;
     using Response = Test::ClientResponse;
@@ -88,7 +87,6 @@ TEST(ServerTest, DiscoverySimpleInput)
 
 TEST(ServerTest, DiscoveryMultipleSupportedVersions)
 {
-    ThorsLogLevelSet(9);
     using Test     = Action::DiscoverRequest;
     using Request  = Test::Request;
     using Response = Test::ClientResponse;
@@ -139,7 +137,6 @@ struct TestPrompt: ServerType::Prompt
 };
 TEST(ServerTest, DiscoveryWithPrompt)
 {
-    ThorsLogLevelSet(9);
     using Test     = Action::DiscoverRequest;
     using Request  = Test::Request;
     using Response = Test::ClientResponse;
@@ -184,9 +181,21 @@ struct TestResource: ServerType::Resource
             resourceTransport.getOutput("test://resource#blob", Data::ResourceContentType::Blob) << "B1";
         }
 };
+struct TestResourceTemplate: ServerType::Resource
+{
+    public:
+        TestResourceTemplate(): ServerType::Resource{"test://template/{Bob}/fork"} {}
+        virtual void getResource(ServerResourceTransport& resourceTransport, TemplateValueMap const& val) const override
+        {
+            using namespace std::string_literals;
+            auto find = val.find("Bob");
+            std::string const& bob = find == std::end(val) ? "<Not Found>"s : find->second;
+            resourceTransport.getOutput("test://template", Data::ResourceContentType::Text) << "R1 >" << bob << "<";
+            resourceTransport.getOutput("test://template#blob", Data::ResourceContentType::Blob) << "B1 >" << bob << "<";
+        }
+};
 TEST(ServerTest, DiscoveryWithResource)
 {
-    ThorsLogLevelSet(9);
     using Test     = Action::DiscoverRequest;
     using Request  = Test::Request;
     using Response = Test::ClientResponse;
@@ -199,6 +208,43 @@ TEST(ServerTest, DiscoveryWithResource)
     Transport           transport{in, out};
     Server              server{std::move(args), transport};
     TestResource        resource;
+    server.addResource(resource);
+    server.run();
+
+    // Get the JsonRPC output.
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+
+    EXPECT_TRUE(response.capabilities.resources.has_value());
+}
+
+TEST(ServerTest, DiscoveryWithResourceTemplate)
+{
+    using Test     = Action::DiscoverRequest;
+    using Request  = Test::Request;
+    using Response = Test::ClientResponse;
+
+    std::stringstream   in;
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestResourceTemplate resource;
     server.addResource(resource);
     server.run();
 
@@ -239,12 +285,22 @@ struct TestTool: ServerType::Tool
         }
         virtual void call(ServerToolTransport& toolTransport, Data::PODValueMap const& values) override
         {
-            toolTransport.sendContent(Data::TextContent{.text = "Test Text"});
+            for (auto const& v: values) {
+                switch (v.second.getType())
+                {
+                    case Data::PODType::String:     toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: String   Value: {}", v.first, v.second.getData<std::string>() )});break;
+                    case Data::PODType::Boolean:    toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Bool     Value: {}", v.first, v.second.getData<bool>())});break;
+                    case Data::PODType::Integer:    toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Int      Value: {}", v.first, v.second.getData<long>())});break;
+                    case Data::PODType::Number:     toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Number   Value: {}", v.first, v.second.getData<double>())});break;
+                    case Data::PODType::Array:      toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Array    Value: {}", v.first, v.second.getData<Data::JSONObject>().getView())});break;
+                    case Data::PODType::Object:     toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Object   Value: {}", v.first, v.second.getData<Data::JSONObject>().getView())});break;
+                    case Data::PODType::Null:       toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Null     Value: null", v.first)});
+                }
+            }
         }
 };
 TEST(ServerTest, DiscoveryWithTool)
 {
-    ThorsLogLevelSet(9);
     using Test     = Action::DiscoverRequest;
     using Request  = Test::Request;
     using Response = Test::ClientResponse;
@@ -282,7 +338,6 @@ TEST(ServerTest, DiscoveryWithTool)
 
 TEST(ServerTest, PromptList)
 {
-    ThorsLogLevelSet(9);
     using Test     = Action::PromptList;
     using Request  = Test::Request;
     using Response = Test::ClientResponse;
@@ -322,7 +377,6 @@ TEST(ServerTest, PromptList)
 }
 TEST(ServerTest, ResourceList)
 {
-    ThorsLogLevelSet(9);
     using Test     = Action::ResourceList;
     using Request  = Test::Request;
     using Response = Test::ClientResponse;
@@ -360,9 +414,47 @@ TEST(ServerTest, ResourceList)
     EXPECT_EQ(3, response.resources.size());
 }
 
+TEST(ServerTest, ResourceTemplateList)
+{
+    using Test     = Action::ResourceTemplatesList;
+    using Request  = Test::Request;
+    using Response = Test::ClientResponse;
+
+    std::stringstream   in;
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestResourceTemplate resource;
+    server.addResource(resource);
+    server.addResource(resource);
+    server.addResource(resource);
+    server.run();
+
+    // Get the JsonRPC output.
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+
+    EXPECT_EQ(3, response.resourceTemplates.size());
+}
+
 TEST(ServerTest, ToolList)
 {
-    ThorsLogLevelSet(9);
     using Test     = Action::ToolList;
     using Request  = Test::Request;
     using Response = Test::ClientResponse;
@@ -404,7 +496,6 @@ TEST(ServerTest, ToolList)
 
 TEST(ServerTest, PromptGet)
 {
-    ThorsLogLevelSet(9);
     using Test     = Action::PromptGet;
     using Request  = Test::Request;
     using Response = Test::Response;
@@ -440,9 +531,43 @@ TEST(ServerTest, PromptGet)
     EXPECT_EQ(2, response.messages.size());
 }
 
+TEST(ServerTest, PromptGetNoSuchPrompt)
+{
+    using Test     = Action::PromptGet;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "BadPrompt"}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestPrompt          prompt;
+    server.addPrompt(prompt);
+    server.run();
+
+    // Get the JsonRPC output.
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.error.has_value());
+
+    ErrorIn    response;
+    ok = false;
+    if (responseRPC.error.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    EXPECT_EQ(response.code, -32602);
+}
+
 TEST(ServerTest, ResourceRead)
 {
-    ThorsLogLevelSet(9);
     using Test     = Action::ResourceRead;
     using Request  = Test::Request;
     using Response = Test::Response;
@@ -487,9 +612,89 @@ TEST(ServerTest, ResourceRead)
     EXPECT_EQ("QjE=", response.contents[1].blob.value());
 }
 
+TEST(ServerTest, ResourceTemplateRead)
+{
+    using Test     = Action::ResourceRead;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.uri = "test://template/Martin/fork"}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestResourceTemplate resource;
+    server.addResource(resource);
+    server.run();
+
+    // Get the JsonRPC output.
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+
+    ASSERT_EQ(2, response.contents.size());
+    EXPECT_EQ("text/plain", response.contents[0].mimeType);
+    ASSERT_TRUE(response.contents[0].text.has_value());
+    ASSERT_FALSE(response.contents[0].blob.has_value());
+    EXPECT_EQ("R1 >Martin<", response.contents[0].text.value());
+
+    EXPECT_EQ("application/octet-stream", response.contents[1].mimeType);
+    ASSERT_FALSE(response.contents[1].text.has_value());
+    ASSERT_TRUE(response.contents[1].blob.has_value());
+    EXPECT_EQ("QjEgPk1hcnRpbjw=", response.contents[1].blob.value());
+}
+
+TEST(ServerTest, ResourceReadNoSuchResource)
+{
+    using Test     = Action::ResourceRead;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.uri = "http://NotARegisterdResource"}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestPrompt          prompt;
+    server.addPrompt(prompt);
+    server.run();
+
+    // Get the JsonRPC output.
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.error.has_value());
+
+    ErrorIn    response;
+    ok = false;
+    if (responseRPC.error.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    EXPECT_EQ(response.code, -32602);
+}
+
 TEST(ServerTest, ToolCall)
 {
-    ThorsLogLevelSet(9);
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
     using Response = Test::Response;
@@ -502,17 +707,21 @@ TEST(ServerTest, ToolCall)
     Data::JSONObject    object;
     object.openMap();
     object.closeMap();
+    Data::JSONObject    object1;
+    object1.openMap();
+    object1.closeMap();
 
     arguments.insert_or_assign("PropArray", Data::PODValue{Data::PODSpecial::Array, std::move(array)});
     arguments.insert_or_assign("PropString", "DataString");
     arguments.insert_or_assign("PropInteger", 5L);
+    arguments.insert_or_assign("PropNumber", 5.4);
     arguments.insert_or_assign("PropBool", true);
     arguments.insert_or_assign("PropNull", nullptr);
     arguments.insert_or_assign("PropObject", Data::PODValue{Data::PODSpecial::Object, std::move(object)});
 
-    Request     request{.name = "TestTool", .arguments = arguments};
+    // Request     request{.name = "TestTool", .arguments = arguments};
 
-    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, request}, streamConfig) << "\n";
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
 
     std::stringstream   out;
     ServerArgs          args{"test", "1.0", "we want to test"};
@@ -539,174 +748,56 @@ TEST(ServerTest, ToolCall)
     }
     ASSERT_TRUE(ok);
 
-    ASSERT_EQ(1, response.content.size());
+    ASSERT_EQ(7, response.content.size());
     ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
-    EXPECT_EQ("Test Text", std::get<Data::TextContent>(response.content[0]).text);
-}
-#if 0
-Server::Server(ServerArgs&& inArgs, Transport& transport)
-    : Reactor{transport}
-    , args{std::move(inArgs)}
-    , transport{transport}
-{
-
-bool ServerType::Tool::getBool(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    if (view == "true") {
-        return true;
-    }
-    if (view == "false") {
-        return false;
-    }
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting boolean. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[1]));
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[2]));
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[3]));
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[4]));
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[5]));
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[6]));
+    EXPECT_EQ("Prop: PropArray  Type: Array    Value: []", std::get<Data::TextContent>(response.content[0]).text);
+    EXPECT_EQ("Prop: PropBool  Type: Bool     Value: true", std::get<Data::TextContent>(response.content[1]).text);
+    EXPECT_EQ("Prop: PropInteger  Type: Int      Value: 5", std::get<Data::TextContent>(response.content[2]).text);
+    EXPECT_EQ("Prop: PropNull  Type: Null     Value: null", std::get<Data::TextContent>(response.content[3]).text);
+    EXPECT_EQ("Prop: PropNumber  Type: Number   Value: 5.4", std::get<Data::TextContent>(response.content[4]).text);
+    EXPECT_EQ("Prop: PropObject  Type: Object   Value: {}", std::get<Data::TextContent>(response.content[5]).text);
+    EXPECT_EQ("Prop: PropString  Type: String   Value: DataString", std::get<Data::TextContent>(response.content[6]).text);
 }
 
-void* ServerType::Tool::getNull(typename Data::MapJSONObject::value_type& arg) const
+TEST(ServerTest, ToolCallNoSuchTool)
 {
-    std::string_view view = arg.second.getView();
-    if (view == "null") {
-        return static_cast<void*>(nullptr);
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "NotATool"}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestPrompt          prompt;
+    server.addPrompt(prompt);
+    server.run();
+
+    // Get the JsonRPC output.
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
     }
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting null. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.error.has_value());
+
+    ErrorIn    response;
+    ok = false;
+    if (responseRPC.error.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    EXPECT_EQ(response.code, -32602);
 }
 
-std::string ServerType::Tool::getString(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    if (view.size() >= 2 && view[0] == '"' && view[view.size() - 1] == '"') {
-        return std::string{view.substr(1, view.size() - 2)};
-    }
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting string. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
 
-long ServerType::Tool::getInt(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    long result;
-    char const* viewStart = &view[0];
-    char const* viewEnd   = &view[view.size()];
-    auto [ptr, ec] = std::from_chars(viewStart, viewEnd, result);
-    if (ec == std::errc() && ptr == viewEnd) {
-        return result;
-    }
-
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting integer. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
-
-Data::JSONObject ServerType::Tool::getArray(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    if (view.size() >= 2 && view[0] == '[' && view[view.size() - 1] == ']') {
-        return std::move(arg.second);
-    }
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting array. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
-
-Data::JSONObject ServerType::Tool::getObject(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    if (view.size() >= 2 && view[0] == '{' && view[view.size() - 1] == '}') {
-        return std::move(arg.second);
-    }
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting object. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
-
-double ServerType::Tool::getNumber(typename Data::MapJSONObject::value_type& arg) const
-{
-    std::string_view view = arg.second.getView();
-    double result;
-    char const* viewStart = &view[0];
-    char const* viewEnd   = &view[view.size()];
-    auto [ptr, ec] = std::from_chars(viewStart, viewEnd, result);
-    if (ec == std::errc() && ptr == viewEnd) {
-        return result;
-    }
-
-    throw std::runtime_error(std::format("{}{}{}{}{}",
-                                            "Invalid type: Expecting double. But parameter '",
-                                            arg.first,
-                                            "' has the value >",
-                                            view,
-                                            "<"));
-}
-
-void ServerType::Tool::extractParm(Data::PODValueMap& values, Data::OptMapJSONObject& optArguments) const
-{
-    if (optArguments.has_value()) {
-
-        Data::MapJSONObject& arguments = optArguments.value();
-
-        // Pull data from the input.
-        for (auto& arg: arguments) {
-            auto find = inputSchema.properties.find(arg.first);
-            Data::PODType argType = find == std::end(inputSchema.properties) ? Data::PODType::String : find->second.type.value_or(Data::PODType::String);
-            switch (argType)
-            {
-                case Data::PODType::String:    values.insert_or_assign(arg.first, getString(arg));     break;
-                case Data::PODType::Boolean:   values.insert_or_assign(arg.first, getBool(arg));       break;
-                case Data::PODType::Integer:   values.insert_or_assign(arg.first, getInt(arg));        break;
-                case Data::PODType::Number:    values.insert_or_assign(arg.first, getNumber(arg));     break;
-                case Data::PODType::Array:     values.insert_or_assign(arg.first, getArray(arg));      break;
-                case Data::PODType::Object:    values.insert_or_assign(arg.first, getObject(arg));     break;
-                case Data::PODType::Null:      values.insert_or_assign(arg.first, getNull(arg));       break;
-            }
-        }
-    }
-
-    // check required parameters.
-    if (inputSchema.required.has_value()) {
-        std::string missing;
-        std::string sep;
-        for (auto const& required: inputSchema.required.value()) {
-            auto find = values.find(required);
-            if (find == std::end(values)) {
-                missing += sep + required;
-                sep = ", ";
-            }
-        }
-        if (!missing.empty()) {
-            // TODO: missing required parameter.
-            throw std::runtime_error("Missing parameter(s): "s + missing);
-        }
-    }
-
-    // provide default values for properties that are not provided.
-    for (auto const& property: inputSchema.properties) {
-        auto find = values.find(property.first);
-        if (find == std::end(values) && property.second.defaultValue.has_value()) {
-            values.insert_or_assign(property.first, property.second.defaultValue.value());
-        }
-    }
-}
-#endif

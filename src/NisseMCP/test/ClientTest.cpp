@@ -319,7 +319,6 @@ TEST(ClientTest, ConstructCheckPromptInfo)
 
 TEST(ClientTest, ConstructCheckPromptInfoWithCursor)
 {
-    ThorsLogLevelSet(9);
     Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2"}).addVersion(Version::v2026_07_28).build()};
 
     auto const& prompts = client.getPrompts();
@@ -335,7 +334,6 @@ TEST(ClientTest, ConstructCheckPromptInfoWithCursor)
 
 TEST(ClientTest, ForcedCallToGetPrompts)
 {
-    ThorsLogLevelSet(9);
     Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2", "1"}).addVersion(Version::v2026_07_28).build()};
 
     auto const& prompts1 = client.getPrompts();
@@ -413,7 +411,6 @@ TEST(ClientTest, ConstructCheckResourceInfo)
 
 TEST(ClientTest, ConstructCheckResourceInfoWithCursor)
 {
-    ThorsLogLevelSet(9);
     Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true", "", "", "", "2"}).addVersion(Version::v2026_07_28).build()};
 
     auto const& resource = client.getResources();
@@ -429,7 +426,6 @@ TEST(ClientTest, ConstructCheckResourceInfoWithCursor)
 
 TEST(ClientTest, ForcedCallToGetResource)
 {
-    ThorsLogLevelSet(9);
     Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true", "", "", "", "2", "1"}).addVersion(Version::v2026_07_28).build()};
 
     auto const& resource1 = client.getResources();
@@ -443,11 +439,3 @@ TEST(ClientTest, ForcedCallToGetResource)
     ASSERT_EQ(8, resource2.size());
 }
 
-#if 0
-    {
-        "resultType":"complete",
-        "supportedVersions":['${version}'],
-        "cacheScope":"public",
-        }
-    }
-#endif

@@ -3,6 +3,7 @@
 
 #include "Common.h"
 #include "DataTool.h"
+#include "PODValue.h"
 
 #include <string>
 #include <vector>
@@ -66,14 +67,11 @@ class Schema
     Strings                 required;
     Data::Properties        properties;
     public:
-        Schema(std::string s, Data::OptPODType type);
         Schema(std::string s);
-        Schema(Data::PODType type);
         Schema();
-        // Schema&     schema(std::string s, Data::OptPODType type = {});
-        // Schema&     schema(Data::PODType type);
-        Schema&     allowAdditionalProperties(bool v);
-        Schema&     addProperty(Zod&& z);
+        Schema&&     allowAdditionalProperties(bool v)       &&;
+        Schema&&     addProperty(Zod&& z)                    &&;
+        Schema&&     setOutputType(Data::PODType type)       &&;
 
         operator Data::InputSchema() const;
         operator Data::OutputSchema() const;
