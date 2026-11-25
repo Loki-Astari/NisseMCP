@@ -27,19 +27,19 @@ ToolGetHeaderParam::ToolGetHeaderParam()
     inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Type::Object,
+        .type = MCP::Data::PODType::Object,
         .required = {{"region"}},
         .additionalProperties = false,
     };
     inputSchema.properties["region"] =
     {
-        .type = MCP::Data::Type::String,
+        .type = MCP::Data::PODType::String,
         .description = "A region name, e.g. eu-west. Mirrored into the Mcp-Param-Region HTTP header.",
         .xMCPHeader = "Region"
     };
     inputSchema.properties["repeat"] =
     {
-        .type = MCP::Data::Type::Integer,
+        .type = MCP::Data::PODType::Integer,
         .description = "How many times to repeat the region in the result (1-3)",
         .defaultValue = 1L,
         .minimum = 1,
@@ -48,23 +48,23 @@ ToolGetHeaderParam::ToolGetHeaderParam()
     outputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Type::Object,
+        .type = MCP::Data::PODType::Object,
         .required = {{"region", "regionHeader", "repeated"}},
         .additionalProperties = false,
     };
     outputSchema->properties["region"] =
     {
-        .type = MCP::Data::Type::String,
+        .type = MCP::Data::PODType::String,
     };
     outputSchema->properties["regionHeader"] =
     {
         .description = "The Mcp-Param-Region header the request carried, if any",
-        .anyOf = {{{ .type = MCP::Data::Type::String}, { .type = MCP::Data::Type::Null }}},
+        .anyOf = {{{ .type = MCP::Data::PODType::String}, { .type = MCP::Data::PODType::Null }}},
     };
     outputSchema->properties["repeated"] =
     {
-        .type   = MCP::Data::Type::Array,
-        .items   = {{.type = MCP::Data::Type::String}},
+        .type   = MCP::Data::PODType::Array,
+        .items   = {{.type = MCP::Data::PODType::String}},
     };
 }
 

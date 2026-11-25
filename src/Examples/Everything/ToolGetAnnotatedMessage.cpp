@@ -26,17 +26,17 @@ ToolGetAnnotatedMessage::ToolGetAnnotatedMessage()
     inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Type::Object,
+        .type = MCP::Data::PODType::Object,
     };
     inputSchema.properties["messageType"] =
     {
-        .type = MCP::Data::Type::String,
+        .type = MCP::Data::PODType::String,
         .description = "Type of message to demonstrate different annotation patterns",
         .enumValue = {{"error", "success", "debug"}}
     };
     inputSchema.properties["includeImage"] =
     {
-        .type = MCP::Data::Type::Boolean,
+        .type = MCP::Data::PODType::Boolean,
         .description = "Whether to include an example image",
         .defaultValue = false,
     };

@@ -31,7 +31,7 @@ ToolGetEnv::ToolGetEnv()
     inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Type::Object,
+        .type = MCP::Data::PODType::Object,
     };
     icons = toolIcons;
     annotations =

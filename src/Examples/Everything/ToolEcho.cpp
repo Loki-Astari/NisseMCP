@@ -1,6 +1,7 @@
 #include "ToolEcho.h"
 
 #include "NisseMCP/DataTool.h"
+#include "NisseMCP/PODValue.h"
 #include "ServerIcons.h"
 #include "Utility.h"
 #include "NisseMCP/DataContent.h"
@@ -25,9 +26,9 @@ ToolEcho::ToolEcho()
     inputSchema =
     {
         .schema = "https://json-schema.org/draft/2020-12/schema",
-        .type = MCP::Data::Type::Object,
+        .type = MCP::Data::PODType::Object,
     };
-    inputSchema.properties["message"] = {.type = MCP::Data::Type::String};
+    inputSchema.properties["message"] = {.type = MCP::Data::PODType::String};
 }
 
 void ToolEcho::call(MCP::ServerToolTransport& toolTransport, MCP::Data::PODValueMap const& values)
