@@ -100,7 +100,7 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     {
         // TODO: Add session info to values.
         //       Probably need to pass some info.
-        TemplateValueMapWithEnvironment    values;
+        MapTemplateValueWithEnvironment    values;
 
         auto find = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto const& res){return res->matchURL(param.uri, values);});
         if (find == std::end(resources)) {
@@ -124,8 +124,8 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
 
         ServerType::Tool&           tool = *(*find);
         ServerToolTransport         toolTransport{transport};
-        Data::PODValueMap           alternativeValues;
-        Data::PODValueMap&          values = param.arguments.has_value() ? param.arguments.value() : alternativeValues;
+        Data::MapPODValue           alternativeValues;
+        Data::MapPODValue&          values = param.arguments.has_value() ? param.arguments.value() : alternativeValues;
         try
         {
             if (tool.validateArguments(toolTransport, values)) {
@@ -312,8 +312,8 @@ bool ServerType::Tool::validateArray(ServerToolTransport& /*toolTransport*/, std
     return true;
 }
 
-// void ServerType::Tool::extractParm(Data::PODValueMap& values, Data::OptMapJSONObject& optArguments) const
-bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Data::PODValueMap& values) const
+// void ServerType::Tool::extractParm(Data::MapPODValue& values, Data::OptMapJSONObject& optArguments) const
+bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Data::MapPODValue& values) const
 {
     bool ok = true;
 

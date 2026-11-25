@@ -176,7 +176,7 @@ struct TestResource: ServerType::Resource
 {
     public:
         TestResource(): ServerType::Resource{"test://resource"} {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, TemplateValueMap const& val) const override
+        virtual void getResource(ServerResourceTransport& resourceTransport, MapTemplateValue const& val) const override
         {
             resourceTransport.getOutput("test://resource", Data::ResourceContentType::Text) << "R1";
             resourceTransport.getOutput("test://resource#blob", Data::ResourceContentType::Blob) << "B1";
@@ -186,7 +186,7 @@ struct TestResourceTemplate: ServerType::Resource
 {
     public:
         TestResourceTemplate(): ServerType::Resource{"test://template/{Bob}/fork"} {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, TemplateValueMap const& val) const override
+        virtual void getResource(ServerResourceTransport& resourceTransport, MapTemplateValue const& val) const override
         {
             using namespace std::string_literals;
             auto find = val.find("Bob");
@@ -287,7 +287,7 @@ struct TestTool: ServerType::Tool
                             .addProperty(Zod{"Small", Data::PODType::String}.maxLength(3))
                             .addProperty(Zod{"URI", Data::PODType::String}.format(Data::StringFormat::Uri));
         }
-        virtual void call(ServerToolTransport& toolTransport, Data::PODValueMap const& values) override
+        virtual void call(ServerToolTransport& toolTransport, Data::MapPODValue const& values) override
         {
             for (auto const& v: values) {
                 switch (v.second.getType())
@@ -704,7 +704,7 @@ TEST(ServerTest, ToolCall)
     using Response = Test::Response;
 
     std::stringstream   in;
-    Data::PODValueMap   arguments;
+    Data::MapPODValue   arguments;
     Data::JSONObject  array;
     array.openArray();
     array.closeArray();
@@ -853,7 +853,7 @@ TEST(ServerTest, ToolCallGetDefaultValue)
     using Response = Test::Response;
 
     std::stringstream   in;
-    Data::PODValueMap   arguments;
+    Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "DataString");     // Required parameter.
     // PropInteger will get a default value.
 
@@ -936,7 +936,7 @@ TEST(ServerTest, ToolCallParameterBadType)
     using Response = Test::Response;
 
     std::stringstream   in;
-    Data::PODValueMap   arguments;
+    Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", 32L);     // Expected String proving integer
 
     in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
@@ -977,7 +977,7 @@ TEST(ServerTest, ToolCallParameterBadAnyOf)
     using Response = Test::Response;
 
     std::stringstream   in;
-    Data::PODValueMap   arguments;
+    Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
     arguments.insert_or_assign("PropBool", 32L);              // Expected Bool or Null proving integer
 
@@ -1019,7 +1019,7 @@ TEST(ServerTest, ToolCallParameterBadEnum)
     using Response = Test::Response;
 
     std::stringstream   in;
-    Data::PODValueMap   arguments;
+    Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
     arguments.insert_or_assign("Traffic", "Blue");            // Expected value is Red/Amber/Green
 
@@ -1061,7 +1061,7 @@ TEST(ServerTest, ToolCallParameterExceedMax)
     using Response = Test::Response;
 
     std::stringstream   in;
-    Data::PODValueMap   arguments;
+    Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
     arguments.insert_or_assign("Small", "Blue");              // Expected Blue exceeds size of 3
 
@@ -1103,7 +1103,7 @@ TEST(ServerTest, ToolCallParameterInvalidURI)
     using Response = Test::Response;
 
     std::stringstream   in;
-    Data::PODValueMap   arguments;
+    Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
     arguments.insert_or_assign("URI", "http://");             // Bad URI format
 
@@ -1145,7 +1145,7 @@ TEST(ServerTest, ToolCallParameterBadMinimum)
     using Response = Test::Response;
 
     std::stringstream   in;
-    Data::PODValueMap   arguments;
+    Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
     arguments.insert_or_assign("PropInteger", 1L);            // Minimum value 4
 
@@ -1187,7 +1187,7 @@ TEST(ServerTest, ToolCallParameterBadMaximum)
     using Response = Test::Response;
 
     std::stringstream   in;
-    Data::PODValueMap   arguments;
+    Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
     arguments.insert_or_assign("PropInteger", 200L);          // Maximum value 100
 
@@ -1229,7 +1229,7 @@ TEST(ServerTest, ToolCallParameterBadMinimumNumber)
     using Response = Test::Response;
 
     std::stringstream   in;
-    Data::PODValueMap   arguments;
+    Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
     arguments.insert_or_assign("PropNumber", 1.25);           // Minimum value 5.25
 
@@ -1271,7 +1271,7 @@ TEST(ServerTest, ToolCallParameterBadMaximumNumber)
     using Response = Test::Response;
 
     std::stringstream   in;
-    Data::PODValueMap   arguments;
+    Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
     arguments.insert_or_assign("PropNumber", 256.78);         // Maximum value 255.75
 

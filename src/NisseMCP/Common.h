@@ -34,12 +34,12 @@ namespace ThorsAnvil::Nisse::MCP
     using OptLong       = std::optional<long>;
     using ListString = std::initializer_list<std::string>;
 
-    using TemplateValueMap = std::map<std::string, std::string>;
+    using MapTemplateValue = std::map<std::string, std::string>;
 
-    class TemplateValueMapWithEnvironment: public TemplateValueMap
+    class MapTemplateValueWithEnvironment: public MapTemplateValue
     {
         public:
-            TemplateValueMapWithEnvironment()
+            MapTemplateValueWithEnvironment()
             {
                 // Pull the local environment into the "Values" map.
                 for (char** loop = environ; (*loop); ++loop) {

@@ -148,7 +148,7 @@ struct CallToolRequestParams
     OptInputResponses       inputResponses;
     OptString               requestState;
     std::string             name;
-    OptPODValueMap          arguments;
+    OptMapPODValue          arguments;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresult

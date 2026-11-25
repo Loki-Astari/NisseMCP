@@ -21,7 +21,7 @@ TEST(PathCheckerTest, NameMatch)
     EXPECT_TRUE(pm.isTemplate());
 
 
-    TemplateValueMap    values;
+    MapTemplateValue    values;
     EXPECT_TRUE(pm.match("http://path1/path2/path3", values));
 
     ASSERT_EQ(1, std::size(values));
@@ -35,7 +35,7 @@ TEST(PathCheckerTest, NameMatchSuffix)
     EXPECT_TRUE(pm.isTemplate());
 
 
-    TemplateValueMap    values;
+    MapTemplateValue    values;
     EXPECT_TRUE(pm.match("http://path1/path2SUFFIX/path3", values));
 
     ASSERT_EQ(1, std::size(values));
@@ -49,7 +49,7 @@ TEST(PathCheckerTest, NameMatchPrefix)
     EXPECT_TRUE(pm.isTemplate());
 
 
-    TemplateValueMap    values;
+    MapTemplateValue    values;
     EXPECT_TRUE(pm.match("http://path1/PREFIXpath2/path3", values));
 
     ASSERT_EQ(1, std::size(values));
@@ -63,7 +63,7 @@ TEST(PathCheckerTest, NameMatchFail)
     EXPECT_TRUE(pm.isTemplate());
 
 
-    TemplateValueMap    values;
+    MapTemplateValue    values;
     EXPECT_FALSE(pm.match("http://path1A/path2/path3", values));
 
     EXPECT_EQ(0, std::size(values));
@@ -75,7 +75,7 @@ TEST(PathCheckerTest, NameMatchSuffixFail)
     EXPECT_TRUE(pm.isTemplate());
 
 
-    TemplateValueMap    values;
+    MapTemplateValue    values;
     EXPECT_FALSE(pm.match("http://path1/path2SUFFIX/path3", values));
 
     EXPECT_EQ(0, std::size(values));
@@ -87,7 +87,7 @@ TEST(PathCheckerTest, NameMatchPrefixFail)
     EXPECT_TRUE(pm.isTemplate());
 
 
-    TemplateValueMap    values;
+    MapTemplateValue    values;
     EXPECT_FALSE(pm.match("http://path1/1PREFIXpath2/path3", values));
 
     EXPECT_EQ(0, std::size(values));
@@ -99,7 +99,7 @@ TEST(PathCheckerTest, NameMatchMultiple)
     EXPECT_TRUE(pm.isTemplate());
 
 
-    TemplateValueMap    values;
+    MapTemplateValue    values;
     EXPECT_TRUE(pm.match("http://path1/path2/path3", values));
 
     ASSERT_EQ(2, std::size(values));
@@ -115,7 +115,7 @@ TEST(PathCheckerTest, NameMatchEverything)
     EXPECT_TRUE(pm.isTemplate());
 
 
-    TemplateValueMap    values;
+    MapTemplateValue    values;
     EXPECT_TRUE(pm.match("http://path1/path2/path3", values));
 
     ASSERT_EQ(1, std::size(values));
@@ -129,7 +129,7 @@ TEST(PathCheckerTest, NameMatchFront)
     EXPECT_TRUE(pm.isTemplate());
 
 
-    TemplateValueMap    values;
+    MapTemplateValue   values;
     EXPECT_TRUE(pm.match("http://path1/path2/path3", values));
 
     ASSERT_EQ(1, std::size(values));
@@ -143,7 +143,7 @@ TEST(PathCheckerTest, NameMatchBack)
     EXPECT_TRUE(pm.isTemplate());
 
 
-    TemplateValueMap    values;
+    MapTemplateValue    values;
     EXPECT_TRUE(pm.match("http://path1/path2/path3", values));
 
     ASSERT_EQ(1, std::size(values));
@@ -162,14 +162,14 @@ TEST(PathCheckerTest, InvalidTemplate)
 TEST(PathCheckerTest, FailToMatchURI)
 {
     PathChecker         pm{"http://path1"};
-    TemplateValueMap    values;
+    MapTemplateValue    values;
     EXPECT_FALSE(pm.match("http://path10", values));
 }
 
 TEST(PathCheckerTest, FailPartialMatch)
 {
     PathChecker         pm{"http://path1/{Bob}/path2/{Tail}"};
-    TemplateValueMap    values;
+    MapTemplateValue    values;
     EXPECT_FALSE(pm.match("http://path1/XX/path3/tail", values));
 }
 

@@ -29,10 +29,10 @@ namespace ThorsAnvil::Nisse::MCP
 template<typename Response>
 using ResponseCB    = std::function<void(Response&&)>;
 using ResponseFunc  = std::function<void(std::string_view)>;
-using ResponseMap   = std::map<Data::RequestId, ResponseFunc>;
+using MapResponse   = std::map<Data::RequestId, ResponseFunc>;
 using ActionFunc    = std::function<void(OptSerializableId const&, std::string_view)>;
 using ErrorAction   = std::function<void(OptSerializableId const&, int)>;
-using ActionMap     = std::map<std::string, ActionFunc>;
+using MapAction     = std::map<std::string, ActionFunc>;
 
 struct LogInfo
 {
@@ -90,7 +90,7 @@ class Transport
     static std::atomic<long>                        count;
 
     std::mutex          responseLock;
-    ResponseMap         responseMap;
+    MapResponse         responseMap;
     std::istream&       input;
     std::ostream&       output;
     ErrorAction         errorCB;

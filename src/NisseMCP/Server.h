@@ -64,10 +64,10 @@ class Tool: public Data::Tool
         static const Data::MapJSONObject    defaultArguments;
     public:
         virtual ~Tool()     {}
-        virtual void call(ServerToolTransport& toolTransport, Data::PODValueMap const& values) = 0;
-        bool validateArguments(ServerToolTransport& toolTransport, Data::PODValueMap& values) const;
+        virtual void call(ServerToolTransport& toolTransport, Data::MapPODValue const& values) = 0;
+        bool validateArguments(ServerToolTransport& toolTransport, Data::MapPODValue& values) const;
     private:
-        // void extractParm(Data::PODValueMap& values, Data::OptMapJSONObject& arguments) const;
+        // void extractParm(Data::MapPODValue& values, Data::OptMapJSONObject& arguments) const;
         bool validateType(ServerToolTransport& toolTransport, std::string const& argumentName, Data::PODValue const& argumentValue, Data::Property const& property) const;
         bool validateNull(ServerToolTransport& toolTransport, std::string const& argumentName, Data::Property const& property) const;
         bool validateBool(ServerToolTransport& toolTransport, std::string const& argumentName, bool const& value, Data::Property const& property) const;
@@ -88,10 +88,10 @@ class Resource: public Data::Resource
             : pathChecker{uri}
         {}
         virtual ~Resource()  {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, TemplateValueMap const& val) const = 0;
+        virtual void getResource(ServerResourceTransport& resourceTransport, MapTemplateValue const& val) const = 0;
 
         bool isTemplate()                                               const {return pathChecker.isTemplate();}
-        bool matchURL(std::string_view uri, TemplateValueMap& valueMap) const {return pathChecker.match(uri, valueMap);}
+        bool matchURL(std::string_view uri, MapTemplateValue& valueMap) const {return pathChecker.match(uri, valueMap);}
 };
 
 }

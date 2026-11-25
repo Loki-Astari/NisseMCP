@@ -40,7 +40,7 @@ bool PathChecker::isTemplate() const
     return prefix.size() > 1;
 }
 
-bool PathChecker::match(std::string_view uri, TemplateValueMap& valueMap) const
+bool PathChecker::match(std::string_view uri, MapTemplateValue& valueMap) const
 {
     if (!isTemplate()) {
         // Not a template so plain match
@@ -58,7 +58,7 @@ bool PathChecker::match(std::string_view uri, TemplateValueMap& valueMap) const
         }
 
         std::size_t varb = std::size(prefix[0]);
-        TemplateValueMap  result;
+        MapTemplateValue  result;
 
         for (std::size_t loop = 0; loop < std::size(variable) - 1; ++loop) {
 

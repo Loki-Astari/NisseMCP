@@ -83,7 +83,7 @@ class ActionTransport
 
 class Reactor
 {
-    ActionMap       actionMap;
+    MapAction       actionMap;
     Transport&      transport;
     bool            running;
 
