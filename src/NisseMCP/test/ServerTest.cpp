@@ -276,6 +276,7 @@ struct TestTool: ServerType::Tool
         {
             name = "TestTool";
             inputSchema = Schema{"schema://A"}
+                            .allowAdditionalProperties(false)
                             .addProperty(Zod{"PropString", Data::PODType::String}.isRequired())
                             .addProperty(Zod{"PropInteger", Data::PODType::Integer}.defaultValue(42L).minimum(4).maximum(100))
                             .addProperty(Zod{"PropNumber", Data::PODType::Number}.minimum(5).maximum(255))
@@ -1298,5 +1299,49 @@ TEST(ServerTest, ToolCallParameterBadMaximumNumber)
     ASSERT_EQ(1, response.content.size());
     ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
     EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Bad Range."));
+}
+
+TEST(ServerTest, ToolCallExtraParameterNotAllowed)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::Response;
+
+    std::stringstream   in;
+    Data::MapPODValue   arguments;
+    arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
+    arguments.insert_or_assign("InvalidArg", 256.78);         // Maximum value 255.75
+
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{.name = "TestTool", .arguments = std::move(arguments)}}, streamConfig) << "\n";
+
+    std::stringstream   out;
+    ServerArgs          args{"test", "1.0", "we want to test"};
+    Transport           transport{in, out};
+    Server              server{std::move(args), transport};
+    TestTool            tool;
+    server.addTool(tool);
+    server.run();
+
+    JsonRPCInput responseRPC;
+    bool ok = false;
+    if (out.str() >> ThorsAnvil::Serialize::jsonImporter(responseRPC)) {
+        ok = true;
+    }
+    std::cerr << "out: >" << out.str() << "<\n";
+    std::cerr << "R: >" << ThorsAnvil::Serialize::jsonExporter(responseRPC) << "\n";
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(responseRPC.result.has_value());
+
+    Response    response;
+    ok = false;
+    if (responseRPC.result.value().getView() >> ThorsAnvil::Serialize::jsonImporter(response)) {
+        ok = true;
+    }
+    ASSERT_TRUE(ok);
+    ASSERT_TRUE(response.isError.has_value());
+    EXPECT_TRUE(response.isError.value());
+    ASSERT_EQ(1, response.content.size());
+    ASSERT_TRUE(std::holds_alternative<Data::TextContent>(response.content[0]));
+    EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Extra parameter were not allowed InvalidArg"));
 }
 

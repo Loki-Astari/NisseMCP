@@ -1,4 +1,5 @@
 #include "Server.h"
+#include <type_traits>
 #include <variant>
 #include "JsonRPC.h"
 #include "PODValue.h"
@@ -191,9 +192,11 @@ void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Actio
 }
 void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport)
 {
+    static const StringViews emptyData;
+
     auto find = std::find_if(std::begin(promptCompletion), std::end(promptCompletion), [&promptRef](auto const& prompt){return promptRef.name == prompt->name;});
     if (find == std::end(promptCompletion)) {
-        transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete});
+        transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
         return;
     }
 
@@ -201,7 +204,7 @@ void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Da
     try
     {
         if (!prompt.complete(promptRef, param, transport)) {
-            transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete});
+            transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
         }
     }
     catch (std::exception const& e)
@@ -217,9 +220,11 @@ void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Da
 }
 void Server::completionCompleteRefTemp(Data::ResourceTemplateReference const& resTempRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport)
 {
+    static const StringViews emptyData;
+
     auto find = std::find_if(std::begin(resTemplCompletion), std::end(resTemplCompletion), [&resTempRef](auto const& resource){return resTempRef.uri == resource->uri;});
     if (find == std::end(resTemplCompletion)) {
-        transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete});
+        transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
         return;
     }
 
@@ -227,7 +232,7 @@ void Server::completionCompleteRefTemp(Data::ResourceTemplateReference const& re
     try
     {
         if (!resource.complete(resTempRef, param, transport)) {
-            transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete});
+            transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
         }
     }
     catch (std::exception const& e)
@@ -420,6 +425,14 @@ bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Dat
             if (find == std::end(values)) {
                 toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Missing required parameter {}", required)}, true);
                 ok = false;
+            }
+        }
+    }
+    if (!inputSchema.additionalProperties.value_or(true)) {
+        for (auto const& value: values) {
+            auto find = inputSchema.properties.find(value.first);
+            if (find == std::end(inputSchema.properties)) {
+                toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Extra parameter were not allowed {}", value.first)}, true);
             }
         }
     }

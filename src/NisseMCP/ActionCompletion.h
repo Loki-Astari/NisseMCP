@@ -14,7 +14,7 @@ struct CompletionComplete
     static std::string const method;
     using Request           = Data::CompleteRequestParams;
     using Response          = Data::CompleteResult;
-    using ClientResponse    = Data::CompleteResult;
+    using ClientResponse    = Data::CompleteResultDecode;
 };
 
 }
