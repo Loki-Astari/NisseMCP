@@ -11,16 +11,29 @@
 namespace ThorsAnvil::Nisse::MCP::Data
 {
 
-struct Capability
+struct CapabilityEmpty
 {
+    CapabilityEmpty(bool = false)
+    {}
+};
+struct CapabilityList
+{
+    CapabilityList(OptBool listChanged = {})
+        : listChanged{listChanged}
+    {}
     OptBool                     listChanged;
 };
 struct CapabilityResource
 {
-    OptBool                     subscribe;
+    CapabilityResource(OptBool listChanged = {}, OptBool subscribe = {})
+        : listChanged{listChanged}
+        , subscribe{subscribe}
+    {}
     OptBool                     listChanged;
+    OptBool                     subscribe;
 };
-using OptCapability = std::optional<Capability>;
+using OptCapabilityEmpty = std::optional<CapabilityEmpty>;
+using OptCapabilityList = std::optional<CapabilityList>;
 using OptCapabilityResource = std::optional<CapabilityResource>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#servercapabilities
@@ -29,9 +42,10 @@ struct ServerCapabilities
     // experimental?        { [key: string]: JSONObject };
     // logging?             JSONObject;
     // completions?         JSONObject;
-    OptCapability               prompts;
-    OptCapability               tools;
+    OptCapabilityList           prompts;
+    OptCapabilityList           tools;
     OptCapabilityResource       resources;
+    OptCapabilityEmpty          completions;
     // extensions?          { [key: string]: JSONObject };
 };
 
@@ -67,9 +81,10 @@ struct RequestParams
 
 }
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Capability,          listChanged);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CapabilityEmpty);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CapabilityList,      listChanged);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CapabilityResource,  subscribe, listChanged);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ServerCapabilities,  prompts, tools, resources);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ServerCapabilities,  prompts, tools, resources, completions);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::RequestParams,       _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::DiscoverResult,      resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::DiscoverResultDecode,resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);

@@ -40,6 +40,7 @@ namespace ThorsAnvil::Nisse::MCP
     using ListString    = std::initializer_list<std::string>;
 
     using MapTemplateValue = std::map<std::string, std::string>;
+    using OptMapTemplateValue = std::optional<MapTemplateValue>;
 
     class MapTemplateValueWithEnvironment: public MapTemplateValue
     {
