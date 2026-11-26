@@ -14,7 +14,7 @@ struct PromptReference
     // type: “ref/prompt”;
     std::string             name;
     OptString               title;
-    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Data::ResourceTemplateReference, ref/propt);
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Data::PromptReference, ref/prompt);
     ThorsAnvil_TypeFieldName(type);
 };
 
@@ -36,13 +36,20 @@ struct Context
 };
 using OptContext = std::optional<Context>;
 
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#completerequestparams-argument
+struct Argument
+{
+    std::string             name;
+    std::string             value;
+};
+
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#completerequestparams
 struct CompleteRequestParams
 {
     RequestMetaObject       _meta;
     CompletionReference     ref;
 
-    MapTemplateValue        argument;
+    Argument                argument;
     OptContext              context;
 };
 
@@ -65,6 +72,7 @@ struct CompleteResult
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::PromptReference,             name, title);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ResourceTemplateReference,   uri);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Argument,                    name, value);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Context,                     arguments);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompleteRequestParams,       _meta, ref, argument, context);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Completion,                  values, total, hasMore);
