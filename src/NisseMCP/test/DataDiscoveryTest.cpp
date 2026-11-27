@@ -49,9 +49,9 @@ TEST(DataDiscoveryTest, DiscoverResponse)
                                         .resultType = Data::ResultType::complete,
                                         .supportedVersions = versions,
                                         .capabilities = {
-                                            .prompts = {{ .listChanged = true }},
-                                            .tools   = {{ .listChanged = true }},
-                                            .resources={{ .subscribe = true, .listChanged = true }},
+                                            .prompts = {{true}},
+                                            .tools   = {{true}},
+                                            .resources={{true, true}},
                                         },
                                         ._meta = {{
                                             .serverInfo = Data::Implementation

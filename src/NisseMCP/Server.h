@@ -3,9 +3,11 @@
 
 #include "NisseMCPConfig.h"
 #include "Common.h"
-#include "DataDiscovery.h"
-#include "DataPrompt.h"
-#include "DataTool.h"
+#include "ActionPrompt.h"
+#include "ActionDiscovery.h"
+#include "ActionResource.h"
+#include "ActionTool.h"
+#include "ActionCompletion.h"
 #include "ServerTransport.h"
 #include "PathChecker.h"
 
@@ -58,6 +60,8 @@ class Prompt: public Data::Prompt
     public:
         virtual ~Prompt()   {}
         virtual Data::PromptMessages execute(Data::ArgumentValues const& arguments) const = 0;
+        virtual bool                 hasCompletion() const {return false;}
+        virtual bool                 complete(Data::PromptReference const&, Data::CompleteRequestParams&, ActionTransport<Action::CompletionComplete>&) {return false;}
 };
 
 class Tool: public Data::Tool
@@ -96,6 +100,8 @@ class Resource: public Data::Resource
         }
         virtual ~Resource()  {}
         virtual void getResource(ServerResourceTransport& resourceTransport, MapTemplateValue const& val) const = 0;
+        virtual bool hasCompletion() const {return false;}
+        virtual bool complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ActionTransport<Action::CompletionComplete>&)    {return false;}
 
         bool isTemplate()                                               const {return pathChecker.isTemplate();}
         bool matchURL(std::string_view uri, MapTemplateValue& valueMap) const {return pathChecker.match(uri, valueMap);}
@@ -105,12 +111,16 @@ class Resource: public Data::Resource
 
 class Server: public Reactor
 {
+    friend struct CompletionCaller;
+
     ServerArgs                              args;
     Transport&                              transport;
     std::vector<ServerType::Prompt*>        prompts;
     std::vector<ServerType::Tool*>          tools;
     std::vector<ServerType::Resource*>      resources;
     std::vector<ServerType::Resource*>      resTemplates;
+    std::vector<ServerType::Prompt*>        promptCompletion;
+    std::vector<ServerType::Resource*>      resTemplCompletion;
 
     public:
         Server(ServerArgs&& args, Transport& transport);
@@ -122,8 +132,8 @@ class Server: public Reactor
     private:
         template<typename R, typename T>
         static std::optional<R> buildCapability(std::vector<T*> const& data, bool updateNotify);
-        static std::optional<Data::CapabilityResource> buildCapabilityResource(std::vector<ServerType::Resource*> const& resources, std::vector<ServerType::Resource*> const& templateResources, bool updateNotify);
-
+        template<typename R, typename T1, typename T2 = T1>
+        static std::optional<R> buildCapability(std::vector<T1*> const& data1, std::vector<T2*> const& data2, bool updateNotify);
 
         template<typename Action, typename Source>
         typename Action::Response getList(Data::PaginatedRequestParams const& param, std::vector<Source*> const& source)
@@ -147,7 +157,37 @@ class Server: public Reactor
             //       This may reduce the number of calls from the client.
             return {local, Data::ResultType::complete, loop >= source.size() ? OptString{} : std::to_string(loop), Data::CacheScope::Public, 600000, {}};
         }
+
+        void discoverRequest(Data::RequestParams&& param, ActionTransport<Action::DiscoverRequest>& transport);
+        void promptList(Data::PaginatedRequestParams&& param, ActionTransport<Action::PromptList>& transport);
+        void toolList(Data::PaginatedRequestParams&& param, ActionTransport<Action::ToolList>& transport);
+        void resourceList(Data::PaginatedRequestParams&& param, ActionTransport<Action::ResourceList>& transport);
+        void resourceTemplateList(Data::PaginatedRequestParams&& param, ActionTransport<Action::ResourceTemplatesList>& transport);
+        void promptGet(Data::GetPromptRequestParams&& param, ActionTransport<Action::PromptGet>& transport);
+        void readResouce(Data::ReadResourceRequestParams&& param, ActionTransport<Action::ResourceRead>& transport);
+        void toolCall(Data::CallToolRequestParams&& param, ActionTransport<Action::ToolCall>& transport);
+        void completionCompletePrompt(Data::PromptReference const& promptRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport);
+        void completionCompleteRefTemp(Data::ResourceTemplateReference const& resTempRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport);
 };
+
+struct CompletionCaller
+{
+    using Action = ActionTransport<Action::CompletionComplete>;
+
+    Server&                         server;
+    Data::CompleteRequestParams&    param;
+    Action&                         transport;
+
+    CompletionCaller(Server& server, Data::CompleteRequestParams& param, Action& transport)
+        : server{server}
+        , param{param}
+        , transport{transport}
+    {}
+
+    void operator()(Data::PromptReference const& promptRef)             {server.completionCompletePrompt(promptRef, param, transport);}
+    void operator()(Data::ResourceTemplateReference const& resTempRef)  {server.completionCompleteRefTemp(resTempRef, param, transport);}
+};
+
 
 }
 

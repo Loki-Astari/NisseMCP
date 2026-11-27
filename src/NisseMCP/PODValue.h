@@ -77,7 +77,7 @@ class PODValue
         PODValue             value_or(T const& val)     const {return (type == PODType::Null) ? PODValue{val} : *this;}
         PODValue             value_or(PODValue&& val)   const {return (type == PODType::Null) ? std::move(val) : *this;}
         template<typename T>
-        std::unique_ptr<T>   ptr_or_null()              const {return (type == PODType::Null) ? nullptr : std::make_unique<T>(getDate<T>());}
+        std::unique_ptr<T>   ptr_or_null()              const {return (type == PODType::Null) ? nullptr : std::make_unique<T>(getData<T>());}
 
         operator std::string()  const           {return getData<std::string>();}
         operator bool()         const           {return getData<bool>();}

@@ -1,8 +1,6 @@
 #include "Server.h"
-#include "ActionPrompt.h"
-#include "ActionDiscovery.h"
-#include "ActionResource.h"
-#include "ActionTool.h"
+#include <type_traits>
+#include <variant>
 #include "JsonRPC.h"
 #include "PODValue.h"
 
@@ -20,16 +18,17 @@ std::optional<R> Server::buildCapability(std::vector<T*> const& data, bool updat
 {
     return data.empty()
         ? std::optional<R>{}
-        : R{.listChanged = updateNotify};
+        : R{updateNotify};
 }
 
-std::optional<Data::CapabilityResource> Server::buildCapabilityResource(std::vector<ServerType::Resource*> const& resources, std::vector<ServerType::Resource*> const& templateResources, bool updateNotify)
+template<typename R, typename T1, typename T2>
+std::optional<R> Server::buildCapability(std::vector<T1*> const& resources, std::vector<T2*> const& templateResources, bool updateNotify)
 {
-    auto result = buildCapability<Data::CapabilityResource>(resources, updateNotify);
+    auto result = buildCapability<R>(resources, updateNotify);
     if (result.has_value()) {
         return result;
     }
-    return buildCapability<Data::CapabilityResource>(templateResources, updateNotify);
+    return buildCapability<R>(templateResources, updateNotify);
 }
 
 Server::Server(ServerArgs&& inArgs, Transport& transport)
@@ -45,114 +44,215 @@ Server::Server(ServerArgs&& inArgs, Transport& transport)
     }
     std::sort(std::begin(args.supported), std::end(args.supported), std::greater<Version>{});
 
-    addAction<Action::DiscoverRequest>([&](Data::RequestParams&& /*param*/, ActionTransport<Action::DiscoverRequest>& transport)
+    addAction<Action::DiscoverRequest>([&](Data::RequestParams&& param, ActionTransport<Action::DiscoverRequest>& transport)
     {
-        Data::DiscoverResult    result
-        {
-            .resultType         = Data::ResultType::complete,
-            .supportedVersions  = args.supported,
-            .capabilities       = {
-                .prompts = buildCapability<Data::Capability>(prompts, args.promptUpdateNotify),
-                .tools = buildCapability<Data::Capability>(tools, args.toolUpdateNotify),
-                .resources = buildCapabilityResource(resources, resTemplates, args.resourceUpdateNotify)
-            },
-            ._meta              = Data::ResultMetaObject{
-                .serverInfo = Data::Implementation{
-                    .name = args.name,
-                    .version = args.version
-                }
-            },
-            .instructions       = args.instructions,
-            .ttlMs              = args.ttlMs,
-            .cacheScope         = Data::CacheScope::Public
-        };
-        transport.sendResponse(result);
+        discoverRequest(std::move(param), transport);
     });
-
     addAction<Action::PromptList>([&](Data::PaginatedRequestParams&& param, ActionTransport<Action::PromptList>& transport)
     {
-        transport.sendResponse(getList<Action::PromptList, ServerType::Prompt>(param, prompts));
+        promptList(std::move(param), transport);
     });
     addAction<Action::ToolList>([&](Data::PaginatedRequestParams&& param, ActionTransport<Action::ToolList>& transport)
     {
-        transport.sendResponse(getList<Action::ToolList, ServerType::Tool>(param, tools));
+        toolList(std::move(param), transport);
     });
     addAction<Action::ResourceList>([&](Data::PaginatedRequestParams&& param, ActionTransport<Action::ResourceList>& transport)
     {
-        transport.sendResponse(getList<Action::ResourceList, ServerType::Resource>(param, resources));
+        resourceList(std::move(param), transport);
     });
     addAction<Action::ResourceTemplatesList>([&](Data::PaginatedRequestParams&& param, ActionTransport<Action::ResourceTemplatesList>& transport)
     {
-        transport.sendResponse(getList<Action::ResourceTemplatesList, ServerType::Resource>(param, resTemplates));
+        resourceTemplateList(std::move(param), transport);
     });
-
     addAction<Action::PromptGet>([&](Data::GetPromptRequestParams&& param, ActionTransport<Action::PromptGet>& transport)
     {
-        auto find = std::find_if(std::begin(prompts), std::end(prompts), [&](ServerType::Prompt const* prompt){return prompt->name == param.name;});
-        if (find == std::end(prompts)) {
-            throw MCP::MCPInvalidParam{"Unknown Prompt: no_such_promp"sv, LogInfoInternal{"me", param.name}};
-        }
-        ServerType::Prompt&         prompt = *(*find);
-        transport.sendResponse(Data::GetPromptResult{{}, Data::ResultType::complete, prompt.description, prompt.execute(param.arguments.value_or(Data::ArgumentValues{}))});
+        promptGet(std::move(param), transport);
     });
     addAction<Action::ResourceRead>([&](Data::ReadResourceRequestParams&& param, ActionTransport<Action::ResourceRead>& transport)
     {
-        // TODO: Add session info to values.
-        //       Probably need to pass some info.
-        MapTemplateValueWithEnvironment    values;
-
-        auto find = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto const& res){return res->matchURL(param.uri, values);});
-        if (find == std::end(resources)) {
-            find = std::find_if(std::begin(resTemplates), std::end(resTemplates), [&param, &values](auto const& res){return res->matchURL(param.uri, values);});
-            if (find == std::end(resTemplates)) {
-                throw MCP::MCPInvalidParam{"Resource not found"sv, LogInfoInternal{"me", param.uri}};
-            }
-        }
-
-        ServerType::Resource&           resource = *(*find);
-        SimpleServerResourceTransport   resourceTransport;
-        resource.getResource(resourceTransport, values);
-        transport.sendResponse(Data::ReadResourceResult{{}, Data::ResultType::complete, 60000, Data::CacheScope::Public, std::move(resourceTransport).getContent()});
+        readResouce(std::move(param), transport);
     });
     addAction<Action::ToolCall>([&](Data::CallToolRequestParams&& param, ActionTransport<Action::ToolCall>& transport)
     {
-        auto find = std::find_if(std::begin(tools), std::end(tools), [&param](auto const& tool){return param.name == tool->name;});
-        if (find == std::end(tools)) {
-            throw MCP::MCPInvalidParam{"Tool not found"sv, LogInfoInternal{"me", param.name}};
-        }
-
-        ServerType::Tool&           tool = *(*find);
-        ServerToolTransport         toolTransport{transport};
-        Data::MapPODValue           alternativeValues;
-        Data::MapPODValue&          values = param.arguments.has_value() ? param.arguments.value() : alternativeValues;
-        try
-        {
-            if (tool.validateArguments(toolTransport, values)) {
-                tool.call(toolTransport, values);
-            }
-        }
-        catch (ErrorOut<LogInfoInternal> const&)    {throw;}
-        catch (std::exception const& e) {toolTransport.sendContent(Data::TextContent{.text = std::format("Tool Exception: {}", e.what())}, true);}
-        catch (...)                     {toolTransport.sendContent(Data::TextContent{.text = "Tool Exception: Unknown"}, true);}
-
-        if (!toolTransport.replyAreadySent())
-        {
-            transport.sendResponse(Data::CallToolResult<std::optional<int>>
-            {
-                ._meta              = {},
-                .resultType         = Data::ResultType::complete,
-                .content            = std::move(toolTransport).getContent(),
-                .structuredContent  = {},
-                .isError            = toolTransport.hasError(),
-            });
-        }
+        toolCall(std::move(param), transport);
+    });
+    addAction<Action::CompletionComplete>([&](Data::CompleteRequestParams&& param, ActionTransport<Action::CompletionComplete>& transport)
+    {
+        std::visit(CompletionCaller{*this, param, transport}, param.ref);
+        // Effectively calls one of:
+        //      void completionCompletePrompt(param.ref, param, transport);
+        //      void completionCompleteRefTemp(param.ref, param, transport);
     });
 
+}
+
+void Server::discoverRequest(Data::RequestParams&& /*param*/, ActionTransport<Action::DiscoverRequest>& transport)
+{
+    Data::DiscoverResult    result
+    {
+        .resultType         = Data::ResultType::complete,
+        .supportedVersions  = args.supported,
+        .capabilities       =
+        {
+            .prompts    = buildCapability<Data::CapabilityList>(prompts, args.promptUpdateNotify),
+            .tools      = buildCapability<Data::CapabilityList>(tools, args.toolUpdateNotify),
+            .resources  = buildCapability<Data::CapabilityResource>(resources, resTemplates, args.resourceUpdateNotify),
+            .completions= buildCapability<Data::CapabilityEmpty>(promptCompletion, resTemplCompletion, false),
+        },
+        ._meta              = Data::ResultMetaObject
+        {
+            .serverInfo = Data::Implementation
+            {
+                .name = args.name,
+                .version = args.version
+            }
+        },
+        .instructions       = args.instructions,
+        .ttlMs              = args.ttlMs,
+        .cacheScope         = Data::CacheScope::Public
+    };
+    transport.sendResponse(result);
+}
+void Server::promptList(Data::PaginatedRequestParams&& param, ActionTransport<Action::PromptList>& transport)
+{
+    transport.sendResponse(getList<Action::PromptList, ServerType::Prompt>(param, prompts));
+}
+void Server::toolList(Data::PaginatedRequestParams&& param, ActionTransport<Action::ToolList>& transport)
+{
+    transport.sendResponse(getList<Action::ToolList, ServerType::Tool>(param, tools));
+}
+void Server::resourceList(Data::PaginatedRequestParams&& param, ActionTransport<Action::ResourceList>& transport)
+{
+    transport.sendResponse(getList<Action::ResourceList, ServerType::Resource>(param, resources));
+}
+void Server::resourceTemplateList(Data::PaginatedRequestParams&& param, ActionTransport<Action::ResourceTemplatesList>& transport)
+{
+    transport.sendResponse(getList<Action::ResourceTemplatesList, ServerType::Resource>(param, resTemplates));
+}
+void Server::promptGet(Data::GetPromptRequestParams&& param, ActionTransport<Action::PromptGet>& transport)
+{
+    auto find = std::find_if(std::begin(prompts), std::end(prompts), [&](ServerType::Prompt const* prompt){return prompt->name == param.name;});
+    if (find == std::end(prompts)) {
+        throw MCP::MCPInvalidParam{"Unknown Prompt: no_such_promp"sv, LogInfoInternal{"me", param.name}};
+    }
+    ServerType::Prompt&         prompt = *(*find);
+    transport.sendResponse(Data::GetPromptResult{{}, Data::ResultType::complete, prompt.description, prompt.execute(param.arguments.value_or(Data::ArgumentValues{}))});
+}
+void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTransport<Action::ResourceRead>& transport)
+{
+    // TODO: Add session info to values.
+    //       Probably need to pass some info.
+    MapTemplateValueWithEnvironment    values;
+
+    auto find = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto const& res){return res->matchURL(param.uri, values);});
+    if (find == std::end(resources)) {
+        find = std::find_if(std::begin(resTemplates), std::end(resTemplates), [&param, &values](auto const& res){return res->matchURL(param.uri, values);});
+        if (find == std::end(resTemplates)) {
+            throw MCP::MCPInvalidParam{"Resource not found"sv, LogInfoInternal{"me", param.uri}};
+        }
+    }
+
+    ServerType::Resource&           resource = *(*find);
+    SimpleServerResourceTransport   resourceTransport;
+    resource.getResource(resourceTransport, values);
+    transport.sendResponse(Data::ReadResourceResult{{}, Data::ResultType::complete, 60000, Data::CacheScope::Public, std::move(resourceTransport).getContent()});
+}
+void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Action::ToolCall>& transport)
+{
+    auto find = std::find_if(std::begin(tools), std::end(tools), [&param](auto const& tool){return param.name == tool->name;});
+    if (find == std::end(tools)) {
+        throw MCP::MCPInvalidParam{"Tool not found"sv, LogInfoInternal{"me", param.name}};
+    }
+
+    ServerType::Tool&           tool = *(*find);
+    ServerToolTransport         toolTransport{transport};
+    Data::MapPODValue           alternativeValues;
+    Data::MapPODValue&          values = param.arguments.has_value() ? param.arguments.value() : alternativeValues;
+    try
+    {
+        if (tool.validateArguments(toolTransport, values)) {
+            tool.call(toolTransport, values);
+        }
+    }
+    catch (ErrorOut<LogInfoInternal> const&)    {throw;}
+    catch (std::exception const& e) {toolTransport.sendContent(Data::TextContent{.text = std::format("Tool Exception: {}", e.what())}, true);}
+    catch (...)                     {toolTransport.sendContent(Data::TextContent{.text = "Tool Exception: Unknown"}, true);}
+
+    if (!toolTransport.replyAreadySent())
+    {
+        transport.sendResponse(Data::CallToolResult<std::optional<int>>
+        {
+            ._meta              = {},
+            .resultType         = Data::ResultType::complete,
+            .content            = std::move(toolTransport).getContent(),
+            .structuredContent  = {},
+            .isError            = toolTransport.hasError(),
+        });
+    }
+}
+void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport)
+{
+    static const StringViews emptyData;
+
+    auto find = std::find_if(std::begin(promptCompletion), std::end(promptCompletion), [&promptRef](auto const& prompt){return promptRef.name == prompt->name;});
+    if (find == std::end(promptCompletion)) {
+        transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
+        return;
+    }
+
+    ServerType::Prompt&           prompt = *(*find);
+    try
+    {
+        if (!prompt.complete(promptRef, param, transport)) {
+            transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
+        }
+    }
+    catch (std::exception const& e)
+    {
+        // Internal errors: -32603 (Internal error)
+        transport.sendError(ErrorOut{-32603, "Internal Error", LogInfoInternal{"me", promptRef.name, e.what()}});
+    }
+    catch (...)
+    {
+        // Internal errors: -32603 (Internal error)
+        transport.sendError(ErrorOut{-32603, "Internal Error", LogInfoInternal{"me", promptRef.name}});
+    }
+}
+void Server::completionCompleteRefTemp(Data::ResourceTemplateReference const& resTempRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport)
+{
+    static const StringViews emptyData;
+
+    auto find = std::find_if(std::begin(resTemplCompletion), std::end(resTemplCompletion), [&resTempRef](auto const& resource){return resTempRef.uri == resource->uri;});
+    if (find == std::end(resTemplCompletion)) {
+        transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
+        return;
+    }
+
+    ServerType::Resource&           resource = *(*find);
+    try
+    {
+        if (!resource.complete(resTempRef, param, transport)) {
+            transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
+        }
+    }
+    catch (std::exception const& e)
+    {
+        // Internal errors: -32603 (Internal error)
+        transport.sendError(ErrorOut{-32603, "Internal Error", LogInfoInternal{"me", resTempRef.uri, e.what()}});
+    }
+    catch (...)
+    {
+        // Internal errors: -32603 (Internal error)
+        transport.sendError(ErrorOut{-32603, "Internal Error", LogInfoInternal{"me", resTempRef.uri}});
+    }
 }
 
 void Server::addPrompt(ServerType::Prompt& prompt)
 {
     prompts.emplace_back(&prompt);
+    if (prompt.hasCompletion()) {
+        promptCompletion.emplace_back(&prompt);
+    }
     if (args.promptUpdateNotify && isRunning()) {
         transport.sendNotification<Action::PromptListChangedNotification>(Data::NotificationParams{});
     }
@@ -171,6 +271,9 @@ void Server::addResource(ServerType::Resource& resource)
     std::vector<ServerType::Resource*>& dst = !resource.isTemplate() ? resources : resTemplates;
 
     dst.emplace_back(&resource);
+    if (resource.hasCompletion()) {
+        resTemplCompletion.emplace_back(&resource);
+    }
     if (args.resourceUpdateNotify && isRunning()) {
         transport.sendNotification<Action::ResourceListChangedNotification>(Data::NotificationParams{});
     }
@@ -322,6 +425,14 @@ bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Dat
             if (find == std::end(values)) {
                 toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Missing required parameter {}", required)}, true);
                 ok = false;
+            }
+        }
+    }
+    if (!inputSchema.additionalProperties.value_or(true)) {
+        for (auto const& value: values) {
+            auto find = inputSchema.properties.find(value.first);
+            if (find == std::end(inputSchema.properties)) {
+                toolTransport.sendContent(Data::TextContent{.text = std::format("Error: Extra parameter were not allowed {}", value.first)}, true);
             }
         }
     }

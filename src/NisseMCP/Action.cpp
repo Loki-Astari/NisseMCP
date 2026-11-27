@@ -2,6 +2,7 @@
 #include "ActionPrompt.h"
 #include "ActionTool.h"
 #include "ActionResource.h"
+#include "ActionCompletion.h"
 
 std::string const ThorsAnvil::Nisse::MCP::Action::DiscoverRequest::method                 = "server/discover";
 std::string const ThorsAnvil::Nisse::MCP::Action::PromptList::method                      = "prompts/list";
@@ -14,3 +15,4 @@ std::string const ThorsAnvil::Nisse::MCP::Action::ResourceListChangedNotificatio
 std::string const ThorsAnvil::Nisse::MCP::Action::SubscriptionsListen::method             = "subscriptions/listen";
 std::string const ThorsAnvil::Nisse::MCP::Action::ToolList::method                        = "tools/list";
 std::string const ThorsAnvil::Nisse::MCP::Action::ToolCall::method                        = "tools/call";
+std::string const ThorsAnvil::Nisse::MCP::Action::CompletionComplete::method              = "completion/complete";

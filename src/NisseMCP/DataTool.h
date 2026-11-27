@@ -1,5 +1,5 @@
-#ifndef THORSANVIL_NISSE_MCP_JSON_TOOL_H
-#define THORSANVIL_NISSE_MCP_JSON_TOOL_H
+#ifndef THORSANVIL_NISSE_MCP_DATA_TOOL_H
+#define THORSANVIL_NISSE_MCP_DATA_TOOL_H
 
 #include "NisseMCPConfig.h"
 #include "DataCommon.h"
