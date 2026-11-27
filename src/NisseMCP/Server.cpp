@@ -1,12 +1,14 @@
 #include "Server.h"
-#include <type_traits>
-#include <variant>
 #include "JsonRPC.h"
 #include "PODValue.h"
-
 #include "Transport.h"
+#include "MapStringWithEnvironment.h"
 
 #include "ThorSerialize/JsonThor.h"
+
+#include <type_traits>
+#include <variant>
+
 
 using namespace ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
@@ -142,7 +144,7 @@ void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTranspor
 {
     // TODO: Add session info to values.
     //       Probably need to pass some info.
-    MapTemplateValueWithEnvironment    values;
+    MapStringWithEnvironment    values;
 
     auto find = std::find_if(std::begin(resources), std::end(resources), [&param, &values](auto const& res){return res->matchURL(param.uri, values);});
     if (find == std::end(resources)) {

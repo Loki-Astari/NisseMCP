@@ -99,12 +99,12 @@ class Resource: public Data::Resource
             }
         }
         virtual ~Resource()  {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, MapTemplateValue const& val) const = 0;
+        virtual void getResource(ServerResourceTransport& resourceTransport, MapString const& val) const = 0;
         virtual bool hasCompletion() const {return false;}
         virtual bool complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ActionTransport<Action::CompletionComplete>&)    {return false;}
 
-        bool isTemplate()                                               const {return pathChecker.isTemplate();}
-        bool matchURL(std::string_view uri, MapTemplateValue& valueMap) const {return pathChecker.match(uri, valueMap);}
+        bool isTemplate()                                        const {return pathChecker.isTemplate();}
+        bool matchURL(std::string_view uri, MapString& valueMap) const {return pathChecker.match(uri, valueMap);}
 };
 
 }

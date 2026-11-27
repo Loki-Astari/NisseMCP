@@ -13,61 +13,43 @@
 #include <functional>
 #include <optional>
 
-#include <stdio.h>
-
-// From stdio.h
-extern char** environ;
+// Type Name conventions followed.
+//      Opt{X}              => std::optional<X>
+//      {X}s                => std::vector<X>
+//      List{X}             => std::initializer_list<X>
+//      Map{X}              => std::map<std::string, X>
+//      Ref{X}              => std::reference_wrapper<X>
+//      CRef{X}             => std::reference_wrapper<const X>;
 
 namespace ThorsAnvil::Nisse::MCP
 {
     using namespace std::string_view_literals;
 
+    // Version Information.
     enum class Version {v2024_11_05, v2025_03_26, v2025_06_18, v2025_11_25, v2026_07_28};
     using Versions = std::vector<Version>;
     using RefVersions = std::reference_wrapper<Versions>;
     using CRefVersions = std::reference_wrapper<Versions const>;
 
-    enum class Type {Invalid, Local, Server};
-
+    // String Variants
     using OptString         = std::optional<std::string>;
     using Strings           = std::vector<std::string>;
+    using OptStrings        = std::optional<Strings>;
+    using ListString        = std::initializer_list<std::string>;
+
+    // StringView Variants
+    using OptStringView     = std::optional<std::string_view>;
     using StringViews       = std::vector<std::string_view>;
     using RefStringViews    = std::reference_wrapper<StringViews>;
     using CRefStringViews   = std::reference_wrapper<const StringViews>;
-    using StringsIL         = std::initializer_list<std::string>;
-    using StringViews       = std::vector<std::string_view>;
-    using OptStrings        = std::optional<Strings>;
-    using OptStringView     = std::optional<std::string_view>;
+
+    // POD Value vaiants.
     using OptBool           = std::optional<bool>;
     using OptLong           = std::optional<long>;
-    using ListString        = std::initializer_list<std::string>;
 
-    using MapTemplateValue  = std::map<std::string, std::string>;
-    using OptMapTemplateValue = std::optional<MapTemplateValue>;
+    using MapString         = std::map<std::string, std::string>;
+    using OptMapString      = std::optional<MapString>;
 
-    class MapTemplateValueWithEnvironment: public MapTemplateValue
-    {
-        public:
-            MapTemplateValueWithEnvironment()
-            {
-                // Pull the local environment into the "Values" map.
-                for (char** loop = environ; (*loop); ++loop) {
-                    std::string_view variableAndValue{*loop};
-
-                    auto find = variableAndValue.find('=');
-                    std::string_view variable = variableAndValue.substr(0, find);
-                    std::string_view value    = find == std::string_view::npos ? ""sv : variableAndValue.substr(find + 1);
-
-                    insert_or_assign(std::string{variable}, std::string{value});
-                    // Note: This will overridden by:
-                    //      1: "Session" info.
-                    //      2: RFC-6570 variables.
-                    //      3: Query Parameters.
-
-                }
-                // TODO: Add session info to values.
-            }
-    };
 }
 
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Version, "2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2026-07-28");

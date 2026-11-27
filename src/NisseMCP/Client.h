@@ -27,6 +27,8 @@
 namespace ThorsAnvil::Nisse::MCP
 {
 
+enum class Type {Invalid, Local, Server};
+
 class Client;
 class ClientArgsBuilder;
 class ClientArgs
@@ -59,8 +61,8 @@ class ClientArgsBuilder
     ClientArgs  output;
     public:
         ClientArgsBuilder() = default;
-        ClientArgsBuilder&& setApp(std::string_view app, StringsIL args)    {output.type = Type::Local;output.appPath = app; output.appArgs = args;return std::move(*this);}
-        ClientArgsBuilder&& appendArgs(StringsIL args)                      {std::copy(std::begin(args), std::end(args), std::back_inserter(output.appArgs));return std::move(*this);}
+        ClientArgsBuilder&& setApp(std::string_view app, ListString args)    {output.type = Type::Local;output.appPath = app; output.appArgs = args;return std::move(*this);}
+        ClientArgsBuilder&& appendArgs(ListString args)                      {std::copy(std::begin(args), std::end(args), std::back_inserter(output.appArgs));return std::move(*this);}
         ClientArgsBuilder&& setService(std::string_view host, int port, std::string_view token)    {output.type = Type::Server;output.host = host; output.port = port; output.token = token; return std::move(*this);}
 
         ClientArgsBuilder&& addVersion(Version versions)            {output.supportedVersions.emplace_back(versions);   return std::move(*this);}

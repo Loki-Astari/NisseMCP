@@ -32,7 +32,7 @@ using CompletionReference = std::variant<PromptReference, ResourceTemplateRefere
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#completerequestparams
 struct Context
 {
-    OptMapTemplateValue     arguments;
+    OptMapString            arguments;
 };
 using OptContext = std::optional<Context>;
 

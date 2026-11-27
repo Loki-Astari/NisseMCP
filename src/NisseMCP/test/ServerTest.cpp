@@ -223,7 +223,7 @@ struct TestResource: ServerType::Resource
 {
     public:
         TestResource(): ServerType::Resource{"test://resource"} {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, MapTemplateValue const& val) const override
+        virtual void getResource(ServerResourceTransport& resourceTransport, MapString const& val) const override
         {
             resourceTransport.getOutput("test://resource", Data::ResourceContentType::Text) << "R1";
             resourceTransport.getOutput("test://resource#blob", Data::ResourceContentType::Blob) << "B1";
@@ -233,7 +233,7 @@ struct TestResourceTemplate: ServerType::Resource
 {
     public:
         TestResourceTemplate(): ServerType::Resource{"test://template/{Bob}/fork"} {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, MapTemplateValue const& val) const override
+        virtual void getResource(ServerResourceTransport& resourceTransport, MapString const& val) const override
         {
             using namespace std::string_literals;
             auto find = val.find("Bob");
