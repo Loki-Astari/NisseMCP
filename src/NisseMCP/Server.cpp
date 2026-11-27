@@ -1,4 +1,5 @@
 #include "Server.h"
+#include "ServerConfig.h"
 #include "JsonRPC.h"
 #include "PODValue.h"
 #include "Transport.h"
@@ -33,7 +34,7 @@ std::optional<R> Server::buildCapability(std::vector<T1*> const& resources, std:
     return buildCapability<R>(templateResources, updateNotify);
 }
 
-Server::Server(ServerArgs&& inArgs, Transport& transport)
+Server::Server(ServerConfig&& inArgs, Transport& transport)
     : Reactor{transport}
     , args{std::move(inArgs)}
     , transport{transport}

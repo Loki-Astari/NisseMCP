@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_SERVER_H
 
 #include "NisseMCPConfig.h"
+#include "ServerConfig.h"
 #include "Common.h"
 #include "ActionPrompt.h"
 #include "ActionDiscovery.h"
@@ -23,35 +24,6 @@
 
 namespace ThorsAnvil::Nisse::MCP
 {
-
-struct ServerArgs
-{
-    std::string             name;
-    std::string             version;
-    std::string             instructions;
-    std::vector<Version>    supported;
-    long                    ttlMs;
-    bool                    promptUpdateNotify;
-    bool                    resourceUpdateNotify;
-    bool                    toolUpdateNotify;
-
-    public:
-        ServerArgs(std::string_view name, std::string_view version, std::string_view instructions = "")
-            : name{name}
-            , version{version}
-            , instructions{instructions}
-            , ttlMs{360000}
-            , promptUpdateNotify{true}
-            , resourceUpdateNotify{true}
-            , toolUpdateNotify{true}
-        {}
-        ServerArgs&& addSupportedVersion(Version v)                     {supported.emplace_back(v);return std::move(*this);}
-        template<typename Rep, typename Period>
-        ServerArgs&& setTTL(std::chrono::duration<Rep, Period> time)    {ttlMs = std::chrono::duration_cast<std::chrono::milliseconds>(time).count(); return std::move(*this);}
-        ServerArgs&& disablePromptUpdateNotify()                        {promptUpdateNotify=false;return std::move(*this);}
-        ServerArgs&& disableToolUpdateNotify()                          {toolUpdateNotify=false;return std::move(*this);}
-        ServerArgs&& disableResourceUpdateNotify()                      {resourceUpdateNotify=false;return std::move(*this);}
-};
 
 namespace ServerType
 {
@@ -109,11 +81,12 @@ class Resource: public Data::Resource
 
 }
 
+class ServerConfig;
 class Server: public Reactor
 {
     friend struct CompletionCaller;
 
-    ServerArgs                              args;
+    ServerConfig                            args;
     Transport&                              transport;
     std::vector<ServerType::Prompt*>        prompts;
     std::vector<ServerType::Tool*>          tools;
@@ -123,7 +96,7 @@ class Server: public Reactor
     std::vector<ServerType::Resource*>      resTemplCompletion;
 
     public:
-        Server(ServerArgs&& args, Transport& transport);
+        Server(ServerConfig&& args, Transport& transport);
 
         void addPrompt(ServerType::Prompt& prompt);
         void addTool(ServerType::Tool& tool);

@@ -27,9 +27,9 @@ TEST(ServerTest, Construct)
 {
     std::stringstream   in;
     std::stringstream   out;
-    ServerArgs          args{"test", "1.0"};
+    ServerConfigBuilder args{"test", "1.0"};
     Transport           transport{in, out};
-    Server              server{std::move(args), transport};
+    Server              server{std::move(args).build(), transport};
 }
 
 ThorsAnvil::Serialize::PrinterConfig  streamConfig{ThorsAnvil::Serialize::OutputType::Stream};
@@ -44,9 +44,12 @@ TEST(ServerTest, DiscoverySimpleInput)
     in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{}}, streamConfig) << "\n";
 
     std::stringstream   out;
-    ServerArgs          args{"test", "1.0", "we want to test"};
     Transport           transport{in, out};
-    Server              server{std::move(args), transport};
+    Server              server{ServerConfigBuilder{"test", "1.0"}
+                                    .instructions("we want to test")
+                                    .build(),
+                                transport
+                              };
     server.run();
 
     // Get the JsonRPC output.
@@ -115,10 +118,14 @@ class ServerTester
             in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, request}, streamConfig) << "\n";
 
             std::stringstream   out;
-            ServerArgs          args{"test", "1.0", "we want to test"};
-            args.addSupportedVersion(Version::v2025_03_26).addSupportedVersion(Version::v2025_11_25);
             Transport           transport{in, out};
-            Server              server{std::move(args), transport};
+            Server              server{ServerConfigBuilder{"test", "1.0"}
+                                            .instructions("we want to test")
+                                            .addSupportedVersion(Version::v2025_03_26)
+                                            .addSupportedVersion(Version::v2025_11_25)
+                                            .build(),
+                                       transport
+                                      };
             init(server);
             server.run();
 
@@ -146,10 +153,14 @@ class ServerTester
             in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, request}, streamConfig) << "\n";
 
             std::stringstream   out;
-            ServerArgs          args{"test", "1.0", "we want to test"};
-            args.addSupportedVersion(Version::v2025_03_26).addSupportedVersion(Version::v2025_11_25);
             Transport           transport{in, out};
-            Server              server{std::move(args), transport};
+            Server              server{ServerConfigBuilder{"test", "1.0"}
+                                            .instructions("we want to test")
+                                            .addSupportedVersion(Version::v2025_03_26)
+                                            .addSupportedVersion(Version::v2025_11_25)
+                                            .build(),
+                                       transport
+                                      };
             init(server);
             server.run();
 
