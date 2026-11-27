@@ -4,6 +4,7 @@
 #include "NisseMCPConfig.h"
 #include "Common.h"
 #include "Client.h"
+#include "ClientConfig.h"
 #include "Server.h"
 
 #endif

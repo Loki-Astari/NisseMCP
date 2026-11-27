@@ -1,4 +1,5 @@
 #include "Client.h"
+#include "ClientConfig.h"
 #include "ActionDiscovery.h"
 #include "ActionPrompt.h"
 #include "ActionTool.h"
@@ -9,18 +10,17 @@
 
 using namespace ThorsAnvil::Nisse::MCP;
 
-ThorsAnvil::ThorsSocket::SocketStream Client::buildApplication(ClientArgs& args)
+ThorsAnvil::ThorsSocket::SocketStream Client::buildApplication(ClientConfig& args)
 {
     if (args.appPath != "") {
         // Create the appropriate stream (Connected to an application)
         return ThorsAnvil::ThorsSocket::SocketStream{ThorsAnvil::ThorsSocket::ExecutableFile{args.appPath, args.appArgs}};
     }
     args.port = 5;
-    args.type = Type::Local;
     throw std::runtime_error("Only support local application");
 }
 
-Client::Client(ClientArgs&& args)
+Client::Client(ClientConfig&& args)
     : application{buildApplication(args)}
     , transport{application, application, [&](OptSerializableId id, int code){error(id, code);}}
     , reactor{transport}

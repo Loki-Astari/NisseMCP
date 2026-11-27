@@ -27,9 +27,10 @@ namespace ThorsAnvil::Nisse::MCP
 
     // Version Information.
     enum class Version {v2024_11_05, v2025_03_26, v2025_06_18, v2025_11_25, v2026_07_28};
-    using Versions = std::vector<Version>;
-    using RefVersions = std::reference_wrapper<Versions>;
-    using CRefVersions = std::reference_wrapper<Versions const>;
+    using Versions          = std::vector<Version>;
+    using ListVersion       = std::initializer_list<Version>;
+    using RefVersions       = std::reference_wrapper<Versions>;
+    using CRefVersions      = std::reference_wrapper<Versions const>;
 
     // String Variants
     using OptString         = std::optional<std::string>;
@@ -40,6 +41,7 @@ namespace ThorsAnvil::Nisse::MCP
     // StringView Variants
     using OptStringView     = std::optional<std::string_view>;
     using StringViews       = std::vector<std::string_view>;
+    using ListStringView    = std::initializer_list<std::string_view>;
     using RefStringViews    = std::reference_wrapper<StringViews>;
     using CRefStringViews   = std::reference_wrapper<const StringViews>;
 

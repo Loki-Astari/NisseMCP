@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include "Client.h"
+#include "ClientConfig.h"
 #include "Common.h"
 #include "DataCommon.h"
 
@@ -8,7 +9,7 @@ using namespace ThorsAnvil::Nisse::MCP;
 
 TEST(ClientTest, ConstructNoCapabilities)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
 
@@ -40,7 +41,7 @@ TEST(ClientTest, ConstructNoCapabilities)
 }
 TEST(ClientTest, ConstructPrompt)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "true"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
 
@@ -72,7 +73,7 @@ TEST(ClientTest, ConstructPrompt)
 }
 TEST(ClientTest, ConstructTool)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "true"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
 
@@ -104,7 +105,7 @@ TEST(ClientTest, ConstructTool)
 }
 TEST(ClientTest, ConstructResources)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "false", "", "true"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "false", "", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
 
@@ -136,7 +137,7 @@ TEST(ClientTest, ConstructResources)
 }
 TEST(ClientTest, ConstructPromptTool)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "true", "true"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
 
@@ -168,7 +169,7 @@ TEST(ClientTest, ConstructPromptTool)
 }
 TEST(ClientTest, ConstructPromptResource)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "true"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
 
@@ -200,7 +201,7 @@ TEST(ClientTest, ConstructPromptResource)
 }
 TEST(ClientTest, ConstructToolResource)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "false", "true", "true"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "false", "true", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
 
@@ -232,7 +233,7 @@ TEST(ClientTest, ConstructToolResource)
 }
 TEST(ClientTest, ConstructAllCap)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "true", "true", "true"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "true", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
 
@@ -266,44 +267,44 @@ TEST(ClientTest, ConstructAllCap)
 TEST(ClientTest, IncompatableVersion)
 {
     auto action = [](){
-        Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "", ""}).addVersion(Version::v2024_11_05).build()};
+        Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "", ""}}.addVersion(Version::v2024_11_05).build()};
     };
     EXPECT_THROW(action(), std::runtime_error);
 }
 
 TEST(ClientTest, FindVersionInOptions)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28", "2025-06-18", "2024-11-05")", "true", "true", "true"}).addVersion(Version::v2024_11_05).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28", "2025-06-18", "2024-11-05")", "true", "true", "true"}}.addVersion(Version::v2024_11_05).build()};
 
     EXPECT_EQ(Version::v2024_11_05, client.getProtocolVersion());
 }
 TEST(ClientTest, FindVersionBestVersion)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28", "2025-06-18", "2024-11-05")", "true", "true", "true"}).addVersion({Version::v2025_06_18, Version::v2024_11_05}).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28", "2025-06-18", "2024-11-05")", "true", "true", "true"}}.addVersion({Version::v2025_06_18, Version::v2024_11_05}).build()};
 
     EXPECT_EQ(Version::v2025_06_18, client.getProtocolVersion());
 }
 TEST(ClientTest, FindVersionBestVersionUnsortedOptions)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28", "2025-06-18", "2024-11-05")", "true", "true", "true"}).addVersion({Version::v2024_11_05, Version::v2025_06_18}).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28", "2025-06-18", "2024-11-05")", "true", "true", "true"}}.addVersion({Version::v2024_11_05, Version::v2025_06_18}).build()};
 
     EXPECT_EQ(Version::v2025_06_18, client.getProtocolVersion());
 }
 TEST(ClientTest, ResultTypeNotComplete)
 {
     auto action = [](){
-        Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2025-06-18")", "", "", "", "input_required"}).addVersion(Version::v2025_06_18).build()};
+        Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2025-06-18")", "", "", "", "input_required"}}.addVersion(Version::v2025_06_18).build()};
     };
     EXPECT_THROW(action(), std::runtime_error);
 }
 TEST(ClientTest, CacheScopePrivate)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2025-06-18")", "", "", "", "", "private"}).addVersion(Version::v2025_06_18).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2025-06-18")", "", "", "", "", "private"}}.addVersion(Version::v2025_06_18).build()};
 }
 
 TEST(ClientTest, ConstructCheckPromptInfo)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", ""}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", ""}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& prompts = client.getPrompts();
 
@@ -319,7 +320,7 @@ TEST(ClientTest, ConstructCheckPromptInfo)
 
 TEST(ClientTest, ConstructCheckPromptInfoWithCursor)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& prompts = client.getPrompts();
 
@@ -334,7 +335,7 @@ TEST(ClientTest, ConstructCheckPromptInfoWithCursor)
 
 TEST(ClientTest, ForcedCallToGetPrompts)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2", "1"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2", "1"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& prompts1 = client.getPrompts();
 
@@ -349,7 +350,7 @@ TEST(ClientTest, ForcedCallToGetPrompts)
 
 TEST(ClientTest, ConstructCheckToolInfo)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", ""}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", ""}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource = client.getTools();
 
@@ -365,7 +366,7 @@ TEST(ClientTest, ConstructCheckToolInfo)
 
 TEST(ClientTest, ConstructCheckToolInfoWithCursor)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", "", "", "", "2"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", "", "", "", "2"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource = client.getTools();
 
@@ -380,7 +381,7 @@ TEST(ClientTest, ConstructCheckToolInfoWithCursor)
 
 TEST(ClientTest, ForcedCallToGetTool)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", "", "", "", "2", "1"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", "", "", "", "2", "1"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource1 = client.getTools();
 
@@ -395,7 +396,7 @@ TEST(ClientTest, ForcedCallToGetTool)
 
 TEST(ClientTest, ConstructCheckResourceInfo)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource = client.getResources();
 
@@ -411,7 +412,7 @@ TEST(ClientTest, ConstructCheckResourceInfo)
 
 TEST(ClientTest, ConstructCheckResourceInfoWithCursor)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true", "", "", "", "2"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true", "", "", "", "2"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource = client.getResources();
 
@@ -426,7 +427,7 @@ TEST(ClientTest, ConstructCheckResourceInfoWithCursor)
 
 TEST(ClientTest, ForcedCallToGetResource)
 {
-    Client      client{ClientArgsBuilder{}.setApp("./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true", "", "", "", "2", "1"}).addVersion(Version::v2026_07_28).build()};
+    Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true", "", "", "", "2", "1"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource1 = client.getResources();
 
