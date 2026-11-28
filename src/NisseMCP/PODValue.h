@@ -105,7 +105,7 @@ template<typename T>
 requires std::is_same_v<std::remove_const_t<T>, PODValue>
 ThorsAnvil::Serialize::GetPrintableType_t<T>& streamableValue(T& object) {return object.getValue();}
 
-class PODValueSerializer: public ThorsAnvil::Serialize::CustomSerializer
+class PODValueSerializer: public ThorsAnvil::Serialize::SerializeVariant
 {
     public:
         static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, PODValue& object);

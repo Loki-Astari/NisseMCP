@@ -35,7 +35,7 @@ struct SerializableId: public std::variant<std::string, long>
 using OptSerializableId             = std::optional<SerializableId>;
 
 
-class IdSerializer: public ThorsAnvil::Serialize::CustomSerializer
+class IdSerializer: public ThorsAnvil::Serialize::SerializeVariant
 {
     public:
         template<typename T>

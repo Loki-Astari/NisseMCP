@@ -5,6 +5,7 @@
 
 #include "ThorSerialize/Traits.h"
 #include "ThorSerialize/SerUtil.h"
+#include <ThorSerialize/CustomSerializer.h>
 
 #include <string>
 #include <map>
@@ -14,11 +15,12 @@ namespace ThorsAnvil::Nisse::MCP::Data
 {
 
 class PODValue;
+class MapPODValue;
 using MapPODValueStorage = std::map<std::string, PODValue>;
-class MapPODValueSerializer;
+using MapPODValueSerializer = ThorsAnvil::Serialize::SerializeSimpleCast<MapPODValue, MapPODValueStorage>;
 class MapPODValue: private MapPODValueStorage
 {
-    friend class MapPODValueSerializer;
+    friend MapPODValueSerializer;
     private:
         static PODValue const  missedIndex;
     public:
@@ -26,20 +28,9 @@ class MapPODValue: private MapPODValueStorage
         using MapPODValueStorage::find;
         using MapPODValueStorage::begin;
         using MapPODValueStorage::end;
-        using MapPODValueStorage::operator[];
         PODValue const& operator[](std::string const& index) const;
 };
 
-class MapPODValueSerializer
-{
-    using Traits = ThorsAnvil::Serialize::Traits<MapPODValueStorage>;
-    static auto constexpr type = Traits::type;
-
-    public:
-        static std::size_t  getPrintSize(ThorsAnvil::Serialize::PrinterInterface& printer, MapPODValue const& object);
-        static void         writeCustom(ThorsAnvil::Serialize::Serializer& parent, ThorsAnvil::Serialize::PrinterInterface& printer, MapPODValue const& object);
-        static void         readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, MapPODValue& object);
-};
 using OptMapPODValue = std::optional<MapPODValue>;
 
 }
