@@ -28,15 +28,13 @@ using ListPODType = std::initializer_list<PODType>;
 enum StringFormat   {None, Uri};
 using OptStringFormat = std::optional<StringFormat>;
 
+using PODValueStorage = std::variant<std::string, bool, long, double, int*, JSONObject>;
 class PODValueSerializer;
 class PODValue
 {
-    public:
-    using PrintableType = std::variant<std::string, bool, long, double, int*, JSONObject>;
-    private:
-    PODType            type;
-    PrintableType      value;
     friend class PODValueSerializer;
+    PODType            type;
+    PODValueStorage    value;
 
     public:
         PODValue();
@@ -56,22 +54,29 @@ class PODValue
 
         static PODValue scanJSON(std::string_view json);
 
-        PODValue& operator=(std::string v)   {type = PODType::String;    value = std::move(v);return *this;}
-        PODValue& operator=(char const* v)   {type = PODType::String;    value = std::move(v);return *this;}
-        PODValue& operator=(bool v)          {type = PODType::Boolean;   value = v;return *this;}
-        PODValue& operator=(long v)          {type = PODType::Integer;   value = v;return *this;}
-        PODValue& operator=(double v)        {type = PODType::Number;    value = v;return *this;}
-        PODValue& operator=(nullptr_t)       {type = PODType::Null;      value = nullptr;return *this;}
+        PODValue& operator=(std::string v)          {type = PODType::String;    value = std::move(v);return *this;}
+        PODValue& operator=(char const* v)          {type = PODType::String;    value = std::move(v);return *this;}
+        PODValue& operator=(bool v)                 {type = PODType::Boolean;   value = v;return *this;}
+        PODValue& operator=(long v)                 {type = PODType::Integer;   value = v;return *this;}
+        PODValue& operator=(double v)               {type = PODType::Number;    value = v;return *this;}
+        PODValue& operator=(nullptr_t)              {type = PODType::Null;      value = nullptr;return *this;}
 
-        bool operator==(PODValue const& rhs) const {return type == rhs.type && value == rhs.value;}
+        bool operator==(PODValue const& rhs) const  {return type == rhs.type && value == rhs.value;}
 
-        PrintableType&       getValue()         {return value;}
-        PrintableType const& getValue() const   {return value;}
-        PODType              getType()  const   {return type;}
+        PODValueStorage&        getValue()          {return value;}
+        PODValueStorage const&  getValue() const    {return value;}
+        PODType                 getType()  const    {return type;}
         template<typename T>
-        T const&             getData()  const&  {return std::get<T>(value);}
+        T const&                getData()  const&   {return std::get<T>(value);}
         template<typename T>
-        T&&                  getData() &&       {return std::move(std::get<T>(value));}
+        T&&                     getData() &&        {return std::move(std::get<T>(value));}
+
+        operator PODValueStorage&()                 {return value;}
+        operator PODValueStorage const&() const     {return value;}
+        operator std::string()  const               {return getData<std::string>();}
+        operator bool()         const               {return getData<bool>();}
+        operator long()         const               {return getData<long>();}
+        operator double()       const               {return getData<double>();}
 
         template<typename T>
         PODValue             value_or(T const& val)     const {return (type == PODType::Null) ? PODValue{val} : *this;}
@@ -79,10 +84,6 @@ class PODValue
         template<typename T>
         std::unique_ptr<T>   ptr_or_null()              const {return (type == PODType::Null) ? nullptr : std::make_unique<T>(getData<T>());}
 
-        operator std::string()  const           {return getData<std::string>();}
-        operator bool()         const           {return getData<bool>();}
-        operator long()         const           {return getData<long>();}
-        operator double()       const           {return getData<double>();}
     private:
 
         friend std::ostream& operator<<(std::ostream& stream, PODValue const& data)
@@ -101,11 +102,7 @@ class PODValue
 };
 using OptPODValue = std::optional<PODValue>;
 
-template<typename T>
-requires std::is_same_v<std::remove_const_t<T>, PODValue>
-ThorsAnvil::Serialize::GetPrintableType_t<T>& streamableValue(T& object) {return object.getValue();}
-
-class PODValueSerializer: public ThorsAnvil::Serialize::SerializeVariant
+class PODValueSerializer: public ThorsAnvil::Serialize::SerializeVariant<PODValue, PODValueStorage>
 {
     public:
         static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, PODValue& object);
