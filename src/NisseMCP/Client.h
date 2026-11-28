@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_CLIENT_H
 
 #include "NisseMCPConfig.h"
+#include "ClientInterface.h"
 #include "Reactor.h"
 #include "Transport.h"
 
@@ -27,129 +28,6 @@
 namespace ThorsAnvil::Nisse::MCP
 {
 
-// For simplicity this Client is designed for a single use scenarios.
-// Once I understand MCP better I may add a "MultiClient" class to handle scenarios where a client
-// handles multiple "authorization contexts".
-
-namespace ClientType
-{
-struct ServerInfo
-{
-    using DurationMilliSecs = std::chrono::milliseconds;
-
-    Data::Icons                 icons;
-    std::string                 name;
-    std::string                 title;
-    std::string                 version;
-    std::string                 description;
-    std::string                 websiteUrl;
-    std::string                 instructions;
-    bool                        prompts;
-    bool                        tools;
-    bool                        resources;
-    DurationMilliSecs           ttl;
-};
-struct Prompt
-{
-    std::string                 name;
-    std::string                 title;
-    std::string                 description;
-    Data::Icons                 icons;
-    Data::PromptArguments       arguments;
-
-    Prompt(Data::Prompt&& from)
-        : name{std::move(from.name)}
-    {
-        if (from.title.has_value()) {
-            title   = std::move(from.title.value());
-        }
-        if (from.description.has_value()) {
-            description = std::move(from.description.value());
-        }
-        if (from.icons.has_value()) {
-            icons = std::move(from.icons.value());
-        }
-        if (from.arguments.has_value()) {
-            arguments = std::move(from.arguments.value());
-        }
-    }
-};
-using Prompts = std::vector<Prompt>;
-struct Tool
-{
-    Data::Icons                 icons;
-    std::string                 name;
-    std::string                 title;
-    std::string                 description;
-    Data::InputSchema           inputSchema;
-    Data::OptOutputSchema       outputSchema;
-    Data::OptToolAnnotations    annotations;
-
-    Tool(Data::Tool&& from)
-        : name{std::move(from.name)}
-        , inputSchema{std::move(from.inputSchema)}
-    {
-        if (from.icons.has_value()) {
-            icons = std::move(from.icons.value());
-        }
-        if (from.title.has_value()) {
-            title = std::move(from.title.value());
-        }
-        if (from.description.has_value()) {
-            description = std::move(from.description.value());
-        }
-        if (from.outputSchema.has_value()) {
-            outputSchema = std::move(from.outputSchema.value());
-        }
-        if (from.annotations.has_value()) {
-            annotations = std::move(from.annotations.value());
-        }
-    }
-};
-using Tools = std::vector<Tool>;
-
-struct Resource
-{
-    Data::Icons                 icons;
-    std::string                 name;
-    std::string                 title;
-    std::string                 uri;
-    std::string                 description;
-    std::string                 mimeType;
-    Data::Annotations           annotations;
-    long                        size;
-
-    Resource(Data::Resource&& from)
-        : name{std::move(from.name)}
-    {
-        if (from.uri.has_value()) {
-            uri = std::move(from.uri.value());
-        }
-        else if (from.uriTemplate.has_value()) {
-            uri = std::move(from.uriTemplate.value());
-        }
-        if (from.icons.has_value()) {
-            icons = std::move(from.icons.value());
-        }
-        if (from.title.has_value()) {
-            title = std::move(from.title.value());
-        }
-        if (from.description.has_value()) {
-            description = std::move(from.description.value());
-        }
-        if (from.mimeType.has_value()) {
-            mimeType = std::move(from.mimeType.value());
-        }
-        if (from.annotations.has_value()) {
-            annotations = std::move(from.annotations.value());
-        }
-        if (from.size.has_value()) {
-            size = std::move(from.size.value());
-        }
-    }
-};
-using Resources = std::vector<Resource>;
-}
 
 enum CahceState {Discovered, DiscoveredButOutdated};
 // Note: If you update this update the 5 in CacheInfos

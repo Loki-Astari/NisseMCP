@@ -1,7 +1,7 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_COLLECTION_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_COLLECTION_H
 
-#include "NisseMCP/Server.h"
+#include "NisseMCP/ServerInterface.h"
 #include "ThorSerialize/Traits.h"
 
 #include <vector>

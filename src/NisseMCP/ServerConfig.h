@@ -3,23 +3,11 @@
 
 #include "NisseMCPConfig.h"
 #include "Common.h"
-#include "ActionPrompt.h"
-#include "ActionDiscovery.h"
-#include "ActionResource.h"
-#include "ActionTool.h"
-#include "ActionCompletion.h"
-#include "ServerTransport.h"
-#include "PathChecker.h"
-
-#include "ThorSerialize/JsonThor.h"
 
 #include <string>
 #include <string_view>
 #include <vector>
-#include <optional>
-#include <functional>
 #include <chrono>
-#include <algorithm>
 
 namespace ThorsAnvil::Nisse::MCP
 {

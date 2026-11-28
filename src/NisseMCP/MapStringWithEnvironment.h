@@ -4,8 +4,6 @@
 #include "NisseMCPConfig.h"
 #include "Common.h"
 
-#include "ThorSerialize/Traits.h"
-
 #include <string>
 #include <string_view>
 
