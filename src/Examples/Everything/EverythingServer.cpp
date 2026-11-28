@@ -3,12 +3,14 @@
 namespace MCP = ThorsAnvil::Nisse::MCP;
 
 EverythingServer::EverythingServer(MCP::Transport& transport)
-    : Server{   MCP::ServerArgs{"Everything", "1.0.0", "Test Server proving functionality to test MCP protocol"}
+    : Server{   MCP::ServerConfigBuilder{"Everything", "1.0.0"}
+                    .instructions("Test Server proving functionality to test MCP protocol")
                     .addSupportedVersion(MCP::Version::v2026_07_28)
                     .disablePromptUpdateNotify()
                     .disableResourceUpdateNotify()
                     .disableToolUpdateNotify()
-                    .setTTL(std::chrono::hours{1}),
+                    .setTTL(std::chrono::hours{1})
+                    .build(),
                 transport
             }
     , collectionItems

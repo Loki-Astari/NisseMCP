@@ -38,21 +38,21 @@ class ResourceCollectionCollectionItem: public ResourceCollection
 {
     public:
         ResourceCollectionCollectionItem(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const&) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
 };
 
 class CollectionByCategory: public ResourceCollection
 {
     public:
         CollectionByCategory(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const&) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
 };
 
 class CollectionItemById: public ResourceCollection
 {
     public:
         CollectionItemById(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const&) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
 };
 
 #endif
