@@ -5,6 +5,7 @@
 #include "DataCommon.h"
 #include "DataContent.h"
 #include "PODValue.h"
+#include "MapPODValue.h"
 
 #include "ThorSerialize/Traits.h"
 

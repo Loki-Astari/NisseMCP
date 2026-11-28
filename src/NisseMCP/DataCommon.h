@@ -19,6 +19,8 @@ namespace ThorsAnvil::Nisse::MCP::Data
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resulttype
 enum class ResultType {complete, input_required}; // TODO Any other string
+// https://modelcontextprotocol.io/specification/
+// There is no specific definition of CacheScope. But I have only seen public/private as the values accepted.
 enum class CacheScope {Public, Private};
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#role
@@ -26,6 +28,7 @@ enum class Role {user, assistant};
 using Roles = std::vector<Role>;
 using OptRoles = std::optional<Roles>;
 
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#icon-theme
 enum class Theme {light, dark};
 using OptTheme = std::optional<Theme>;
 

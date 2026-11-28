@@ -3,9 +3,11 @@
 #include <chrono>
 
 WeatherServer::WeatherServer(ThorsAnvil::Nisse::MCP::Transport& transport)
-    : Server(ThorsAnvil::Nisse::MCP::ServerArgs{"Weather", "1.0.0", "This server provides weather and resource utilities."}
+    : Server(ThorsAnvil::Nisse::MCP::ServerConfigBuilder{"Weather", "1.0.0"}
+            .instructions("This server provides weather and resource utilities.")
             .addSupportedVersion(ThorsAnvil::Nisse::MCP::Version::v2026_07_28)
-            .setTTL(std::chrono::hours{1}),
+            .setTTL(std::chrono::hours{1})
+            .build(),
             transport)
 {
     addPrompt(planVacation);

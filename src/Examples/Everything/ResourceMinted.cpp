@@ -89,7 +89,7 @@ ResourceMinted::ResourceMinted(MintedData& mintedData)
     description = "A resource a tool created for this client, such as gzip-file-as-resource's output. Readable for ten minutes at the URI the tool returned.";
 }
 
-void ResourceMinted::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const& val) const
+void ResourceMinted::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const& val) const
 {
     const std::string uri = getOrDefault(val, "uri", ""s);
     MintedResource const& resource = mintedData.getResource(uri);

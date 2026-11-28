@@ -1,7 +1,7 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOLS_GET_ENV_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOLS_GET_ENV_H
 
-#include "NisseMCP/Server.h"
+#include "NisseMCP/ServerInterface.h"
 
 #include <string>
 #include <set>

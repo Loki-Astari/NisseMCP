@@ -1,7 +1,7 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_MINTED_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_MINTED_H
 
-#include "NisseMCP/Server.h"
+#include "NisseMCP/ServerInterface.h"
 
 #include <string>
 #include <string_view>
@@ -51,7 +51,7 @@ class ResourceMinted: public MCP::ServerType::Resource
     MintedData&     mintedData;
     public:
         ResourceMinted(MintedData& mintedData);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const& val) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const& val) const override;
 };
 
 #endif

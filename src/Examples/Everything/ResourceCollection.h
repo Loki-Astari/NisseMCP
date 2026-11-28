@@ -1,7 +1,7 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_COLLECTION_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_COLLECTION_H
 
-#include "NisseMCP/Server.h"
+#include "NisseMCP/ServerInterface.h"
 #include "ThorSerialize/Traits.h"
 
 #include <vector>
@@ -38,21 +38,21 @@ class ResourceCollectionCollectionItem: public ResourceCollection
 {
     public:
         ResourceCollectionCollectionItem(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const&) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
 };
 
 class CollectionByCategory: public ResourceCollection
 {
     public:
         CollectionByCategory(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const&) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
 };
 
 class CollectionItemById: public ResourceCollection
 {
     public:
         CollectionItemById(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const&) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
 };
 
 #endif

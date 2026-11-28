@@ -1,7 +1,7 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_FILE_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_FILE_H
 
-#include "NisseMCP/Server.h"
+#include "NisseMCP/ServerInterface.h"
 
 #include <string>
 #include <string_view>
@@ -13,7 +13,7 @@ class ResourceFile: public MCP::ServerType::Resource
     std::string fileName;
     public:
         ResourceFile(std::string_view localFileName, std::string_view uri);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapTemplateValue const&) const override;
+        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
 
     private:
         static bool iendsWith(std::string_view localFileName, std::string_view suffix);

@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_GROUP_DIR_H
 
 #include "ResourceFile.h"
+#include "NisseMCP/Server.h"
 
 #include <string>
 #include <string_view>

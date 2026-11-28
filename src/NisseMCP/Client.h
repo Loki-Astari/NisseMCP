@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_CLIENT_H
 
 #include "NisseMCPConfig.h"
+#include "ClientInterface.h"
 #include "Reactor.h"
 #include "Transport.h"
 
@@ -27,177 +28,6 @@
 namespace ThorsAnvil::Nisse::MCP
 {
 
-class Client;
-class ClientArgsBuilder;
-class ClientArgs
-{
-    friend class Client;
-    friend class ClientArgsBuilder;
-    Type                type = Type::Invalid;
-    std::string         appPath;
-    Strings             appArgs;
-    std::string         host;
-    int                 port;
-    std::string         token;
-
-    Versions            supportedVersions;
-    bool                autoUpdateExpiredCache  = true;
-
-    ClientArgs(Type type)
-        : type(type)
-    {}
-    public:
-        ClientArgs& operator=(ClientArgs&&) = default;
-        ClientArgs(ClientArgs&&)            = default;
-        ClientArgs()
-            : ClientArgs(Type::Invalid)
-        {}
-};
-using VersionL = std::initializer_list<Version>;
-class ClientArgsBuilder
-{
-    ClientArgs  output;
-    public:
-        ClientArgsBuilder() = default;
-        ClientArgsBuilder&& setApp(std::string_view app, StringsIL args)    {output.type = Type::Local;output.appPath = app; output.appArgs = args;return std::move(*this);}
-        ClientArgsBuilder&& appendArgs(StringsIL args)                      {std::copy(std::begin(args), std::end(args), std::back_inserter(output.appArgs));return std::move(*this);}
-        ClientArgsBuilder&& setService(std::string_view host, int port, std::string_view token)    {output.type = Type::Server;output.host = host; output.port = port; output.token = token; return std::move(*this);}
-
-        ClientArgsBuilder&& addVersion(Version versions)            {output.supportedVersions.emplace_back(versions);   return std::move(*this);}
-        ClientArgsBuilder&& addVersion(VersionL versions)           {std::copy(std::begin(versions), std::end(versions), std::back_inserter(output.supportedVersions));  return std::move(*this);}
-        ClientArgsBuilder&& disableAutoUpdate()                     {output.autoUpdateExpiredCache = false;return std::move(*this);}
-        ClientArgs&& build()
-        {
-            if (output.type == Type::Invalid) {
-                throw std::runtime_error("Invalid Type");
-            }
-            return std::move(output);
-        }
-};
-
-// For simplicity this Client is designed for a single use scenarios.
-// Once I understand MCP better I may add a "MultiClient" class to handle scenarios where a client
-// handles multiple "authorization contexts".
-
-namespace ClientType
-{
-struct ServerInfo
-{
-    using DurationMilliSecs = std::chrono::milliseconds;
-
-    Data::Icons                 icons;
-    std::string                 name;
-    std::string                 title;
-    std::string                 version;
-    std::string                 description;
-    std::string                 websiteUrl;
-    std::string                 instructions;
-    bool                        prompts;
-    bool                        tools;
-    bool                        resources;
-    DurationMilliSecs           ttl;
-};
-struct Prompt
-{
-    std::string                 name;
-    std::string                 title;
-    std::string                 description;
-    Data::Icons                 icons;
-    Data::PromptArguments       arguments;
-
-    Prompt(Data::Prompt&& from)
-        : name{std::move(from.name)}
-    {
-        if (from.title.has_value()) {
-            title   = std::move(from.title.value());
-        }
-        if (from.description.has_value()) {
-            description = std::move(from.description.value());
-        }
-        if (from.icons.has_value()) {
-            icons = std::move(from.icons.value());
-        }
-        if (from.arguments.has_value()) {
-            arguments = std::move(from.arguments.value());
-        }
-    }
-};
-using Prompts = std::vector<Prompt>;
-struct Tool
-{
-    Data::Icons                 icons;
-    std::string                 name;
-    std::string                 title;
-    std::string                 description;
-    Data::InputSchema           inputSchema;
-    Data::OptOutputSchema       outputSchema;
-    Data::OptToolAnnotations    annotations;
-
-    Tool(Data::Tool&& from)
-        : name{std::move(from.name)}
-        , inputSchema{std::move(from.inputSchema)}
-    {
-        if (from.icons.has_value()) {
-            icons = std::move(from.icons.value());
-        }
-        if (from.title.has_value()) {
-            title = std::move(from.title.value());
-        }
-        if (from.description.has_value()) {
-            description = std::move(from.description.value());
-        }
-        if (from.outputSchema.has_value()) {
-            outputSchema = std::move(from.outputSchema.value());
-        }
-        if (from.annotations.has_value()) {
-            annotations = std::move(from.annotations.value());
-        }
-    }
-};
-using Tools = std::vector<Tool>;
-
-struct Resource
-{
-    Data::Icons                 icons;
-    std::string                 name;
-    std::string                 title;
-    std::string                 uri;
-    std::string                 description;
-    std::string                 mimeType;
-    Data::Annotations           annotations;
-    long                        size;
-
-    Resource(Data::Resource&& from)
-        : name{std::move(from.name)}
-    {
-        if (from.uri.has_value()) {
-            uri = std::move(from.uri.value());
-        }
-        else if (from.uriTemplate.has_value()) {
-            uri = std::move(from.uriTemplate.value());
-        }
-        if (from.icons.has_value()) {
-            icons = std::move(from.icons.value());
-        }
-        if (from.title.has_value()) {
-            title = std::move(from.title.value());
-        }
-        if (from.description.has_value()) {
-            description = std::move(from.description.value());
-        }
-        if (from.mimeType.has_value()) {
-            mimeType = std::move(from.mimeType.value());
-        }
-        if (from.annotations.has_value()) {
-            annotations = std::move(from.annotations.value());
-        }
-        if (from.size.has_value()) {
-            size = std::move(from.size.value());
-        }
-    }
-};
-using Resources = std::vector<Resource>;
-}
 
 enum CahceState {Discovered, DiscoveredButOutdated};
 // Note: If you update this update the 5 in CacheInfos
@@ -212,6 +42,7 @@ struct CacheInfo
 using CacheInfos = std::array<CacheInfo, 5>;
 
 enum ClientFailState {OK, Init, ResultTypeNotComplete, NoVersionOverlap};
+class ClientConfig;
 class Client
 {
     // Connection.
@@ -235,7 +66,7 @@ class Client
     ClientFailState             state;
 
     public:
-        Client(ClientArgs&& args);
+        Client(ClientConfig&& args);
         ~Client();
 
         CahceState                      checkState(CachedData data)   const   {return cacheExpired(data) ? DiscoveredButOutdated : Discovered;}
@@ -269,7 +100,7 @@ class Client
         bool cacheExpired(CachedData data)      const   {return cacheState[data].expires >= std::chrono::system_clock::now();}
 
 
-        static ThorsAnvil::ThorsSocket::SocketStream buildApplication(ClientArgs& args);
+        static ThorsAnvil::ThorsSocket::SocketStream buildApplication(ClientConfig& args);
 };
 
 }

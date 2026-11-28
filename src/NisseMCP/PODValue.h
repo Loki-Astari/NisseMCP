@@ -9,10 +9,11 @@
 #include <string>
 #include <string_view>
 #include <vector>
-#include <map>
 #include <initializer_list>
 #include <optional>
 #include <variant>
+#include <memory>
+#include <ostream>
 #include <type_traits>
 #include <format>
 
@@ -20,7 +21,6 @@ namespace ThorsAnvil::Nisse::MCP::Data
 {
 
 enum class PODType      {String, Boolean, Integer, Number, Array, Object, Null};
-
 using OptPODType = std::optional<PODType>;
 using PODTypes = std::vector<PODType>;
 using ListPODType = std::initializer_list<PODType>;
@@ -99,49 +99,21 @@ class PODValue
             }
         }
 };
+using OptPODValue = std::optional<PODValue>;
 
 template<typename T>
 requires std::is_same_v<std::remove_const_t<T>, PODValue>
 ThorsAnvil::Serialize::GetPrintableType_t<T>& streamableValue(T& object) {return object.getValue();}
 
-class PODValueSerializer: public ThorsAnvil::Serialize::CustomSerializer
+class PODValueSerializer: public ThorsAnvil::Serialize::SerializeVariant
 {
     public:
         static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, PODValue& object);
 };
-using OptPODValue = std::optional<PODValue>;
-
-using MapPODValueStorage = std::map<std::string, PODValue>;
-class MapPODValueSerializer;
-class MapPODValue: private MapPODValueStorage
-{
-    friend class MapPODValueSerializer;
-    private:
-        static PODValue const  missedIndex;
-    public:
-        using MapPODValueStorage::insert_or_assign;
-        using MapPODValueStorage::find;
-        using MapPODValueStorage::begin;
-        using MapPODValueStorage::end;
-        using MapPODValueStorage::operator[];
-        PODValue const& operator[](std::string const& index) const;
-};
-class MapPODValueSerializer
-{
-    using Traits = ThorsAnvil::Serialize::Traits<MapPODValueStorage>;
-    static auto constexpr type = Traits::type;
-
-    public:
-        static std::size_t  getPrintSize(ThorsAnvil::Serialize::PrinterInterface& printer, MapPODValue const& object);
-        static void         writeCustom(ThorsAnvil::Serialize::Serializer& parent, ThorsAnvil::Serialize::PrinterInterface& printer, MapPODValue const& object);
-        static void         readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, MapPODValue& object);
-};
-using OptMapPODValue = std::optional<MapPODValue>;
 
 }
 
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::PODValue, ThorsAnvil::Nisse::MCP::Data::PODValueSerializer);
-ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::MapPODValue, ThorsAnvil::Nisse::MCP::Data::MapPODValueSerializer);
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::PODType, "string", "boolean", "integer", "number", "array", "object", "null");
 
 namespace ThorsAnvil::Nisse::MCP::Data
@@ -174,6 +146,5 @@ struct /**/ std::formatter<ThorsAnvil::Nisse::MCP::Data::PODValue, char>
         return std::ranges::copy(std::move(out).str(), ctx.out()).out;
     }
 };
-
 
 #endif

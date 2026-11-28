@@ -19,7 +19,7 @@ class PathChecker
     public:
         PathChecker(std::string_view uri);
         bool isTemplate() const;
-        bool match(std::string_view uri, MapTemplateValue& valueMap) const;
+        bool match(std::string_view uri, MapString& valueMap) const;
 };
 
 }

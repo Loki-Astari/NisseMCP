@@ -1,7 +1,7 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_PROMPTS_SIMPLE_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_PROMPTS_SIMPLE_H
 
-#include "NisseMCP/Server.h"
+#include "NisseMCP/ServerInterface.h"
 
 namespace MCP = ThorsAnvil::Nisse::MCP;
 

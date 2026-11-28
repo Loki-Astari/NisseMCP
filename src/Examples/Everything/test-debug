@@ -1,0 +1,7 @@
+#!/bin/bash
+
+npx @modelcontextprotocol/inspector@2.15.0 \
+    --protocol-era modern \
+    -e DYLD_LIBRARY_PATH=/Users/martinyork/Repo/ThorsAnvil/third/NisseMCP/build/lib:/opt/homebrew/lib \
+    -- ./debug/Everything.prog
+
