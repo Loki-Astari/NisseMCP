@@ -71,7 +71,7 @@ struct CompletionRef
 struct CompleteResult
 {
     OptResultMetaObject     _meta;
-    ResultType              resultType;
+    ResultType              resultType      = ResultType::complete;
     CompletionRef           completion;
     // TODO [key: string]: unknown;
 };
@@ -79,7 +79,7 @@ struct CompleteResult
 struct CompleteResultDecode
 {
     OptResultMetaObject     _meta;
-    ResultType              resultType;
+    ResultType              resultType      = ResultType::complete;
     Completion              completion;
     // TODO [key: string]: unknown;
 };

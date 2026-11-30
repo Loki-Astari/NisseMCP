@@ -58,7 +58,7 @@ struct DiscoverResult
     OptResultMetaObject         _meta;
     OptStringView               instructions;
     long                        ttlMs               = 60'000;
-    CacheScope                  cacheScope;
+    CacheScope                  cacheScope          = CacheScope::Public;
     //  TODO [key: string]: unknown;
 };
 struct DiscoverResultDecode

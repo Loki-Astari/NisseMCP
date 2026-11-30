@@ -53,7 +53,7 @@ struct ListPromptsResult
     RefPrompts          prompts;
     ResultType          resultType          = ResultType::complete;
     OptString           nextCursor;
-    CacheScope          cacheScope;
+    CacheScope          cacheScope          = CacheScope::Public;
     long                ttlMs               = 60'000;
     OptResultMetaObject _meta;
     // TODO [key: string]: unknown;
@@ -61,7 +61,7 @@ struct ListPromptsResult
 struct ListPromptsResultDecode
 {
     Prompts             prompts;
-    ResultType          resultType;
+    ResultType          resultType          = ResultType::complete;
     OptString           nextCursor;
     CacheScope          cacheScope          = CacheScope::Public;
     long                ttlMs               = 60'000;
@@ -73,7 +73,7 @@ struct ListPromptsResultDecode
 struct GetPromptResult
 {
     OptResultMetaObject _meta;
-    ResultType          resultType;
+    ResultType          resultType          = ResultType::complete;
     OptString           description;
     PromptMessages      messages;
     // TODO [key: string]: unknown;
