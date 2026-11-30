@@ -40,16 +40,14 @@ bool PromptCompletion::complete(MCP::Data::PromptReference const& /*ref*/, MCP::
 {
     if (param.argument.name == "department") {
         auto filter = departments | std::views::keys;
-        std::vector<std::string_view>    result{std::begin(filter), std::end(filter)};
-        transport.sendResponse(MCP::Data::CompleteResult{.resultType = MCP::Data::ResultType::complete, .completion = {.values = result}});
+        transport.sendResponse(MCP::Data::CompleteResult{.resultType = MCP::Data::ResultType::complete, .completion = {.values = std::move(filter)}});
     }
     if (param.argument.name == "name") {
         std::vector<std::string> const& names = departments[param.context.value().arguments.value()["department"]];
         auto filter = names
                         | std::views::filter([&](std::string const& name){return name.starts_with(param.argument.value);});
 
-        std::vector<std::string_view>   result{std::begin(filter), std::end(filter)};
-        transport.sendResponse(MCP::Data::CompleteResult{.resultType = MCP::Data::ResultType::complete, .completion = {.values = result}});
+        transport.sendResponse(MCP::Data::CompleteResult{.resultType = MCP::Data::ResultType::complete, .completion = {.values = std::move(filter)}});
     }
     return false;
 }

@@ -3,6 +3,7 @@
 
 #include "NisseMCPConfig.h"
 #include "DataCommon.h"
+#include "RangeLink.h"
 
 #include "ThorSerialize/Traits.h"
 
@@ -62,7 +63,7 @@ struct Completion
 };
 struct CompletionRef
 {
-    CRefStringViews         values;
+    RangeLink               values;
     OptLong                 total;
     OptBool                 hasMore;
 };
