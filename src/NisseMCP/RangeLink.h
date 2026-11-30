@@ -17,6 +17,22 @@ namespace ThorsAnvil::Nisse::MCP::Data
 {
 
 /*
+ * Element predicates that can be used as the ElementCheck of a RangeLink.
+ * Each is a type trait: ElementCheck<T>::value is true if T is an acceptable
+ * element type for the range.
+ */
+template<typename T>
+struct AnyElement: std::true_type {};
+
+template<typename T>
+struct IsStringLike: std::bool_constant<
+        std::is_same_v<std::decay_t<T>, std::string>      ||
+        std::is_same_v<std::decay_t<T>, std::string_view> ||
+        std::is_same_v<std::decay_t<T>, const char*>      ||
+        std::is_same_v<std::decay_t<T>, char*>>
+{};
+
+/*
  * Allows you to store a std::range like object in another object without
  * having to know the exact range type at compile time.
  *
@@ -25,7 +41,11 @@ namespace ThorsAnvil::Nisse::MCP::Data
  *
  * The range object is copied into the lambda (WriteFunc/SizeFunc) where
  * it is then used with by the Serialization library.
+ *
+ * ElementCheck is a type trait applied to the range's value type; construction
+ * from a range whose elements fail the check is a compile time error.
  */
+template<template<typename> class ElementCheck = AnyElement>
 struct RangeLink
 {
     using WriteFunc = std::function<void(ThorsAnvil::Serialize::Serializer& /*parent*/, ThorsAnvil::Serialize::PrinterInterface& /*printer*/)>;
@@ -33,45 +53,50 @@ struct RangeLink
 
     WriteFunc       writeFunc;
     SizeFunc        sizeFunc;
+
+    // Note: writeFunc is declared (and thus initialized) before sizeFunc,
+    //       so it copies range before sizeFunc moves from it.
     template<std::ranges::range Range>
     RangeLink(Range range)
-        : writeFunc{[&, range = range](ThorsAnvil::Serialize::Serializer& parent, ThorsAnvil::Serialize::PrinterInterface& printer)
+        : writeFunc{[range](ThorsAnvil::Serialize::Serializer& parent, ThorsAnvil::Serialize::PrinterInterface& printer)
                         {
-                            using DataType = std::decay_t<std::ranges::range_value_t<Range>>;
-                            static_assert(
-                                std::is_same_v<DataType, std::string> ||
-                                std::is_same_v<DataType, std::string_view> ||
-                                std::is_same_v<DataType, const char*> ||
-                                std::is_same_v<DataType, char*>,
-                                "Range must contain elements that are string like"
-                            );
                             using Traits = ThorsAnvil::Serialize::Traits<Range>;
                             static auto constexpr type = Traits::type;
                             ThorsAnvil::Serialize::SerializerForBlock<type, Range>         block{parent, printer, range};
                             block.printMembers();
                         }
                    }
-        , sizeFunc{[&, range = std::move(range)](ThorsAnvil::Serialize::PrinterInterface& printer)
+        , sizeFunc{[range = std::move(range)](ThorsAnvil::Serialize::PrinterInterface& printer)
                         {
                             using Traits = ThorsAnvil::Serialize::Traits<Range>;
                             return Traits::getPrintSize(printer, range, false);
                         }
                   }
-    {}
+    {
+        static_assert(
+            ElementCheck<std::ranges::range_value_t<Range>>::value,
+            "Range element type rejected by RangeLink's ElementCheck"
+        );
+    }
 };
+
+using StringRangeLink = RangeLink<IsStringLike>;
 
 struct RangeLinkSerializer
 {
     public:
-        static std::size_t getPrintSize(ThorsAnvil::Serialize::PrinterInterface& printer, RangeLink const& object)
+        template<template<typename> class ElementCheck>
+        static std::size_t getPrintSize(ThorsAnvil::Serialize::PrinterInterface& printer, RangeLink<ElementCheck> const& object)
         {
             return object.sizeFunc(printer);
         }
-        static void writeCustom(ThorsAnvil::Serialize::Serializer& parent, ThorsAnvil::Serialize::PrinterInterface& printer, RangeLink const& object)
+        template<template<typename> class ElementCheck>
+        static void writeCustom(ThorsAnvil::Serialize::Serializer& parent, ThorsAnvil::Serialize::PrinterInterface& printer, RangeLink<ElementCheck> const& object)
         {
             object.writeFunc(parent, printer);
         }
-        static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& /*parser*/, RangeLink& /*object*/)
+        template<template<typename> class ElementCheck>
+        static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& /*parser*/, RangeLink<ElementCheck>& /*object*/)
         {
             throw std::runtime_error("This class not designed for reading. It is output only.");
             // Note: It could potentially be used for reading.
@@ -82,6 +107,23 @@ struct RangeLinkSerializer
 
 }
 
-ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::RangeLink, ThorsAnvil::Nisse::MCP::Data::RangeLinkSerializer);
+/*
+ * ThorsAnvil_MakeTraitCustomSerialize() only generates a full specialization,
+ * so the partial specialization for the RangeLink template is written by hand.
+ */
+namespace ThorsAnvil::Serialize
+{
+template<template<typename> class ElementCheck>
+class Traits<ThorsAnvil::Nisse::MCP::Data::RangeLink<ElementCheck>>
+{
+    public:
+        static constexpr TraitType type = TraitType::Custom_Serialize;
+        using SerializingType   = ThorsAnvil::Nisse::MCP::Data::RangeLinkSerializer;
+        static std::size_t getPrintSize(PrinterInterface& printer, ThorsAnvil::Nisse::MCP::Data::RangeLink<ElementCheck> const& object, bool)
+        {
+            return SerializingType::getPrintSize(printer, object);
+        }
+};
+}
 
 #endif

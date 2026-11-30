@@ -63,7 +63,7 @@ struct Completion
 };
 struct CompletionRef
 {
-    RangeLink               values;
+    StringRangeLink         values;
     OptLong                 total;
     OptBool                 hasMore;
 };
