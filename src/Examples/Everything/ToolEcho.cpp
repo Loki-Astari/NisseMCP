@@ -30,7 +30,7 @@ ToolEcho::ToolEcho()
                     .addProperty(MCP::Zod{"message", MCP::Data::PODType::String});
 }
 
-void ToolEcho::call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
+void ToolEcho::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
 {
     toolTransport.sendContent(MCP::Data::TextContent{.text = std::format("Echo: {}", values["message"])});
 }

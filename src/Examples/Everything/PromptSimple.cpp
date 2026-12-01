@@ -11,7 +11,7 @@ PromptSimple::PromptSimple()
     icons = promptIcons;
 }
 
-void PromptSimple::execute(MCP::Data::ArgumentValues const& /*arguments*/, MCP::ServerType::PromptActionTransport& transport) const
+void PromptSimple::execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& /*arguments*/) const
 {
     transport.sendResponse(std::initializer_list<MCP::Data::PromptMessage>
            {

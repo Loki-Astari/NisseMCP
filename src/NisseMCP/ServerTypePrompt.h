@@ -1,0 +1,54 @@
+#ifndef THORSANVIL_NISSE_MCP_PROMPT_INTERFACE_H
+#define THORSANVIL_NISSE_MCP_PROMPT_INTERFACE_H
+
+#include "NisseMCPConfig.h"
+#include "DataDiscovery.h"
+#include "DataCommon.h"
+#include "ActionPrompt.h"
+#include "DataResource.h"
+#include "DataTool.h"
+#include "ActionCompletion.h"
+#include "PathChecker.h"
+#include "Reactor.h"
+
+#include <string>
+#include <string_view>
+#include <type_traits>
+
+namespace ThorsAnvil::Nisse::MCP::ServerType
+{
+class PromptActionTransport
+{
+    ActionTransport<Action::PromptGet>&     transport;
+    Data::OptCRefResultMetaObject           responseMeta;
+    Data::ResultType                        responseResultType;
+    OptString                               responseDescription;
+    public:
+        PromptActionTransport(Data::OptCRefResultMetaObject& meta, OptStringView description, ActionTransport<Action::PromptGet>& transport)
+            : transport{transport}
+            , responseMeta{meta}
+            , responseResultType{Data::ResultType::complete}
+            , responseDescription{description}
+        {}
+        void meta(Data::ResultMetaObject const& meta)   {responseMeta = meta;}
+        void resultType(Data::ResultType type)          {responseResultType = type;}
+        void description(std::string_view str)          {responseDescription = str;}
+
+        template<std::ranges::input_range R>
+        requires std::convertible_to<std::ranges::range_value_t<R>, Data::PromptMessage>
+        void sendResponse(R promptMessages)
+        {
+            transport.sendResponse(Data::GetPromptResult{responseMeta, responseResultType, responseDescription, promptMessages});
+        }
+
+};
+class Prompt: public Data::Prompt
+{
+    public:
+        virtual ~Prompt()   {}
+        virtual void execute(PromptActionTransport& transport, Data::ArgumentValues const& arguments) const = 0;
+        virtual bool hasCompletion() const {return false;}
+        virtual bool complete(Data::PromptReference const&, Data::CompleteRequestParams&, ActionTransport<Action::CompletionComplete>&) {return false;}
+};
+}
+#endif

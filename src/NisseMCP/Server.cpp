@@ -2,7 +2,6 @@
 #include "ServerConfig.h"
 #include "JsonRPC.h"
 #include "PODValue.h"
-#include "ServerInterface.h"
 #include "Transport.h"
 #include "MapStringWithEnvironment.h"
 
@@ -141,7 +140,7 @@ void Server::promptGet(Data::GetPromptRequestParams&& param, ActionTransport<Act
     }
     ServerType::Prompt&                 prompt = *(*find);
     ServerType::PromptActionTransport   promptGetTransport(meta, prompt.description, transport);
-    prompt.execute(param.arguments.value_or(Data::ArgumentValues{}), promptGetTransport);
+    prompt.execute(promptGetTransport, param.arguments.value_or(Data::ArgumentValues{}));
 }
 void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTransport<Action::ResourceRead>& transport)
 {
@@ -158,7 +157,7 @@ void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTranspor
     }
 
     ServerType::Resource&           resource = *(*find);
-    SimpleServerResourceTransport   resourceTransport;
+    ServerType::SimpleServerResourceTransport   resourceTransport;
     resource.getResource(resourceTransport, values);
     transport.sendResponse(Data::ReadResourceResult{{}, Data::ResultType::complete, 60000, Data::CacheScope::Public, std::move(resourceTransport).getContent()});
 }
@@ -170,7 +169,7 @@ void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Actio
     }
 
     ServerType::Tool&           tool = *(*find);
-    ServerToolTransport         toolTransport{transport};
+    ServerType::ServerToolTransport         toolTransport{transport};
     Data::MapPODValue           alternativeValues;
     Data::MapPODValue&          values = param.arguments.has_value() ? param.arguments.value() : alternativeValues;
     try

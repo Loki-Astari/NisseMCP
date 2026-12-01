@@ -27,7 +27,7 @@ PromptCompletion::PromptCompletion()
                 };
 }
 
-void PromptCompletion::execute(MCP::Data::ArgumentValues const& arguments, MCP::ServerType::PromptActionTransport& transport) const
+void PromptCompletion::execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments) const
 {
     std::string_view department = getOrDefault(arguments, "department", ""sv);
     std::string_view name = getOrDefault(arguments, "name", ""sv);

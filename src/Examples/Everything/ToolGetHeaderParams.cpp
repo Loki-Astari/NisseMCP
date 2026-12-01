@@ -63,7 +63,7 @@ struct LocalStructuredData
     MCP::Strings    repeated;
 };
 ThorsAnvil_MakeTrait(LocalStructuredData, region, regionHeader, repeated);
-void ToolGetHeaderParam::call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
+void ToolGetHeaderParam::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
 {
     std::string region      = values["region"];                         // std::get<std::string>(getOrDefaultByRef(values, "region", MCP::Data::PODValue{""}).getValue());
     long        repeat      = values["repeat"];                         // std::get<std::string>(getOrDefaultByRef(values, "repeat", MCP::Data::PODValue{""}).getValue());

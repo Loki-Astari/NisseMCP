@@ -1,47 +1,14 @@
-#ifndef THORSANVIL_NISSE_MCP_RESOURCE_READER_H
-#define THORSANVIL_NISSE_MCP_RESOURCE_READER_H
+#ifndef THORSANVIL_NISSE_MCP_TOOL_INTERFACE_H
+#define THORSANVIL_NISSE_MCP_TOOL_INTERFACE_H
 
 #include "NisseMCPConfig.h"
 #include "ActionTool.h"
-#include "DataResource.h"
 #include "Reactor.h"
 
 #include <string>
-#include <string_view>
-#include <map>
-#include <optional>
-#include <ostream>
-#include <sstream>
 
-namespace ThorsAnvil::Nisse::MCP
+namespace ThorsAnvil::Nisse::MCP::ServerType
 {
-
-class ServerResourceTransport
-{
-    public:
-        virtual ~ServerResourceTransport()   {}
-        std::ostream& getOutput(std::string_view uri, Data::ResourceContentType type);
-        virtual std::ostream& getOutput(std::string_view uri, Data::ResourceContentType type, std::string_view mimeType)    = 0;
-};
-
-class SimpleServerResourceTransport: public ServerResourceTransport
-{
-    struct SimpleBlock
-    {
-        Data::ResourceContentType   type;
-        std::stringstream           output;
-        SimpleBlock(Data::ResourceContentType type)
-            : type{type}
-        {}
-    };
-    std::map<std::string, SimpleBlock>      streams;
-    Data::TextBlobResourceContents          contents;
-    public:
-        using ServerResourceTransport::getOutput;
-        virtual std::ostream& getOutput(std::string_view uri, Data::ResourceContentType type, std::string_view mimeType) override;
-        Data::TextBlobResourceContents getContent() &&;
-};
-
 class ServerToolTransport
 {
     ActionTransport<Action::ToolCall>&      transport;
@@ -96,7 +63,24 @@ class ServerToolTransport
             });
         }
 };
+class Tool: public Data::Tool
+{
+        static const Data::MapJSONObject    defaultArguments;
+    public:
+        virtual ~Tool()     {}
+        virtual void call(ServerToolTransport& toolTransport, Data::MapPODValue const& values) = 0;
+        bool validateArguments(ServerToolTransport& toolTransport, Data::MapPODValue& values) const;
+    private:
+        bool validateType(ServerToolTransport& toolTransport, std::string const& argumentName, Data::PODValue const& argumentValue, Data::Property const& property) const;
+        bool validateNull(ServerToolTransport& toolTransport, std::string const& argumentName, Data::Property const& property) const;
+        bool validateBool(ServerToolTransport& toolTransport, std::string const& argumentName, bool const& value, Data::Property const& property) const;
+        bool validateString(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value, Data::Property const& property) const;
+        bool validateInteger(ServerToolTransport& toolTransport, std::string const& argumentName, long const& value, Data::Property const& property) const;
+        bool validateNumber(ServerToolTransport& toolTransport, std::string const& argumentName, double const& value, Data::Property const& property) const;
+        bool validateObject(ServerToolTransport& toolTransport, std::string const& argumentName, Data::JSONObject const& value, Data::Property const& property) const;
+        bool validateArray(ServerToolTransport& toolTransport, std::string const& argumentName, Data::JSONObject const& value, Data::Property const& property) const;
 
+        bool validateURI(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
+};
 }
-
 #endif

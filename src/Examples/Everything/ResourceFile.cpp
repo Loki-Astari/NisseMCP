@@ -22,7 +22,7 @@ ResourceFile::ResourceFile(std::string_view localFileName, std::string_view exte
     icons = resourceIcons;
 }
 
-void ResourceFile::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const
+void ResourceFile::getResource(MCP::ServerType::ServerResourceTransport& resourceTransport, MCP::MapString const&) const
 {
     std::ostream& output = resourceTransport.getOutput(uri.value(), MCP::Data::Text, mimeType.value());
     std::ifstream file{fileName};

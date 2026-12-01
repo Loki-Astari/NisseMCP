@@ -1,7 +1,9 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_MINTED_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_MINTED_H
 
-#include "NisseMCP/ServerInterface.h"
+#include "NisseMCP/ServerTypeResource.h"
+#include "NisseMCP/DataResource.h"
+#include "NisseMCP/DataContent.h"
 
 #include <string>
 #include <string_view>
@@ -37,7 +39,7 @@ class MintedData
     public:
         MintedResource const& getResource(std::string const& uri);
         void clearMintedResources();
-        ThorsAnvil::Nisse::MCP::Data::ResourceLink  mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob);
+        ThorsAnvil::Nisse::MCP::Data::ResourceLink mintBlobResource(std::string_view name, std::string_view mimeType, std::string_view blob);
 
     private:
         void sweep(Time now);
@@ -51,7 +53,7 @@ class ResourceMinted: public MCP::ServerType::Resource
     MintedData&     mintedData;
     public:
         ResourceMinted(MintedData& mintedData);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const& val) const override;
+        virtual void getResource(MCP::ServerType::ServerResourceTransport& resourceTransport, MCP::MapString const& val) const override;
 };
 
 #endif

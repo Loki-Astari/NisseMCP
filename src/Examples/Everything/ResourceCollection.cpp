@@ -24,7 +24,7 @@ std::string CollectionItem::collectionItemUri() const
     return std::format("{}/{}", itemUriBase, id);
 }
 
-void CollectionItem::outputResource(MCP::ServerResourceTransport& resourceTransport) const
+void CollectionItem::outputResource(MCP::ServerType::ServerResourceTransport& resourceTransport) const
 {
     std::ostream& output = resourceTransport.getOutput(collectionItemUri(), MCP::Data::Text, mimeType);
     output << ThorsAnvil::Serialize::jsonExporter(*this);
@@ -40,7 +40,7 @@ ResourceCollectionCollectionItem::ResourceCollectionCollectionItem(CollectionIte
     description = "A resource collection: one read returns every item in the catalog as a separate content, each under its own demo://resource/collection/item/{itemId} URI."s;
 }
 
-void ResourceCollectionCollectionItem::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const
+void ResourceCollectionCollectionItem::getResource(MCP::ServerType::ServerResourceTransport& resourceTransport, MCP::MapString const&) const
 {
     for (auto const& item: collection) {
         item.outputResource(resourceTransport);
@@ -56,7 +56,7 @@ CollectionByCategory::CollectionByCategory(CollectionItems const& collection)
     description = R"(A resource collection filtered by the {category} variable (${COLLECTION_CATEGORIES.join(", ")}): one read returns each item in that category as a separate content, under its own URI.)"s;
 }
 
-void CollectionByCategory::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const& values) const
+void CollectionByCategory::getResource(MCP::ServerType::ServerResourceTransport& resourceTransport, MCP::MapString const& values) const
 {
     std::string category = getOrDefault(values, "category"s, ""s);
     bool found = false;
@@ -80,7 +80,7 @@ CollectionItemById::CollectionItemById(CollectionItems const& collection)
     description = "One item of the resource collections, selected by the {itemId} variable (1 to 5). The collections return their items under these URIs.";
 }
 
-void CollectionItemById::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const& values) const
+void CollectionItemById::getResource(MCP::ServerType::ServerResourceTransport& resourceTransport, MCP::MapString const& values) const
 {
     std::string itemIdStr = getOrDefault(values, "itemId"s, ""s);
     int         itemId = std::stoi(itemIdStr);

@@ -1,7 +1,7 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_COLLECTION_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_RESOURCE_COLLECTION_H
 
-#include "NisseMCP/ServerInterface.h"
+#include "NisseMCP/ServerTypeResource.h"
 #include "ThorSerialize/Traits.h"
 
 #include <vector>
@@ -16,7 +16,7 @@ struct CollectionItem
     std::string         category;
 
     std::string collectionItemUri() const;
-    void outputResource(MCP::ServerResourceTransport& resourceTransport) const;
+    void outputResource(MCP::ServerType::ServerResourceTransport& resourceTransport) const;
 };
 
 ThorsAnvil_MakeTrait(CollectionItem, id, name, price, category);
@@ -38,21 +38,21 @@ class ResourceCollectionCollectionItem: public ResourceCollection
 {
     public:
         ResourceCollectionCollectionItem(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
+        virtual void getResource(MCP::ServerType::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
 };
 
 class CollectionByCategory: public ResourceCollection
 {
     public:
         CollectionByCategory(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
+        virtual void getResource(MCP::ServerType::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
 };
 
 class CollectionItemById: public ResourceCollection
 {
     public:
         CollectionItemById(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
+        virtual void getResource(MCP::ServerType::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
 };
 
 #endif

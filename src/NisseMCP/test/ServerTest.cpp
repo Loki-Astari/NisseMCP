@@ -209,7 +209,7 @@ struct TestPrompt: ServerType::Prompt
         {
             name = "TestPrompt";
         }
-        virtual void execute(Data::ArgumentValues const& arguments, ServerType::PromptActionTransport& transport) const override
+        virtual void execute(ServerType::PromptActionTransport& transport, Data::ArgumentValues const& arguments) const override
         {
             transport.sendResponse(std::initializer_list<Data::PromptMessage>{{Data::Role::user, {}}, {Data::Role::user, {}}});
         }
@@ -234,7 +234,7 @@ struct TestResource: ServerType::Resource
 {
     public:
         TestResource(): ServerType::Resource{"test://resource"} {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, MapString const& val) const override
+        virtual void getResource(ServerType::ServerResourceTransport& resourceTransport, MapString const& val) const override
         {
             resourceTransport.getOutput("test://resource", Data::ResourceContentType::Text) << "R1";
             resourceTransport.getOutput("test://resource#blob", Data::ResourceContentType::Blob) << "B1";
@@ -244,7 +244,7 @@ struct TestResourceTemplate: ServerType::Resource
 {
     public:
         TestResourceTemplate(): ServerType::Resource{"test://template/{Bob}/fork"} {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, MapString const& val) const override
+        virtual void getResource(ServerType::ServerResourceTransport& resourceTransport, MapString const& val) const override
         {
             using namespace std::string_literals;
             auto find = val.find("Bob");
@@ -306,7 +306,7 @@ struct TestTool: ServerType::Tool
                             .addProperty(Zod{"Small", Data::PODType::String}.maxLength(3))
                             .addProperty(Zod{"URI", Data::PODType::String}.format(Data::StringFormat::Uri));
         }
-        virtual void call(ServerToolTransport& toolTransport, Data::MapPODValue const& values) override
+        virtual void call(ServerType::ServerToolTransport& toolTransport, Data::MapPODValue const& values) override
         {
             for (auto const& v: values) {
                 switch (v.second.getType())
