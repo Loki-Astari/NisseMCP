@@ -2,6 +2,7 @@
 #include "ServerConfig.h"
 #include "JsonRPC.h"
 #include "PODValue.h"
+#include "ServerInterface.h"
 #include "Transport.h"
 #include "MapStringWithEnvironment.h"
 
@@ -138,8 +139,9 @@ void Server::promptGet(Data::GetPromptRequestParams&& param, ActionTransport<Act
     if (find == std::end(prompts)) {
         throw MCP::MCPInvalidParam{"Unknown Prompt: no_such_promp"sv, LogInfoInternal{"me", param.name}};
     }
-    ServerType::Prompt&         prompt = *(*find);
-    transport.sendResponse(Data::GetPromptResult{{}, Data::ResultType::complete, prompt.description, prompt.execute(param.arguments.value_or(Data::ArgumentValues{}))});
+    ServerType::Prompt&                 prompt = *(*find);
+    ServerType::PromptActionTransport   promptGetTransport(meta, prompt.description, transport);
+    prompt.execute(param.arguments.value_or(Data::ArgumentValues{}), promptGetTransport);
 }
 void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTransport<Action::ResourceRead>& transport)
 {

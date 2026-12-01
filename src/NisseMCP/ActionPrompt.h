@@ -25,6 +25,7 @@ struct PromptGet
     static std::string const method;
     using Request           = Data::GetPromptRequestParams;
     using Response          = Data::GetPromptResult;   // or InputRequiredResult
+    using ClientResponse    = Data::GetPromptResultDecode;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#notifications%2Fprompts%2Flist_changed

@@ -209,9 +209,9 @@ struct TestPrompt: ServerType::Prompt
         {
             name = "TestPrompt";
         }
-        virtual Data::PromptMessages execute(Data::ArgumentValues const& arguments) const override
+        virtual void execute(Data::ArgumentValues const& arguments, ServerType::PromptActionTransport& transport) const override
         {
-            return Data::PromptMessages{Data::PromptMessage{Data::Role::user, {}}, Data::PromptMessage{Data::Role::user, {}}};
+            transport.sendResponse(std::initializer_list<Data::PromptMessage>{{Data::Role::user, {}}, {Data::Role::user, {}}});
         }
 };
 TEST(ServerTest, DiscoveryWithPrompt)
@@ -421,7 +421,7 @@ TEST(ServerTest, PromptGet)
 {
     using Test     = Action::PromptGet;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     TestPrompt          prompt;
     ServerTester<Test, Response>  server([&](Server& server)

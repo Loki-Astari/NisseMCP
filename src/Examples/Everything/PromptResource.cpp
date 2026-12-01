@@ -64,7 +64,7 @@ PromptResource::PromptResource()
                 };
 }
 
-MCP::Data::PromptMessages PromptResource::execute(MCP::Data::ArgumentValues const& arguments) const
+void PromptResource::execute(MCP::Data::ArgumentValues const& arguments, MCP::ServerType::PromptActionTransport& transport) const
 {
     std::string_view resourceType = getOrDefault(arguments, "resourceType", ""sv);
     if (resourceType != resourceTypeText && resourceType != resourceTypeBlob) {
@@ -77,8 +77,9 @@ MCP::Data::PromptMessages PromptResource::execute(MCP::Data::ArgumentValues cons
         throw MCP::MCPInvalidParam{MCP::ErrorMsg{std::format("Invalid resourceId: {}. Must be a finite positive integer.", resourceIdStr)}};
     }
     MCP::Data::TextBlobResourceContent resource = resourceType == resourceTypeText ? textResource(textResourceUri(resourceId), resourceId) : blobResource(blobResourceUri(resourceId), resourceId);
-    return {
+    transport.sendResponse(std::initializer_list<MCP::Data::PromptMessage>
+           {
                 {MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("This prompt includes the {} resource with id: {}. Please analyze the following resource:", resourceType, resourceId)}},
                 {MCP::Data::Role::user, MCP::Data::EmbeddedResource{.resource = std::move(resource)}}
-           };
+           });
 }

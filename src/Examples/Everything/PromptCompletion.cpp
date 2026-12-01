@@ -27,13 +27,14 @@ PromptCompletion::PromptCompletion()
                 };
 }
 
-MCP::Data::PromptMessages PromptCompletion::execute(MCP::Data::ArgumentValues const& arguments) const
+void PromptCompletion::execute(MCP::Data::ArgumentValues const& arguments, MCP::ServerType::PromptActionTransport& transport) const
 {
     std::string_view department = getOrDefault(arguments, "department", ""sv);
     std::string_view name = getOrDefault(arguments, "name", ""sv);
-    return {
+    transport.sendResponse(std::initializer_list<MCP::Data::PromptMessage>
+           {
                 {MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("Please promote {} to the head of the {} team", name, department)}}
-           };
+           });
 }
 
 bool PromptCompletion::complete(MCP::Data::PromptReference const& /*ref*/, MCP::Data::CompleteRequestParams& param, MCP::ActionTransport<MCP::Action::CompletionComplete>& transport)

@@ -7,6 +7,7 @@
 
 #include "ThorSerialize/Traits.h"
 
+#include <functional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -81,6 +82,8 @@ struct ResultMetaObject
     Implementation              serverInfo;
     //  TODO [key: string]: unknown;
 };
+using CRefResultMetaObject = std::reference_wrapper<const ResultMetaObject>;
+using OptCRefResultMetaObject = std::optional<CRefResultMetaObject>;
 using OptResultMetaObject = std::optional<ResultMetaObject>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#clientcapabilities

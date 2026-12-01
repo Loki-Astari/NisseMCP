@@ -11,9 +11,10 @@ PromptSimple::PromptSimple()
     icons = promptIcons;
 }
 
-MCP::Data::PromptMessages PromptSimple::execute(MCP::Data::ArgumentValues const& /*arguments*/) const
+void PromptSimple::execute(MCP::Data::ArgumentValues const& /*arguments*/, MCP::ServerType::PromptActionTransport& transport) const
 {
-    return {
+    transport.sendResponse(std::initializer_list<MCP::Data::PromptMessage>
+           {
                 {MCP::Data::Role::user, MCP::Data::TextContent{.text = "This is a simple prompt without arguments."}}
-           };
+           });
 }

@@ -9,7 +9,7 @@ class PromptResource: public MCP::ServerType::Prompt
 {
     public:
         PromptResource();
-        virtual MCP::Data::PromptMessages execute(MCP::Data::ArgumentValues const& arguments) const override;
+        virtual void execute(MCP::Data::ArgumentValues const& arguments, MCP::ServerType::PromptActionTransport& transport) const override;
 };
 
 #endif
