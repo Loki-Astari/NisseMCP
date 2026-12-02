@@ -6,6 +6,7 @@
 #include <algorithm>
 
 using namespace ThorsAnvil::Nisse::MCP::ServerType;
+#if 0
 
 
 // Just a convenience function for call the cirtual method.
@@ -46,3 +47,4 @@ ThorsAnvil::Nisse::MCP::Data::TextBlobResourceContents SimpleServerResourceTrans
     }
     return std::move(contents);
 }
+#endif

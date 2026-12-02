@@ -1,5 +1,6 @@
 #include "PromptResource.h"
 #include "Utility.h"
+#include "NisseMCP/DataCommon.h"
 
 #include <string>
 #include <string_view>
@@ -33,18 +34,20 @@ MCP::Data::TextBlobResourceContent textResource(URL uri, int resourceId)
 {
     auto timestamp = std::chrono::system_clock::now();
     return {
-                .uri = uri.toString(),
-                .mimeType = "text/plain",
-                .text = std::format("Resource {}: This is a plaintext resource created at {:%FT%TZ}", resourceId, timestamp)
+                MCP::Data::ResourceContentType::Text,
+                uri.toString(),
+                "text/plain",
+                std::format("Resource {}: This is a plaintext resource created at {:%FT%TZ}", resourceId, timestamp)
            };
 }
 MCP::Data::TextBlobResourceContent blobResource(URL uri, int resourceId)
 {
     auto timestamp = std::chrono::system_clock::now();
     return {
-                .uri = uri.toString(),
-                .mimeType = "application/octet-stream",
-                .blob = base64Encode(std::format("Resource {}: This is a base64 blob created at {:%FT%TZ}", resourceId, timestamp))
+                MCP::Data::ResourceContentType::Blob,
+                uri.toString(),
+                "application/octet-stream",
+                base64Encode(std::format("Resource {}: This is a base64 blob created at {:%FT%TZ}", resourceId, timestamp))
            };
 }
 

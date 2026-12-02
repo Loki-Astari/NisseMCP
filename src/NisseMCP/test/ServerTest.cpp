@@ -2,6 +2,7 @@
 #include "Common.h"
 #include "DataCommon.h"
 #include "DataContent.h"
+#include "DataResource.h"
 #include "PODValue.h"
 #include "Server.h"
 #include "JsonRPC.h"
@@ -234,23 +235,27 @@ struct TestResource: ServerType::Resource
 {
     public:
         TestResource(): ServerType::Resource{"test://resource"} {}
-        virtual void getResource(ServerType::ServerResourceTransport& resourceTransport, MapString const& val) const override
+        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val) const override
         {
-            resourceTransport.getOutput("test://resource", Data::ResourceContentType::Text) << "R1";
-            resourceTransport.getOutput("test://resource#blob", Data::ResourceContentType::Blob) << "B1";
+            resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContent>{
+                    Data::TextBlobResourceContent{Data::ResourceContentType::Text, "test://resource", "R1"},
+                    Data::TextBlobResourceContent{Data::ResourceContentType::Blob, "test://resource#blob", "B1"},
+            });
         }
 };
 struct TestResourceTemplate: ServerType::Resource
 {
     public:
         TestResourceTemplate(): ServerType::Resource{"test://template/{Bob}/fork"} {}
-        virtual void getResource(ServerType::ServerResourceTransport& resourceTransport, MapString const& val) const override
+        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val) const override
         {
             using namespace std::string_literals;
             auto find = val.find("Bob");
             std::string const& bob = find == std::end(val) ? "<Not Found>"s : find->second;
-            resourceTransport.getOutput("test://template", Data::ResourceContentType::Text) << "R1 >" << bob << "<";
-            resourceTransport.getOutput("test://template#blob", Data::ResourceContentType::Blob) << "B1 >" << bob << "<";
+            resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContent>{
+                    Data::TextBlobResourceContent{Data::ResourceContentType::Text, "test://template", std::format("R1 >{}<", bob)},
+                    Data::TextBlobResourceContent{Data::ResourceContentType::Blob, "test://template#blob", std::format("B1 >{}<", bob)},
+            });
         }
 };
 TEST(ServerTest, DiscoveryWithResource)
@@ -455,7 +460,7 @@ TEST(ServerTest, ResourceRead)
 {
     using Test     = Action::ResourceRead;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     TestResource        resource;
     ServerTester<Test, Response>  server([&](Server& server)
@@ -481,7 +486,7 @@ TEST(ServerTest, ResourceTemplateRead)
 {
     using Test     = Action::ResourceRead;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     TestResourceTemplate resource;
     ServerTester<Test, Response>  server([&](Server& server)

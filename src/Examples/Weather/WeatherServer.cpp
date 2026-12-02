@@ -41,6 +41,6 @@ void PlanVacationPrompt::execute(ThorsAnvil::Nisse::MCP::ServerType::PromptActio
                 {.role = Role::user,      .content = TextContent{.text = "Some Text"}},
                 {.role = Role::assistant, .content = AudioContent{.data = "Some Data", .mimeType = "audio/hi"}},
                 {.role = Role::user,      .content = ResourceLink{.name = "fred", .uri = "http://resource.com/stuff", .description ="fred thinks", .mimeType = "text/url"}},
-                {.role = Role::assistant, .content = EmbeddedResource{.resource = {.uri = "https://resource.com/other", .mimeType = "text/other", .text = "More text"}}}
+                {.role = Role::assistant, .content = EmbeddedResource{.resource = {ThorsAnvil::Nisse::MCP::Data::ResourceContentType::Text, "https://resource.com/other", "text/other", "More text"}}}
              });
 }

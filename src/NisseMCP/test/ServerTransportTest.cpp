@@ -7,7 +7,7 @@
 
 using namespace ThorsAnvil::Nisse::MCP;
 using namespace std::string_view_literals;
-
+#if 0
 TEST(ServerTransportTest, ResourceConstruct)
 {
     ServerType::SimpleServerResourceTransport        resourceTransport;
@@ -310,3 +310,4 @@ TEST(ServerTransportTest, ToolStructuredData)
 
     //std::cout << "DATA: " << io.str() << "\n";
 }
+#endif

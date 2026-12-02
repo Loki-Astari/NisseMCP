@@ -1,6 +1,7 @@
 #include "ResourceFile.h"
 #include "ServerIcons.h"
 
+#include <iterator>
 #include <string>
 #include <string_view>
 #include <format>
@@ -22,11 +23,13 @@ ResourceFile::ResourceFile(std::string_view localFileName, std::string_view exte
     icons = resourceIcons;
 }
 
-void ResourceFile::getResource(MCP::ServerType::ServerResourceTransport& resourceTransport, MCP::MapString const&) const
+void ResourceFile::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& /*values*/) const
 {
-    std::ostream& output = resourceTransport.getOutput(uri.value(), MCP::Data::Text, mimeType.value());
     std::ifstream file{fileName};
-    output << file.rdbuf();
+    std::string   fileData{std::istream_iterator<char>{file}, std::istream_iterator<char>{}};
+    resourceTransport.sendResponse(std::initializer_list<MCP::Data::TextBlobResourceContent>{
+            {MCP::Data::ResourceContentType::Text, uri.value(), mimeType.value(), std::move(fileData)}
+     });
 }
 
 bool ResourceFile::iendsWith(std::string_view localFileName, std::string_view suffix)

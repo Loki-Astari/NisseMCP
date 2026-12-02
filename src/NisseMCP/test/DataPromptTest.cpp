@@ -159,12 +159,12 @@ TEST(DataPrompTest, PromptGetResponse)
                                             Data::PromptMessage{.role = Data::Role::assistant, .content = Data::ImageContent{.data = "ImgData", .mimeType = "image/png"}},
                                             Data::PromptMessage{.role = Data::Role::user,      .content = Data::AudioContent{.data = "AudData", .mimeType = "audio/wav"}},
                                             Data::PromptMessage{.role = Data::Role::assistant, .content = Data::ResourceLink{.name = "link1", .uri = "file://link1"}},
-                                            Data::PromptMessage{.role = Data::Role::user,      .content = Data::EmbeddedResource{.resource = {.uri = "file://res1", .text = "Resource Text"}}}
+                                            Data::PromptMessage{.role = Data::Role::user,      .content = Data::EmbeddedResource{.resource = {Data::ResourceContentType::Text, "file://res1", "Resource Text"}}}
                                         }
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";
-    EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","description":"A prompt result","messages":[{"role":"user","content":{"type":"text","text":"Hello"}},{"role":"assistant","content":{"type":"image","data":"ImgData","mimeType":"image/png"}},{"role":"user","content":{"type":"audio","data":"AudData","mimeType":"audio/wav"}},{"role":"assistant","content":{"type":"resource_link","name":"link1","uri":"file://link1"}},{"role":"user","content":{"type":"resource","resource":{"uri":"file://res1","text":"Resource Text"}}}]})", output.str());
+    EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","description":"A prompt result","messages":[{"role":"user","content":{"type":"text","text":"Hello"}},{"role":"assistant","content":{"type":"image","data":"ImgData","mimeType":"image/png"}},{"role":"user","content":{"type":"audio","data":"AudData","mimeType":"audio/wav"}},{"role":"assistant","content":{"type":"resource_link","name":"link1","uri":"file://link1"}},{"role":"user","content":{"type":"resource","resource":{"uri":"file://res1","mimeType":"text/plain","text":"Resource Text"}}}]})", output.str());
 
     Data::GetPromptResultDecode  result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);

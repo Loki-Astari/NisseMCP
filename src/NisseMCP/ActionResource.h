@@ -25,6 +25,7 @@ struct ResourceRead
     static std::string const method;
     using Request           = Data::ReadResourceRequestParams;
     using Response          = Data::ReadResourceResult; // or InputRequiredResult
+    using ClientResponse    = Data::ReadResourceResultDecode; // or InputRequiredResult
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Ftemplates%2Flist

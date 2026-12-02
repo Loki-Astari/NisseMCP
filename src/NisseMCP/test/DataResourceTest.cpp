@@ -116,25 +116,26 @@ TEST(DataResourceTest, ReadResourceRequest)
 
 TEST(DataResourceTest, ReadResourceResponse)
 {
+    Data::ResultMetaObject        metaObject{.serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"} };
+    Data::OptCRefResultMetaObject meta{metaObject};
     std::stringstream       output;
+
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ReadResourceResult{
-                                        ._meta = {{
-                                            .serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"}
-                                        }},
+                                        ._meta = meta,
                                         .resultType = Data::ResultType::complete,
                                         .ttlMs = 30000,
                                         .cacheScope = Data::CacheScope::Public,
-                                        .contents = {
-                                            Data::TextBlobResourceContent{.uri = "file://resource1", .mimeType = "text/plain", .text = "Some Text"},
-                                            Data::TextBlobResourceContent{.uri = "file://resource2", .mimeType = "image/png", .blob = "SomeBlob"}
+                                        .contents = std::initializer_list<Data::TextBlobResourceContent>{
+                                            Data::TextBlobResourceContent{Data::ResourceContentType::Text, "file://resource1", "text/plain", "Some Text"},
+                                            Data::TextBlobResourceContent{Data::ResourceContentType::Blob, "file://resource2", "image/png", "SomeBlob"}
                                         }
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";
     EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","ttlMs":30000,"cacheScope":"public","contents":[{"uri":"file://resource1","mimeType":"text/plain","text":"Some Text"},{"uri":"file://resource2","mimeType":"image/png","blob":"SomeBlob"}]})", output.str());
 
-    Data::ReadResourceResult    result;
+    Data::ReadResourceResultDecode    result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
     ASSERT_TRUE(result._meta.has_value());

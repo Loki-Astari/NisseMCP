@@ -6,6 +6,7 @@
 #include "SerializableId.h"
 
 #include "ThorSerialize/Traits.h"
+#include "ThorsCrypto/base64.h"
 
 #include <functional>
 #include <string>
@@ -173,6 +174,46 @@ struct TextBlobResourceContent
     // Need to explicitly code this (assuming we want to check)
     OptString           text;
     OptString           blob;
+
+    public:
+        TextBlobResourceContent()                                           {}
+        TextBlobResourceContent(TextBlobResourceContent const&)             = default;
+        TextBlobResourceContent(TextBlobResourceContent&&)                  = default;
+        TextBlobResourceContent& operator=(TextBlobResourceContent const&)  = default;
+        TextBlobResourceContent& operator=(TextBlobResourceContent&&)       = default;
+        TextBlobResourceContent(Data::ResourceContentType type, std::string uri, OptString const& mimeType, std::string&& data)
+            : uri{std::move(uri)}
+            , mimeType{mimeType}
+        {
+            switch (type)
+            {
+                case Data::ResourceContentType::Text:
+                    text = std::move(data);
+                    break;
+                case Data::ResourceContentType::Blob:
+                    if (mimeType == "application/octet-stream") {
+                        std::string encoded;
+                        encoded.reserve(data.size() * 4 / 3 + 3);
+                        std::copy(ThorsAnvil::Crypto::make_encode64(std::begin(data)), ThorsAnvil::Crypto::make_encode64(std::end(data)),
+                              std::back_inserter(encoded));
+                        blob = std::move(encoded);
+                    }
+                    else {
+                        blob = std::move(data);
+                    }
+                    break;
+            }
+        }
+        TextBlobResourceContent(Data::ResourceContentType type, std::string uri, std::string&& data)
+            : TextBlobResourceContent(type, uri, getDefaultMimeType(type), std::forward<std::string>(data))
+        {}
+
+    private:
+        std::string const& getDefaultMimeType(Data::ResourceContentType type)
+        {
+            static const std::string defaultMimeType[2] = {"text/plain", "application/octet-stream"};
+            return defaultMimeType[type];
+        }
 };
 using TextBlobResourceContents = std::vector<TextBlobResourceContent>;
 

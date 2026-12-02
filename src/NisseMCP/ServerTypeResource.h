@@ -16,31 +16,36 @@
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {
-class ServerResourceTransport
+class ResourceActionTransport
 {
+    ActionTransport<Action::ResourceRead>&  transport;
+    Data::OptCRefResultMetaObject           resourceMeta;
+    Data::ResultType                        resourceResultType;
+    long                                    resourceTtlMs;
+    Data::CacheScope                        resourceCacheScope;
+
     public:
-        virtual ~ServerResourceTransport()   {}
-        std::ostream& getOutput(std::string_view uri, Data::ResourceContentType type);
-        virtual std::ostream& getOutput(std::string_view uri, Data::ResourceContentType type, std::string_view mimeType)    = 0;
+        ResourceActionTransport(Data::OptCRefResultMetaObject& meta, ActionTransport<Action::ResourceRead>& transport)
+            : transport{transport}
+            , resourceMeta{meta}
+            , resourceResultType{Data::ResultType::complete}
+            , resourceTtlMs{60'000}
+            , resourceCacheScope{Data::CacheScope::Public}
+        {}
+
+        void meta(Data::ResultMetaObject& meta)     {resourceMeta = meta;}
+        void resultType(Data::ResultType type)      {resourceResultType = type;}
+        void ttlMs(long ttl)                        {resourceTtlMs = ttl;}
+        void cacheScope(Data::CacheScope scope)     {resourceCacheScope = scope;}
+
+        template<std::ranges::input_range R>
+        requires std::convertible_to<std::ranges::range_value_t<R>, Data::TextBlobResourceContent>
+        void sendResponse(R resourceContent)
+        {
+            transport.sendResponse(Data::ReadResourceResult{resourceMeta, resourceResultType, resourceTtlMs, resourceCacheScope, resourceContent});
+        }
 };
 
-class SimpleServerResourceTransport: public ServerResourceTransport
-{
-    struct SimpleBlock
-    {
-        Data::ResourceContentType   type;
-        std::stringstream           output;
-        SimpleBlock(Data::ResourceContentType type)
-            : type{type}
-        {}
-    };
-    std::map<std::string, SimpleBlock>      streams;
-    Data::TextBlobResourceContents          contents;
-    public:
-        using ServerResourceTransport::getOutput;
-        virtual std::ostream& getOutput(std::string_view uri, Data::ResourceContentType type, std::string_view mimeType) override;
-        Data::TextBlobResourceContents getContent() &&;
-};
 class Resource: public Data::Resource
 {
     PathChecker pathChecker;
@@ -56,7 +61,7 @@ class Resource: public Data::Resource
             }
         }
         virtual ~Resource()  {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, MapString const& val) const = 0;
+        virtual void getResource(ResourceActionTransport& resourceTransport, MapString const& val) const = 0;
         virtual bool hasCompletion() const {return false;}
         virtual bool complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ActionTransport<Action::CompletionComplete>&)    {return false;}
 

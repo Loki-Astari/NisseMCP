@@ -13,7 +13,7 @@ class ResourceFile: public MCP::ServerType::Resource
     std::string fileName;
     public:
         ResourceFile(std::string_view localFileName, std::string_view uri);
-        virtual void getResource(MCP::ServerType::ServerResourceTransport& resourceTransport, MCP::MapString const&) const override;
+        virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&) const override;
 
     private:
         static bool iendsWith(std::string_view localFileName, std::string_view suffix);

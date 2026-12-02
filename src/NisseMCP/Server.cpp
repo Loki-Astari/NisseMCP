@@ -2,6 +2,7 @@
 #include "ServerConfig.h"
 #include "JsonRPC.h"
 #include "PODValue.h"
+#include "ServerTypeResource.h"
 #include "Transport.h"
 #include "MapStringWithEnvironment.h"
 
@@ -157,9 +158,8 @@ void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTranspor
     }
 
     ServerType::Resource&           resource = *(*find);
-    ServerType::SimpleServerResourceTransport   resourceTransport;
+    ServerType::ResourceActionTransport     resourceTransport{meta, transport};
     resource.getResource(resourceTransport, values);
-    transport.sendResponse(Data::ReadResourceResult{{}, Data::ResultType::complete, 60000, Data::CacheScope::Public, std::move(resourceTransport).getContent()});
 }
 void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Action::ToolCall>& transport)
 {
