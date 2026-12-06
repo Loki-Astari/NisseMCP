@@ -84,7 +84,7 @@ struct ResultMetaObject
     Implementation              serverInfo;
     //  TODO [key: string]: unknown;
 };
-using CRefResultMetaObject = std::reference_wrapper<const ResultMetaObject>;
+using CRefResultMetaObject = CRef<ResultMetaObject>;
 using OptCRefResultMetaObject = std::optional<CRefResultMetaObject>;
 using OptResultMetaObject = std::optional<ResultMetaObject>;
 

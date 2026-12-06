@@ -82,7 +82,7 @@ template<typename Action, typename Source>
 typename Action::Response Server::getList(Data::PaginatedRequestParams const& param, std::vector<Source*> const& source)
 {
     std::size_t cursor = std::stoul(param.cursor.value_or("0"));
-    std::vector<std::reference_wrapper<typename Action::List>>   local;
+    std::vector<Ref<typename Action::List>>   local;
     static const std::size_t localBlockSize = 5;
 
     const std::size_t start = cursor;

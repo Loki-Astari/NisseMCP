@@ -38,7 +38,7 @@ struct Resource
     OptMetaObject /*veraoff*/   _meta;
 };
 using Resources = std::vector<Resource>;
-using RefResources = std::vector<std::reference_wrapper<Resource>>;
+using RefResources = std::vector<Ref<Resource>>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listresourcesresult
 struct ListResourcesResult

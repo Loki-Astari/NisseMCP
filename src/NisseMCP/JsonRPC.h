@@ -36,8 +36,8 @@ struct JsonRPCRequest
     OptJsonId                           id;         // id can be number / null
                                                     // Note: A notification can be sent either way and does not have an id.
                                                     //       As a result there is no response for a notification.
-    std::reference_wrapper<std::string const> method;
-    std::reference_wrapper<Param const>       params;
+    CRef<std::string>                   method;
+    CRef<Param>                         params;
 
     public:
         JsonRPCRequest(JsonId id, std::string const& method, Param const& params)
@@ -60,7 +60,7 @@ struct JsonRPCResponse
 {
     std::string                         jsonrpc;
     SerializableId                      id;         // id can be number / string (response must have an id no null value allowed).
-    std::reference_wrapper<Param>       result;
+    Ref<Param>                          result;
     public:
         JsonRPCResponse(SerializableId id, Param& result)
             : jsonrpc{"2.0"}
@@ -110,8 +110,8 @@ template<typename ErrorData = LogInfoInternal>
 struct ErrorOut
 {
     using ErrorReturnType       = GetReturnTypeIfExists_t<ErrorData>;
-    using ErrorReturnTypeCRef   = std::reference_wrapper<ErrorReturnType const>;
-    using ErrorDataCRef         = std::reference_wrapper<ErrorData const>;
+    using ErrorReturnTypeCRef   = CRef<ErrorReturnType>;
+    using ErrorDataCRef         = CRef<ErrorData>;
 
     int                                 code;
     // TODO: Make this a string_view for outgoing. string for incoming.
@@ -128,7 +128,7 @@ struct ErrorOut
         {}
 };
 template<typename ErrorData>
-using ErrorOutCRef = std::reference_wrapper<ErrorOut<ErrorData> const>;
+using ErrorOutCRef = CRef<ErrorOut<ErrorData>>;
 
 template<typename ErrorData = LogInfoInternal>
 struct JsonRPCErrorOut

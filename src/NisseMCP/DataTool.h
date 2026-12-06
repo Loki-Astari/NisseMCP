@@ -119,7 +119,7 @@ struct Tool
     OptMetaObject           _meta;
 };
 using Tools = std::vector<Tool>;
-using RefTools = std::vector<std::reference_wrapper<Tool>>;
+using RefTools = std::vector<Ref<Tool>>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listtoolsresult
 struct ListToolsResult

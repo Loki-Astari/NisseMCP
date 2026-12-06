@@ -52,7 +52,7 @@ struct Prompt
     OptMetaObject               _meta;
 };
 using Prompts = std::vector<Prompt>;
-using RefPrompts = std::vector<std::reference_wrapper<Prompt>>;
+using RefPrompts = std::vector<Ref<Prompt>>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listpromptsresult
 struct ListPromptsResult
