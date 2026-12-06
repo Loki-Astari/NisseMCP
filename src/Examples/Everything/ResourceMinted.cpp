@@ -93,7 +93,7 @@ void ResourceMinted::getResource(MCP::ServerType::ResourceActionTransport& resou
 {
     const std::string uri = getOrDefault(val, "uri", ""s);
     MintedResource const& resource = mintedData.getResource(uri);
-    resourceTransport.sendResponse(std::initializer_list<MCP::Data::TextBlobResourceContent>{
+    resourceTransport.sendResponse(std::initializer_list<MCP::Data::TextBlobResourceContentRange>{
             {MCP::Data::ResourceContentType::Blob, uri, mimeType, std::string{resource.blob}}
      });
 }

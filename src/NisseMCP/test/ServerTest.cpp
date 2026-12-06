@@ -237,9 +237,9 @@ struct TestResource: ServerType::Resource
         TestResource(): ServerType::Resource{"test://resource"} {}
         virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val) const override
         {
-            resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContent>{
-                    Data::TextBlobResourceContent{Data::ResourceContentType::Text, "test://resource", "R1"},
-                    Data::TextBlobResourceContent{Data::ResourceContentType::Blob, "test://resource#blob", "B1"},
+            resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{
+                    Data::TextBlobResourceContentRange{Data::ResourceContentType::Text, "test://resource", "R1"},
+                    Data::TextBlobResourceContentRange{Data::ResourceContentType::Blob, "test://resource#blob", "B1"},
             });
         }
 };
@@ -252,9 +252,9 @@ struct TestResourceTemplate: ServerType::Resource
             using namespace std::string_literals;
             auto find = val.find("Bob");
             std::string const& bob = find == std::end(val) ? "<Not Found>"s : find->second;
-            resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContent>{
-                    Data::TextBlobResourceContent{Data::ResourceContentType::Text, "test://template", std::format("R1 >{}<", bob)},
-                    Data::TextBlobResourceContent{Data::ResourceContentType::Blob, "test://template#blob", std::format("B1 >{}<", bob)},
+            resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{
+                    Data::TextBlobResourceContentRange{Data::ResourceContentType::Text, "test://template", std::format("R1 >{}<", bob)},
+                    Data::TextBlobResourceContentRange{Data::ResourceContentType::Blob, "test://template#blob", std::format("B1 >{}<", bob)},
             });
         }
 };

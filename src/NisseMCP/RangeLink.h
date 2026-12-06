@@ -12,6 +12,7 @@
 #include <functional>
 #include <ranges>
 #include <type_traits>
+#include <concepts>
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {
@@ -31,6 +32,17 @@ struct IsStringLike: std::bool_constant<
         std::is_same_v<std::decay_t<T>, const char*>      ||
         std::is_same_v<std::decay_t<T>, char*>>
 {};
+
+template<typename R>
+concept CharRange =
+        ThorsAnvil::Serialize::SerializableRange<R>
+    &&  std::same_as<std::remove_cv_t<std::ranges::range_value_t<R>>, char>;
+
+template<typename R>
+concept ContiguousCharRange =
+        CharRange<R>
+    &&  std::ranges::contiguous_range<R const>
+    &&  std::ranges::sized_range<R const>;
 
 /*
  * Allows you to store a std::range like object in another object without
@@ -60,14 +72,21 @@ struct RangeLink
     RangeLink(Range range)
         : writeFunc{[range](ThorsAnvil::Serialize::Serializer& parent, ThorsAnvil::Serialize::PrinterInterface& printer)
                         {
-                            using Traits = ThorsAnvil::Serialize::Traits<Range>;
-                            static auto constexpr type = Traits::type;
-                            ThorsAnvil::Serialize::SerializerForBlock<type, Range>         block{parent, printer, range};
-                            block.printMembers();
+                            if constexpr (CharRange<Range>) {
+                                // Special handling for string like ranges.
+                                write(printer, range);
+                            }
+                            else {
+                                using Traits = ThorsAnvil::Serialize::Traits<Range>;
+                                static auto constexpr type = Traits::type;
+                                ThorsAnvil::Serialize::SerializerForBlock<type, Range>         block{parent, printer, range};
+                                block.printMembers();
+                            }
                         }
                    }
         , sizeFunc{[range = std::move(range)](ThorsAnvil::Serialize::PrinterInterface& printer)
                         {
+                            // Never called for strings.
                             using Traits = ThorsAnvil::Serialize::Traits<Range>;
                             return Traits::getPrintSize(printer, range, false);
                         }
@@ -77,6 +96,31 @@ struct RangeLink
             ElementCheck<std::ranges::range_value_t<Range>>::value,
             "Range element type rejected by RangeLink's ElementCheck"
         );
+    }
+
+    template<ContiguousCharRange R>
+    static void write(ThorsAnvil::Serialize::PrinterInterface& printer, R const& range)
+    {
+        printer.addValue(std::string_view{std::ranges::data(range), static_cast<std::size_t>(std::ranges::size(range))});
+    }
+
+    template<CharRange R>
+    static void write(ThorsAnvil::Serialize::PrinterInterface& printer, R const& range)
+    {
+        printer.addStringOpen(0);
+        char        buffer[256];
+        std::size_t used = 0;
+        for (char c: ThorsAnvil::Serialize::RangeMemberExtractor<R>::iterable(range)) {
+            buffer[used++] = c;
+            if (used == sizeof(buffer)) {
+                printer.addStringBlock(std::string_view{buffer, used});
+                used = 0;
+            }
+        }
+        if (used != 0) {
+            printer.addStringBlock(std::string_view{buffer, used});
+        }
+        printer.addStringClose();
     }
 };
 

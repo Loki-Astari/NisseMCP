@@ -15,9 +15,9 @@ namespace ThorsAnvil::Nisse::MCP::Data
 {
 
 template<typename T>
-struct IsTextBlobResourceContent: std::bool_constant<std::is_same_v<std::decay_t<T>, TextBlobResourceContent>>
+struct IsTextBlobResourceContentRange: std::bool_constant<std::is_same_v<std::decay_t<T>, TextBlobResourceContentRange>>
 {};
-using TextBlobResourceContentRangeLink = RangeLink<IsTextBlobResourceContent>;
+using TextBlobResourceContentRangeLink = RangeLink<IsTextBlobResourceContentRange>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resource
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resourcetemplate

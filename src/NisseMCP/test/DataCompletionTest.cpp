@@ -23,6 +23,7 @@ TEST(DataCompletionTest, Vector)
                     .values = result
                 }
             });
+    std::cerr << ">" << ss << "<\n";
     auto find = ss.find(R"(["Martin", "Mark", "Ken", "Stephen", "David", "Don"])");
     EXPECT_NE(std::string::npos, find);
 }

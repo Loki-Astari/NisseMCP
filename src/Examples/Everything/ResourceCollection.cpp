@@ -29,7 +29,7 @@ void CollectionItem::outputResource(MCP::ServerType::ResourceActionTransport& re
     std::string collectionData;
     collectionData << ThorsAnvil::Serialize::jsonExporter(*this);
 
-    resourceTransport.sendResponse(std::initializer_list<MCP::Data::TextBlobResourceContent>{
+    resourceTransport.sendResponse(std::initializer_list<MCP::Data::TextBlobResourceContentRange>{
             {MCP::Data::ResourceContentType::Text, collectionItemUri(), mimeType, std::move(collectionData)}
      });
 };
