@@ -4,9 +4,12 @@
 #include "NisseMCPConfig.h"
 #include "Common.h"
 #include "SerializableId.h"
+#include "RangeLink.h"
 
 #include "ThorSerialize/Traits.h"
+#include "ThorsCrypto/base64.h"
 
+#include <functional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -81,6 +84,8 @@ struct ResultMetaObject
     Implementation              serverInfo;
     //  TODO [key: string]: unknown;
 };
+using CRefResultMetaObject = CRef<ResultMetaObject>;
+using OptCRefResultMetaObject = std::optional<CRefResultMetaObject>;
 using OptResultMetaObject = std::optional<ResultMetaObject>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#clientcapabilities
@@ -153,12 +158,107 @@ using OptAnnotations = std::optional<Annotations>;
 using InputResponses = std::map<std::string, std::string>;
 using OptInputResponses = std::optional<InputResponses>;
 
+template<typename T>
+struct IsTextRange: std::bool_constant<std::is_same_v<std::decay_t<T>, char>>
+{};
+using TextRangeLink = RangeLink<IsTextRange>;
+using OptTextRangeLink = std::optional<TextRangeLink>;
+
 // TextBlobResourceContent is an amalgamation of these two types.
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#blobresourcecontents
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#textresourcecontents
-
 enum ResourceContentType {Text, Blob};
-extern std::array<std::string_view, 2> resourceContentTypeDefaultMimeType;
+
+/*
+ * A range adapter that base64 encodes the chars of the underlying range.
+ * The underlying range is owned by the view, so it can be safely
+ * copied into a RangeLink. Each call to begin() starts a new encoding pass.
+ *
+ * Note: R only needs to be an input_range, so a single pass range
+ *       (e.g. std::ranges::subrange<std::istreambuf_iterator<char>>) can be used.
+ *       For these each call to begin() continues from where the last pass
+ *       stopped, so the view can only be serialized once.
+ */
+template<std::ranges::input_range R>
+requires std::ranges::common_range<R const>
+class Base64EncodeView
+{
+    R       data;
+    public:
+        Base64EncodeView(R data)
+            : data(std::move(data))
+        {}
+        auto begin() const  {return ThorsAnvil::Crypto::make_encode64(std::ranges::begin(data));}
+        auto end()   const  {return ThorsAnvil::Crypto::make_encode64(std::ranges::end(data));}
+};
+
+/*
+ * The output version of TextBlobResourceContent (see below).
+ * The text/blob is any range of char (copied into a RangeLink) so the
+ * content does not need to be materialized into a std::string.
+ */
+struct TextBlobResourceContentRange
+{
+    std::string         uri;
+    OptString           mimeType;
+    OptMetaObject       _meta;
+    //
+    // A resource should have one of these two.
+    // No automated way of enforcing this currently.
+    // Need to explicitly code this (assuming we want to check)
+    OptTextRangeLink    text;
+    OptTextRangeLink    blob;
+
+    public:
+        TextBlobResourceContentRange()                                           {}
+
+        template<std::ranges::range R>
+        TextBlobResourceContentRange(Data::ResourceContentType type, std::string uri, OptString const& mimeType, R data)
+            : uri{std::move(uri)}
+            , mimeType{mimeType}
+        {
+            init(type, std::move(data));
+        }
+        template<std::ranges::range R>
+        TextBlobResourceContentRange(Data::ResourceContentType type, std::string uri, R data)
+            : TextBlobResourceContentRange(type, std::move(uri), getDefaultMimeType(type), std::move(data))
+        {}
+        // Non range data (e.g. string literals) is converted to std::string so the RangeLink owns a copy.
+        TextBlobResourceContentRange(Data::ResourceContentType type, std::string uri, OptString const& mimeType, std::string data)
+            : uri{std::move(uri)}
+            , mimeType{mimeType}
+        {
+            init(type, std::move(data));
+        }
+        TextBlobResourceContentRange(Data::ResourceContentType type, std::string uri, std::string data)
+            : TextBlobResourceContentRange(type, std::move(uri), getDefaultMimeType(type), std::move(data))
+        {}
+
+    private:
+        template<std::ranges::range R>
+        void init(Data::ResourceContentType type, R data)
+        {
+            switch (type)
+            {
+                case Data::ResourceContentType::Text:
+                    text.emplace(std::move(data));
+                    break;
+                case Data::ResourceContentType::Blob:
+                    if (mimeType == "application/octet-stream") {
+                        blob.emplace(Base64EncodeView<R>{std::move(data)});
+                    }
+                    else {
+                        blob.emplace(std::move(data));
+                    }
+                    break;
+            }
+        }
+        static std::string const& getDefaultMimeType(Data::ResourceContentType type)
+        {
+            static const std::string defaultMimeType[2] = {"text/plain", "application/octet-stream"};
+            return defaultMimeType[type];
+        }
+};
 struct TextBlobResourceContent
 {
     std::string         uri;
@@ -170,6 +270,46 @@ struct TextBlobResourceContent
     // Need to explicitly code this (assuming we want to check)
     OptString           text;
     OptString           blob;
+
+    public:
+        TextBlobResourceContent()                                           {}
+        TextBlobResourceContent(TextBlobResourceContent const&)             = default;
+        TextBlobResourceContent(TextBlobResourceContent&&)                  = default;
+        TextBlobResourceContent& operator=(TextBlobResourceContent const&)  = default;
+        TextBlobResourceContent& operator=(TextBlobResourceContent&&)       = default;
+        TextBlobResourceContent(Data::ResourceContentType type, std::string uri, OptString const& mimeType, std::string&& data)
+            : uri{std::move(uri)}
+            , mimeType{mimeType}
+        {
+            switch (type)
+            {
+                case Data::ResourceContentType::Text:
+                    text = std::move(data);
+                    break;
+                case Data::ResourceContentType::Blob:
+                    if (mimeType == "application/octet-stream") {
+                        std::string encoded;
+                        encoded.reserve(data.size() * 4 / 3 + 3);
+                        std::copy(ThorsAnvil::Crypto::make_encode64(std::begin(data)), ThorsAnvil::Crypto::make_encode64(std::end(data)),
+                              std::back_inserter(encoded));
+                        blob = std::move(encoded);
+                    }
+                    else {
+                        blob = std::move(data);
+                    }
+                    break;
+            }
+        }
+        TextBlobResourceContent(Data::ResourceContentType type, std::string uri, std::string&& data)
+            : TextBlobResourceContent(type, uri, getDefaultMimeType(type), std::forward<std::string>(data))
+        {}
+
+    private:
+        std::string const& getDefaultMimeType(Data::ResourceContentType type)
+        {
+            static const std::string defaultMimeType[2] = {"text/plain", "application/octet-stream"};
+            return defaultMimeType[type];
+        }
 };
 using TextBlobResourceContents = std::vector<TextBlobResourceContent>;
 
@@ -201,6 +341,7 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::PaginatedRequestParams,      
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ResultMetaObject,            serverInfo);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Annotations,                 audience, priority, lastModified);
 ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Data::TextBlobResourceContent,    uri, mimeType, text, blob, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::TextBlobResourceContentRange,uri, mimeType, text, blob, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::NotificationMetaObject,      subscriptionId);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::NotificationParams,          _meta);
 

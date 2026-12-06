@@ -1,29 +1,49 @@
-#ifndef THORSANVIL_NISSE_MCP_SERVER_INTERFACE_H
-#define THORSANVIL_NISSE_MCP_SERVER_INTERFACE_H
+#ifndef THORSANVIL_NISSE_MCP_TOOL_INTERFACE_H
+#define THORSANVIL_NISSE_MCP_TOOL_INTERFACE_H
 
 #include "NisseMCPConfig.h"
-#include "DataDiscovery.h"
-#include "DataPrompt.h"
-#include "DataResource.h"
-#include "DataTool.h"
-#include "ActionCompletion.h"
-#include "ServerTransport.h"
-#include "PathChecker.h"
+#include "ActionTool.h"
+#include "Reactor.h"
 
 #include <string>
-#include <string_view>
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {
-class Prompt: public Data::Prompt
+class ServerToolTransport
 {
+    ActionTransport<Action::ToolCall>&      transport;
+    Data::OptCRefResultMetaObject           responseMeta;
+    Data::ResultType                        responseResultType;
+    OptBool                                 responseIsError;
     public:
-        virtual ~Prompt()   {}
-        virtual Data::PromptMessages execute(Data::ArgumentValues const& arguments) const = 0;
-        virtual bool                 hasCompletion() const {return false;}
-        virtual bool                 complete(Data::PromptReference const&, Data::CompleteRequestParams&, ActionTransport<Action::CompletionComplete>&) {return false;}
-};
+        ServerToolTransport(Data::OptCRefResultMetaObject& meta, ActionTransport<Action::ToolCall>& transport)
+            : transport{transport}
+            , responseMeta{meta}
+            , responseResultType{Data::ResultType::complete}
+        {}
 
+        void meta(Data::ResultMetaObject const& meta)   {responseMeta = meta;}
+        void resulType(Data::ResultType type)           {responseResultType = type;}
+        void isError(bool error)                        {responseIsError = error;}
+
+        template<std::ranges::input_range R>
+        requires std::convertible_to<std::ranges::range_value_t<R>, Data::ContentBlock>
+        void sendResponse(R content)
+        {
+            transport.sendResponse(Data::CallToolResult{responseMeta, responseResultType, content, responseIsError});
+        }
+
+        template<typename T>
+        void sendStructuredData(T const& data)
+        {
+            static const ThorsAnvil::Serialize::PrinterConfig config{ThorsAnvil::Serialize::OutputType::Stream};
+
+            std::stringstream  content;
+            content << ThorsAnvil::Serialize::jsonExporter(data, config);
+
+            transport.sendResponse(Data::CallToolStructuredResult<T>{responseMeta, responseResultType, {Data::TextContent{.text = std::move(content).str()}}, data, responseIsError});
+        }
+};
 class Tool: public Data::Tool
 {
         static const Data::MapJSONObject    defaultArguments;
@@ -43,29 +63,5 @@ class Tool: public Data::Tool
 
         bool validateURI(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
 };
-
-class Resource: public Data::Resource
-{
-    PathChecker pathChecker;
-    public:
-        Resource(std::string_view uriValue)
-            : pathChecker{uriValue}
-        {
-            if (pathChecker.isTemplate()) {
-                uriTemplate = uriValue;
-            }
-            else {
-                uri = uriValue;
-            }
-        }
-        virtual ~Resource()  {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, MapString const& val) const = 0;
-        virtual bool hasCompletion() const {return false;}
-        virtual bool complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ActionTransport<Action::CompletionComplete>&)    {return false;}
-
-        bool isTemplate()                                        const {return pathChecker.isTemplate();}
-        bool matchURL(std::string_view uri, MapString& valueMap) const {return pathChecker.match(uri, valueMap);}
-};
-
 }
 #endif

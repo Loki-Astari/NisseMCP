@@ -1,7 +1,7 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOLS_GET_ENV_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOLS_GET_ENV_H
 
-#include "NisseMCP/ServerInterface.h"
+#include "NisseMCP/ServerTypeTool.h"
 
 #include <string>
 #include <set>
@@ -19,7 +19,7 @@ class ToolGetEnv: public MCP::ServerType::Tool
 
     public:
         ToolGetEnv();
-        virtual void call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values) override;
+        virtual void call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values) override;
     private:
         bool isCredentialName(std::string key) const;
         bool includeSecrets() const;

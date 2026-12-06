@@ -35,11 +35,10 @@ struct SerializableId: public std::variant<std::string, long>
 using OptSerializableId             = std::optional<SerializableId>;
 
 
-class IdSerializer: public ThorsAnvil::Serialize::SerializeVariant
+class IdSerializer: public ThorsAnvil::Serialize::SerializeVariant<SerializableId>
 {
     public:
-        template<typename T>
-        static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& parser, T& object)
+        static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& parser, SerializableId& object)
         {
             auto token = parser.getToken();
             if (token != ThorsAnvil::Serialize::ParserToken::Value) {

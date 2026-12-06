@@ -27,29 +27,28 @@ PromptCompletion::PromptCompletion()
                 };
 }
 
-MCP::Data::PromptMessages PromptCompletion::execute(MCP::Data::ArgumentValues const& arguments) const
+void PromptCompletion::execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments) const
 {
     std::string_view department = getOrDefault(arguments, "department", ""sv);
     std::string_view name = getOrDefault(arguments, "name", ""sv);
-    return {
+    transport.sendResponse(std::initializer_list<MCP::Data::PromptMessage>
+           {
                 {MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("Please promote {} to the head of the {} team", name, department)}}
-           };
+           });
 }
 
 bool PromptCompletion::complete(MCP::Data::PromptReference const& /*ref*/, MCP::Data::CompleteRequestParams& param, MCP::ActionTransport<MCP::Action::CompletionComplete>& transport)
 {
     if (param.argument.name == "department") {
-        auto filter = departments | std::views::keys;
-        std::vector<std::string_view>    result{std::begin(filter), std::end(filter)};
-        transport.sendResponse(MCP::Data::CompleteResult{.resultType = MCP::Data::ResultType::complete, .completion = {.values = result}});
+        auto filter = departments | std::views::keys | std::views::filter([&](auto const& d){return d.starts_with(param.argument.value);});
+        transport.sendResponse(MCP::Data::CompleteResult{.resultType = MCP::Data::ResultType::complete, .completion = {.values = std::move(filter)}});
     }
     if (param.argument.name == "name") {
         std::vector<std::string> const& names = departments[param.context.value().arguments.value()["department"]];
         auto filter = names
                         | std::views::filter([&](std::string const& name){return name.starts_with(param.argument.value);});
 
-        std::vector<std::string_view>   result{std::begin(filter), std::end(filter)};
-        transport.sendResponse(MCP::Data::CompleteResult{.resultType = MCP::Data::ResultType::complete, .completion = {.values = result}});
+        transport.sendResponse(MCP::Data::CompleteResult{.resultType = MCP::Data::ResultType::complete, .completion = {.values = std::move(filter)}});
     }
     return false;
 }

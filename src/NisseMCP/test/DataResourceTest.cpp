@@ -4,6 +4,8 @@
 #include "ThorSerialize/JsonThor.h"
 #include "ThorSerialize/PrinterConfig.h"
 #include <sstream>
+#include <iterator>
+#include <ranges>
 
 using namespace ThorsAnvil::Nisse::MCP;
 
@@ -116,25 +118,26 @@ TEST(DataResourceTest, ReadResourceRequest)
 
 TEST(DataResourceTest, ReadResourceResponse)
 {
+    Data::ResultMetaObject        metaObject{.serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"} };
+    Data::OptCRefResultMetaObject meta{metaObject};
     std::stringstream       output;
+
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ReadResourceResult{
-                                        ._meta = {{
-                                            .serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"}
-                                        }},
+                                        ._meta = meta,
                                         .resultType = Data::ResultType::complete,
                                         .ttlMs = 30000,
                                         .cacheScope = Data::CacheScope::Public,
-                                        .contents = {
-                                            Data::TextBlobResourceContent{.uri = "file://resource1", .mimeType = "text/plain", .text = "Some Text"},
-                                            Data::TextBlobResourceContent{.uri = "file://resource2", .mimeType = "image/png", .blob = "SomeBlob"}
+                                        .contents = std::initializer_list<Data::TextBlobResourceContentRange>{
+                                            Data::TextBlobResourceContentRange{Data::ResourceContentType::Text, "file://resource1", "text/plain", "Some Text"},
+                                            Data::TextBlobResourceContentRange{Data::ResourceContentType::Blob, "file://resource2", "image/png", "SomeBlob"}
                                         }
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";
     EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","ttlMs":30000,"cacheScope":"public","contents":[{"uri":"file://resource1","mimeType":"text/plain","text":"Some Text"},{"uri":"file://resource2","mimeType":"image/png","blob":"SomeBlob"}]})", output.str());
 
-    Data::ReadResourceResult    result;
+    Data::ReadResourceResultDecode    result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
     ASSERT_TRUE(result._meta.has_value());
@@ -151,6 +154,38 @@ TEST(DataResourceTest, ReadResourceResponse)
     EXPECT_FALSE(result.contents[1].text.has_value());
     ASSERT_TRUE(result.contents[1].blob.has_value());
     EXPECT_EQ("SomeBlob", result.contents[1].blob.value());
+}
+
+TEST(DataResourceTest, ReadResourceResponseBlobFromStream)
+{
+    // A pair of istreambuf_iterator is a single pass (input) range.
+    // Base64EncodeView only requires an input_range, so the stream is
+    // base64 encoded directly without being copied into a string first.
+    // Note: istreambuf_iterator (not istream_iterator) so whitespace is not skipped.
+    using StreamRange = std::ranges::subrange<std::istreambuf_iterator<char>>;
+    static_assert(!std::ranges::forward_range<StreamRange>);
+
+    std::stringstream       input("any carnal pleasure");
+    StreamRange             range{std::istreambuf_iterator<char>{input}, std::istreambuf_iterator<char>{}};
+
+    Data::ResultMetaObject        metaObject{.serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"} };
+    Data::OptCRefResultMetaObject meta{metaObject};
+    std::stringstream       output;
+
+    output << ThorsAnvil::Serialize::jsonExporter(
+                Data::ReadResourceResult{
+                                        ._meta = meta,
+                                        .resultType = Data::ResultType::complete,
+                                        .ttlMs = 30000,
+                                        .cacheScope = Data::CacheScope::Public,
+                                        .contents = std::initializer_list<Data::TextBlobResourceContentRange>{
+                                            // Default mime type for a Blob is "application/octet-stream" which is base64 encoded.
+                                            Data::TextBlobResourceContentRange{Data::ResourceContentType::Blob, "file://resource2", range}
+                                        }
+                                    },
+                ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
+    //std::cerr << ">" << output.str() << "<\n";
+    EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","ttlMs":30000,"cacheScope":"public","contents":[{"uri":"file://resource2","mimeType":"application/octet-stream","blob":"YW55IGNhcm5hbCBwbGVhc3VyZQ=="}]})", output.str());
 }
 
 TEST(DataResourceTest, ListResourceTemplatesRequest)

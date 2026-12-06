@@ -1,11 +1,12 @@
-#include "ServerTransport.h"
-#include "DataCommon.h"
+#include "ServerTypeResource.h"
+#include "DataResource.h"
 
 #include "ThorsCrypto/base64.h"
 
 #include <algorithm>
 
-using namespace ThorsAnvil::Nisse::MCP;
+using namespace ThorsAnvil::Nisse::MCP::ServerType;
+#if 0
 
 
 // Just a convenience function for call the cirtual method.
@@ -22,7 +23,7 @@ std::ostream& SimpleServerResourceTransport::getOutput(std::string_view uri, Dat
     return value.first->second.output;
 }
 
-Data::TextBlobResourceContents SimpleServerResourceTransport::getContent() &&
+ThorsAnvil::Nisse::MCP::Data::TextBlobResourceContents SimpleServerResourceTransport::getContent() &&
 {
     for (auto& c: contents) {
         auto find = streams.find(c.uri);
@@ -46,3 +47,4 @@ Data::TextBlobResourceContents SimpleServerResourceTransport::getContent() &&
     }
     return std::move(contents);
 }
+#endif

@@ -3,6 +3,7 @@
 
 #include "NisseMCPConfig.h"
 #include "DataCommon.h"
+#include "RangeLink.h"
 
 #include "ThorSerialize/Traits.h"
 
@@ -62,7 +63,7 @@ struct Completion
 };
 struct CompletionRef
 {
-    CRefStringViews         values;
+    StringRangeLink         values;
     OptLong                 total;
     OptBool                 hasMore;
 };
@@ -70,7 +71,7 @@ struct CompletionRef
 struct CompleteResult
 {
     OptResultMetaObject     _meta;
-    ResultType              resultType;
+    ResultType              resultType      = ResultType::complete;
     CompletionRef           completion;
     // TODO [key: string]: unknown;
 };
@@ -78,7 +79,7 @@ struct CompleteResult
 struct CompleteResultDecode
 {
     OptResultMetaObject     _meta;
-    ResultType              resultType;
+    ResultType              resultType      = ResultType::complete;
     Completion              completion;
     // TODO [key: string]: unknown;
 };

@@ -3,6 +3,8 @@
 
 #include "NisseMCPConfig.h"
 
+#include "PODValue.h"
+
 #include "ThorSerialize/Traits.h"
 #include "ThorSerialize/SerUtil.h"
 #include <ThorSerialize/CustomSerializer.h>
@@ -14,7 +16,6 @@
 namespace ThorsAnvil::Nisse::MCP::Data
 {
 
-class PODValue;
 class MapPODValue;
 using MapPODValueStorage = std::map<std::string, PODValue>;
 using MapPODValueSerializer = ThorsAnvil::Serialize::SerializeSimpleCast<MapPODValue, MapPODValueStorage>;

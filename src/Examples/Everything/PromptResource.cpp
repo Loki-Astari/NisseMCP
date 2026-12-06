@@ -1,5 +1,6 @@
 #include "PromptResource.h"
 #include "Utility.h"
+#include "NisseMCP/DataCommon.h"
 
 #include <string>
 #include <string_view>
@@ -33,18 +34,20 @@ MCP::Data::TextBlobResourceContent textResource(URL uri, int resourceId)
 {
     auto timestamp = std::chrono::system_clock::now();
     return {
-                .uri = uri.toString(),
-                .mimeType = "text/plain",
-                .text = std::format("Resource {}: This is a plaintext resource created at {:%FT%TZ}", resourceId, timestamp)
+                MCP::Data::ResourceContentType::Text,
+                uri.toString(),
+                "text/plain",
+                std::format("Resource {}: This is a plaintext resource created at {:%FT%TZ}", resourceId, timestamp)
            };
 }
 MCP::Data::TextBlobResourceContent blobResource(URL uri, int resourceId)
 {
     auto timestamp = std::chrono::system_clock::now();
     return {
-                .uri = uri.toString(),
-                .mimeType = "application/octet-stream",
-                .blob = base64Encode(std::format("Resource {}: This is a base64 blob created at {:%FT%TZ}", resourceId, timestamp))
+                MCP::Data::ResourceContentType::Blob,
+                uri.toString(),
+                "application/octet-stream",
+                base64Encode(std::format("Resource {}: This is a base64 blob created at {:%FT%TZ}", resourceId, timestamp))
            };
 }
 
@@ -64,7 +67,7 @@ PromptResource::PromptResource()
                 };
 }
 
-MCP::Data::PromptMessages PromptResource::execute(MCP::Data::ArgumentValues const& arguments) const
+void PromptResource::execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments) const
 {
     std::string_view resourceType = getOrDefault(arguments, "resourceType", ""sv);
     if (resourceType != resourceTypeText && resourceType != resourceTypeBlob) {
@@ -77,8 +80,9 @@ MCP::Data::PromptMessages PromptResource::execute(MCP::Data::ArgumentValues cons
         throw MCP::MCPInvalidParam{MCP::ErrorMsg{std::format("Invalid resourceId: {}. Must be a finite positive integer.", resourceIdStr)}};
     }
     MCP::Data::TextBlobResourceContent resource = resourceType == resourceTypeText ? textResource(textResourceUri(resourceId), resourceId) : blobResource(blobResourceUri(resourceId), resourceId);
-    return {
+    transport.sendResponse(std::initializer_list<MCP::Data::PromptMessage>
+           {
                 {MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("This prompt includes the {} resource with id: {}. Please analyze the following resource:", resourceType, resourceId)}},
                 {MCP::Data::Role::user, MCP::Data::EmbeddedResource{.resource = std::move(resource)}}
-           };
+           });
 }

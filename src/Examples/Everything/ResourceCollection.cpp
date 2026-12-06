@@ -14,7 +14,7 @@
 using namespace std::string_literals;
 using namespace std::string_view_literals;
 
-std::string_view const mimeType             = "application/json"sv;
+std::string      const mimeType             = "application/json"s;
 std::string_view const summerSpecialsURI    = "demo://resource/collection/summer-specials"sv;
 std::string_view const categoryUriBase      = "demo://resource/collection/by-category/{category}"sv;
 std::string_view const itemUriBase          = "demo://resource/collection/item/{itemId}"sv;
@@ -24,10 +24,14 @@ std::string CollectionItem::collectionItemUri() const
     return std::format("{}/{}", itemUriBase, id);
 }
 
-void CollectionItem::outputResource(MCP::ServerResourceTransport& resourceTransport) const
+void CollectionItem::outputResource(MCP::ServerType::ResourceActionTransport& resourceTransport) const
 {
-    std::ostream& output = resourceTransport.getOutput(collectionItemUri(), MCP::Data::Text, mimeType);
-    output << ThorsAnvil::Serialize::jsonExporter(*this);
+    std::string collectionData;
+    collectionData << ThorsAnvil::Serialize::jsonExporter(*this);
+
+    resourceTransport.sendResponse(std::initializer_list<MCP::Data::TextBlobResourceContentRange>{
+            {MCP::Data::ResourceContentType::Text, collectionItemUri(), mimeType, std::move(collectionData)}
+     });
 };
 
 ResourceCollectionCollectionItem::ResourceCollectionCollectionItem(CollectionItems const& collection)
@@ -40,7 +44,7 @@ ResourceCollectionCollectionItem::ResourceCollectionCollectionItem(CollectionIte
     description = "A resource collection: one read returns every item in the catalog as a separate content, each under its own demo://resource/collection/item/{itemId} URI."s;
 }
 
-void ResourceCollectionCollectionItem::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const&) const
+void ResourceCollectionCollectionItem::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&) const
 {
     for (auto const& item: collection) {
         item.outputResource(resourceTransport);
@@ -56,7 +60,7 @@ CollectionByCategory::CollectionByCategory(CollectionItems const& collection)
     description = R"(A resource collection filtered by the {category} variable (${COLLECTION_CATEGORIES.join(", ")}): one read returns each item in that category as a separate content, under its own URI.)"s;
 }
 
-void CollectionByCategory::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const& values) const
+void CollectionByCategory::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values) const
 {
     std::string category = getOrDefault(values, "category"s, ""s);
     bool found = false;
@@ -80,7 +84,7 @@ CollectionItemById::CollectionItemById(CollectionItems const& collection)
     description = "One item of the resource collections, selected by the {itemId} variable (1 to 5). The collections return their items under these URIs.";
 }
 
-void CollectionItemById::getResource(MCP::ServerResourceTransport& resourceTransport, MCP::MapString const& values) const
+void CollectionItemById::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values) const
 {
     std::string itemIdStr = getOrDefault(values, "itemId"s, ""s);
     int         itemId = std::stoi(itemIdStr);

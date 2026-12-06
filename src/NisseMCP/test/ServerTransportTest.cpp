@@ -1,14 +1,16 @@
 #include <gtest/gtest.h>
 #include <string>
-#include "ServerTransport.h"
+#include "ServerTypePrompt.h"
+#include "ServerTypeResource.h"
+#include "ServerTypeTool.h"
 #include "ThorSerialize/Traits.h"
 
 using namespace ThorsAnvil::Nisse::MCP;
 using namespace std::string_view_literals;
-
+#if 0
 TEST(ServerTransportTest, ResourceConstruct)
 {
-    SimpleServerResourceTransport        resourceTransport;
+    ServerType::SimpleServerResourceTransport        resourceTransport;
 
     Data::TextBlobResourceContents output = std::move(resourceTransport).getContent();
 
@@ -17,7 +19,7 @@ TEST(ServerTransportTest, ResourceConstruct)
 
 TEST(ServerTransportTest, ResourceOneStreamEmptyText)
 {
-    SimpleServerResourceTransport        resourceTransport;
+    ServerType::SimpleServerResourceTransport        resourceTransport;
 
     std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Text, "text/mytype"sv);
 
@@ -34,7 +36,7 @@ TEST(ServerTransportTest, ResourceOneStreamEmptyText)
 
 TEST(ServerTransportTest, ResourceOneStreamEmptyTextDefaultMime)
 {
-    SimpleServerResourceTransport        resourceTransport;
+    ServerType::SimpleServerResourceTransport        resourceTransport;
 
 
     std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Text);
@@ -52,7 +54,7 @@ TEST(ServerTransportTest, ResourceOneStreamEmptyTextDefaultMime)
 
 TEST(ServerTransportTest, ResourceOneStreamEmptyBlob)
 {
-    SimpleServerResourceTransport        resourceTransport;
+    ServerType::SimpleServerResourceTransport        resourceTransport;
 
     std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Blob, "text/mytype"sv);
 
@@ -69,7 +71,7 @@ TEST(ServerTransportTest, ResourceOneStreamEmptyBlob)
 
 TEST(ServerTransportTest, ResourceOneStreamEmptyBlobDefaultMime)
 {
-    SimpleServerResourceTransport        resourceTransport;
+    ServerType::SimpleServerResourceTransport        resourceTransport;
 
 
     std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Blob);
@@ -87,7 +89,7 @@ TEST(ServerTransportTest, ResourceOneStreamEmptyBlobDefaultMime)
 
 TEST(ServerTransportTest, ResourceOneStreamText)
 {
-    SimpleServerResourceTransport        resourceTransport;
+    ServerType::SimpleServerResourceTransport        resourceTransport;
 
 
     std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Text);
@@ -101,7 +103,7 @@ TEST(ServerTransportTest, ResourceOneStreamText)
 
 TEST(ServerTransportTest, ResourceOneStreamBlob)
 {
-    SimpleServerResourceTransport        resourceTransport;
+    ServerType::SimpleServerResourceTransport        resourceTransport;
 
 
     std::ostream& stream = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Blob);
@@ -115,7 +117,7 @@ TEST(ServerTransportTest, ResourceOneStreamBlob)
 
 TEST(ServerTransportTest, ResourceTwoStream)
 {
-    SimpleServerResourceTransport        resourceTransport;
+    ServerType::SimpleServerResourceTransport        resourceTransport;
 
 
     std::ostream& stream1 = resourceTransport.getOutput("http://path1"sv, Data::ResourceContentType::Text);
@@ -135,7 +137,7 @@ TEST(ServerTransportTest, ToolConstruct)
     std::stringstream                   io;
     Transport                           transport{io, io};
     ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
-    ServerToolTransport                 toolTransport{actionTransport};
+    ServerType::ServerToolTransport                 toolTransport{actionTransport};
 }
 
 TEST(ServerTransportTest, ToolOK)
@@ -143,7 +145,7 @@ TEST(ServerTransportTest, ToolOK)
     std::stringstream                   io;
     Transport                           transport{io, io};
     ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
-    ServerToolTransport                 toolTransport{actionTransport};
+    ServerType::ServerToolTransport                 toolTransport{actionTransport};
 
     EXPECT_FALSE(toolTransport.replyAreadySent());
 }
@@ -153,7 +155,7 @@ TEST(ServerTransportTest, ToolNotOK)
     std::stringstream                   io;
     Transport                           transport{io, io};
     ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
-    ServerToolTransport                 toolTransport{actionTransport};
+    ServerType::ServerToolTransport                 toolTransport{actionTransport};
 
     toolTransport.sendStructuredData(12);
 
@@ -165,7 +167,7 @@ TEST(ServerTransportTest, ToolContentToOutput)
     std::stringstream                   io;
     Transport                           transport{io, io};
     ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
-    ServerToolTransport                 toolTransport{actionTransport};
+    ServerType::ServerToolTransport                 toolTransport{actionTransport};
 
     toolTransport.sendContent(Data::TextContent{"Hi There 1"});
     toolTransport.sendContent(Data::TextContent{"Hi There 2"});
@@ -184,7 +186,7 @@ TEST(ServerTransportTest, ToolContentText)
     std::stringstream                   io;
     Transport                           transport{io, io};
     ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
-    ServerToolTransport                 toolTransport{actionTransport};
+    ServerType::ServerToolTransport                 toolTransport{actionTransport};
 
     toolTransport.sendContent(Data::TextContent{"Hi There 1"});
 
@@ -199,7 +201,7 @@ TEST(ServerTransportTest, ToolContentImage)
     std::stringstream                   io;
     Transport                           transport{io, io};
     ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
-    ServerToolTransport                 toolTransport{actionTransport};
+    ServerType::ServerToolTransport                 toolTransport{actionTransport};
 
     toolTransport.sendContent(Data::ImageContent{"Image Data", "image/jpg"});
 
@@ -216,7 +218,7 @@ TEST(ServerTransportTest, ToolContentAudio)
     std::stringstream                   io;
     Transport                           transport{io, io};
     ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
-    ServerToolTransport                 toolTransport{actionTransport};
+    ServerType::ServerToolTransport                 toolTransport{actionTransport};
 
     toolTransport.sendContent(Data::AudioContent{"Audio Data", "audio/sound"});
 
@@ -233,7 +235,7 @@ TEST(ServerTransportTest, ToolContentResourceLink)
     std::stringstream                   io;
     Transport                           transport{io, io};
     ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
-    ServerToolTransport                 toolTransport{actionTransport};
+    ServerType::ServerToolTransport                 toolTransport{actionTransport};
 
     toolTransport.sendContent(Data::ResourceLink{{}, "Resource Data", "Resource Title", "ResourceURI", "Resource that I am testing", "resource/mime"});
 
@@ -250,7 +252,7 @@ TEST(ServerTransportTest, ToolContentEmpededResource)
     std::stringstream                   io;
     Transport                           transport{io, io};
     ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
-    ServerToolTransport                 toolTransport{actionTransport};
+    ServerType::ServerToolTransport                 toolTransport{actionTransport};
 
     toolTransport.sendContent(Data::EmbeddedResource{Data::TextBlobResourceContent{"URI://text", "Mime/text", {}, "Text", {}}});
     toolTransport.sendContent(Data::EmbeddedResource{Data::TextBlobResourceContent{"URI://blob", "Mime/blob", {}, {}, "Text"}});
@@ -284,7 +286,7 @@ TEST(ServerTransportTest, ToolStructuredData)
     std::stringstream                   io;
     Transport                           transport{io, io};
     ActionTransport<Action::ToolCall>   actionTransport{transport, 1};
-    ServerToolTransport                 toolTransport{actionTransport};
+    ServerType::ServerToolTransport                 toolTransport{actionTransport};
 
     toolTransport.sendStructuredData(TestDataBlock{"Block", 15, {1,33}});
 
@@ -308,37 +310,4 @@ TEST(ServerTransportTest, ToolStructuredData)
 
     //std::cout << "DATA: " << io.str() << "\n";
 }
-
-#if 0
-class ServerToolTransport
-{
-    ActionTransport<Data::ToolCall>&    transport;
-    Data::ContentBlocks                 content;
-    public:
-        Data::ContentBlocks getContent() &&
-        {
-            return std::move(content);
-        }
-
-        void sendContent(Data::ContentBlock&& data)
-        {
-            content.emplace_back(std::move(data));
-        }
-
-        template<typename T>
-        void sendStructuredData(T&& data)
-        {
-            std::stringstream  content;
-            content << ThorsAnvil::Serialize::jsonExporter(data);
-
-            transport.sendResponse(Data::CallToolResult<T>
-            {
-                ._meta              = {},
-                .resultType         = Data::ResultType::complete,
-                .content            = {Data::TextContent{std::move(content).str(), {}, {}}},
-                .structuredContent  = std::move(data),
-                .isError            = {}
-            });
-        }
-};
 #endif

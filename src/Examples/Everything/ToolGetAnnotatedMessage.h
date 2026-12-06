@@ -1,7 +1,7 @@
 #ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOLS_GET_ANNOTATED_MESSAGE_H
 #define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOLS_GET_ANNOTATED_MESSAGE_H
 
-#include "NisseMCP/ServerInterface.h"
+#include "NisseMCP/ServerTypeTool.h"
 
 namespace MCP = ThorsAnvil::Nisse::MCP;
 
@@ -10,7 +10,7 @@ class ToolGetAnnotatedMessage: public MCP::ServerType::Tool
 {
     public:
         ToolGetAnnotatedMessage();
-        virtual void call(MCP::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values) override;
+        virtual void call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values) override;
 };
 
 #endif

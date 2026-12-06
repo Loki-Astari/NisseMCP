@@ -2,6 +2,7 @@
 #include "Common.h"
 #include "DataCommon.h"
 #include "DataContent.h"
+#include "DataResource.h"
 #include "PODValue.h"
 #include "Server.h"
 #include "JsonRPC.h"
@@ -209,9 +210,9 @@ struct TestPrompt: ServerType::Prompt
         {
             name = "TestPrompt";
         }
-        virtual Data::PromptMessages execute(Data::ArgumentValues const& arguments) const override
+        virtual void execute(ServerType::PromptActionTransport& transport, Data::ArgumentValues const& arguments) const override
         {
-            return Data::PromptMessages{Data::PromptMessage{Data::Role::user, {}}, Data::PromptMessage{Data::Role::user, {}}};
+            transport.sendResponse(std::initializer_list<Data::PromptMessage>{{Data::Role::user, {}}, {Data::Role::user, {}}});
         }
 };
 TEST(ServerTest, DiscoveryWithPrompt)
@@ -234,23 +235,27 @@ struct TestResource: ServerType::Resource
 {
     public:
         TestResource(): ServerType::Resource{"test://resource"} {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, MapString const& val) const override
+        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val) const override
         {
-            resourceTransport.getOutput("test://resource", Data::ResourceContentType::Text) << "R1";
-            resourceTransport.getOutput("test://resource#blob", Data::ResourceContentType::Blob) << "B1";
+            resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{
+                    Data::TextBlobResourceContentRange{Data::ResourceContentType::Text, "test://resource", "R1"},
+                    Data::TextBlobResourceContentRange{Data::ResourceContentType::Blob, "test://resource#blob", "B1"},
+            });
         }
 };
 struct TestResourceTemplate: ServerType::Resource
 {
     public:
         TestResourceTemplate(): ServerType::Resource{"test://template/{Bob}/fork"} {}
-        virtual void getResource(ServerResourceTransport& resourceTransport, MapString const& val) const override
+        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val) const override
         {
             using namespace std::string_literals;
             auto find = val.find("Bob");
             std::string const& bob = find == std::end(val) ? "<Not Found>"s : find->second;
-            resourceTransport.getOutput("test://template", Data::ResourceContentType::Text) << "R1 >" << bob << "<";
-            resourceTransport.getOutput("test://template#blob", Data::ResourceContentType::Blob) << "B1 >" << bob << "<";
+            resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{
+                    Data::TextBlobResourceContentRange{Data::ResourceContentType::Text, "test://template", std::format("R1 >{}<", bob)},
+                    Data::TextBlobResourceContentRange{Data::ResourceContentType::Blob, "test://template#blob", std::format("B1 >{}<", bob)},
+            });
         }
 };
 TEST(ServerTest, DiscoveryWithResource)
@@ -306,20 +311,22 @@ struct TestTool: ServerType::Tool
                             .addProperty(Zod{"Small", Data::PODType::String}.maxLength(3))
                             .addProperty(Zod{"URI", Data::PODType::String}.format(Data::StringFormat::Uri));
         }
-        virtual void call(ServerToolTransport& toolTransport, Data::MapPODValue const& values) override
+        virtual void call(ServerType::ServerToolTransport& toolTransport, Data::MapPODValue const& values) override
         {
+            std::vector<Data::ContentBlock> content;
             for (auto const& v: values) {
                 switch (v.second.getType())
                 {
-                    case Data::PODType::String:     toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: String   Value: {}", v.first, v.second.getData<std::string>() )});break;
-                    case Data::PODType::Boolean:    toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Bool     Value: {}", v.first, v.second.getData<bool>())});break;
-                    case Data::PODType::Integer:    toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Int      Value: {}", v.first, v.second.getData<long>())});break;
-                    case Data::PODType::Number:     toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Number   Value: {}", v.first, v.second.getData<double>())});break;
-                    case Data::PODType::Array:      toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Array    Value: {}", v.first, v.second.getData<Data::JSONObject>().getView())});break;
-                    case Data::PODType::Object:     toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Object   Value: {}", v.first, v.second.getData<Data::JSONObject>().getView())});break;
-                    case Data::PODType::Null:       toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Null     Value: null", v.first)});
+                    case Data::PODType::String:     content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: String   Value: {}", v.first, v.second.getData<std::string>() )});  break;
+                    case Data::PODType::Boolean:    content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Bool     Value: {}", v.first, v.second.getData<bool>())});          break;
+                    case Data::PODType::Integer:    content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Int      Value: {}", v.first, v.second.getData<long>())});          break;
+                    case Data::PODType::Number:     content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Number   Value: {}", v.first, v.second.getData<double>())});        break;
+                    case Data::PODType::Array:      content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Array    Value: {}", v.first, v.second.getData<Data::JSONObject>().getView())}); break;
+                    case Data::PODType::Object:     content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Object   Value: {}", v.first, v.second.getData<Data::JSONObject>().getView())}); break;
+                    case Data::PODType::Null:       content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Null     Value: null", v.first)});                                  break;
                 }
             }
+            toolTransport.sendResponse(content);
         }
 };
 TEST(ServerTest, DiscoveryWithTool)
@@ -421,7 +428,7 @@ TEST(ServerTest, PromptGet)
 {
     using Test     = Action::PromptGet;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     TestPrompt          prompt;
     ServerTester<Test, Response>  server([&](Server& server)
@@ -455,7 +462,7 @@ TEST(ServerTest, ResourceRead)
 {
     using Test     = Action::ResourceRead;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     TestResource        resource;
     ServerTester<Test, Response>  server([&](Server& server)
@@ -481,7 +488,7 @@ TEST(ServerTest, ResourceTemplateRead)
 {
     using Test     = Action::ResourceRead;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     TestResourceTemplate resource;
     ServerTester<Test, Response>  server([&](Server& server)
@@ -524,7 +531,7 @@ TEST(ServerTest, ToolCall)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
 
@@ -591,7 +598,7 @@ TEST(ServerTest, ToolCallNoRequiredParameter)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     TestTool            tool;
     ServerTester<Test, Response>  server([&](Server& server)
@@ -612,7 +619,7 @@ TEST(ServerTest, ToolCallGetDefaultValue)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "DataString");     // Required parameter.
@@ -637,7 +644,7 @@ TEST(ServerTest, ToolCallAddDefaultValue)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     TestTool            tool;
     ServerTester<Test, Response>  server([&](Server& server)
@@ -658,7 +665,7 @@ TEST(ServerTest, ToolCallParameterBadType)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", 32L);     // Expected String proving integer
@@ -682,7 +689,7 @@ TEST(ServerTest, ToolCallParameterBadAnyOf)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -707,7 +714,7 @@ TEST(ServerTest, ToolCallParameterBadEnum)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -732,7 +739,7 @@ TEST(ServerTest, ToolCallParameterExceedMax)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -757,7 +764,7 @@ TEST(ServerTest, ToolCallParameterInvalidURI)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -782,7 +789,7 @@ TEST(ServerTest, ToolCallParameterBadMinimum)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -807,7 +814,7 @@ TEST(ServerTest, ToolCallParameterBadMaximum)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -832,7 +839,7 @@ TEST(ServerTest, ToolCallParameterBadMinimumNumber)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -857,7 +864,7 @@ TEST(ServerTest, ToolCallParameterBadMaximumNumber)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -882,7 +889,7 @@ TEST(ServerTest, ToolCallExtraParameterNotAllowed)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
