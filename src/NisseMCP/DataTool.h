@@ -167,17 +167,17 @@ struct CallToolResult
 
 }
 
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ValueOption,                 constValue, title);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubProperty,                 type, enumValue, anyOf);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Property,                    type, description, defaultValue, enumValue, enumNames, minimum, maximum, maxLength, format, xMCPHeader, items, anyOf, oneOf, meta, optional, title);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::InputSchema,                 schema, type, properties, required, additionalProperties);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::OutputSchema,                schema, type, properties, required, additionalProperties);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ToolAnnotations,             title, readOnlyHint, destructiveHint, idempotentHint, openWorldHint);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Tool,                        icons, name, title, description, inputSchema, outputSchema, annotations, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListToolsResult,             tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListToolsResultDecode,       tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CallToolRequestParams,       _meta, inputResponses, requestState, name, arguments);
-ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Data::CallToolResult,  _meta, resultType, content, structuredContent, isError);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ValueOption,                             constValue, title);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubProperty,                             type, enumValue, anyOf);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Property,                                type, description, defaultValue, enumValue, enumNames, minimum, maximum, maxLength, format, xMCPHeader, items, anyOf, oneOf, meta, optional, title);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::InputSchema,                             schema, type, properties, required, additionalProperties);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::OutputSchema,                            schema, type, properties, required, additionalProperties);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ToolAnnotations,                         title, readOnlyHint, destructiveHint, idempotentHint, openWorldHint);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Tool,                                    icons, name, title, description, inputSchema, outputSchema, annotations, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListToolsResult,                         tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListToolsResultDecode,                   tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CallToolRequestParams,                   _meta, inputResponses, requestState, name, arguments);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Data::CallToolResult,              _meta, resultType, content, structuredContent, isError);
 
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::ValueOption, {"constValue", "const"});
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::SubProperty, {"enumValue", "enum"});
