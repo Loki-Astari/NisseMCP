@@ -26,7 +26,8 @@ struct ToolCall
     // see: https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresultresponse
     // Note: The void here will cause anything that tries to use it to fail to compile.
     //       This will be needed when we start defining the Client to get responses from the Tool-Call.
-    using Response          = Data::CallToolResult<std::optional<int>>;  // or InputRequiredResult | CallToolResult;
+    using Response          = Data::CallToolResult;  // or InputRequiredResult | CallToolResult;
+    using ClientResponse    = Data::CallToolResultDecode<std::optional<int>>;
 };
 
 }

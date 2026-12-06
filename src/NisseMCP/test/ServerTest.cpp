@@ -313,18 +313,20 @@ struct TestTool: ServerType::Tool
         }
         virtual void call(ServerType::ServerToolTransport& toolTransport, Data::MapPODValue const& values) override
         {
+            std::vector<Data::ContentBlock> content;
             for (auto const& v: values) {
                 switch (v.second.getType())
                 {
-                    case Data::PODType::String:     toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: String   Value: {}", v.first, v.second.getData<std::string>() )});break;
-                    case Data::PODType::Boolean:    toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Bool     Value: {}", v.first, v.second.getData<bool>())});break;
-                    case Data::PODType::Integer:    toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Int      Value: {}", v.first, v.second.getData<long>())});break;
-                    case Data::PODType::Number:     toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Number   Value: {}", v.first, v.second.getData<double>())});break;
-                    case Data::PODType::Array:      toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Array    Value: {}", v.first, v.second.getData<Data::JSONObject>().getView())});break;
-                    case Data::PODType::Object:     toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Object   Value: {}", v.first, v.second.getData<Data::JSONObject>().getView())});break;
-                    case Data::PODType::Null:       toolTransport.sendContent(Data::TextContent{.text = std::format("Prop: {}  Type: Null     Value: null", v.first)});
+                    case Data::PODType::String:     content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: String   Value: {}", v.first, v.second.getData<std::string>() )});  break;
+                    case Data::PODType::Boolean:    content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Bool     Value: {}", v.first, v.second.getData<bool>())});          break;
+                    case Data::PODType::Integer:    content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Int      Value: {}", v.first, v.second.getData<long>())});          break;
+                    case Data::PODType::Number:     content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Number   Value: {}", v.first, v.second.getData<double>())});        break;
+                    case Data::PODType::Array:      content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Array    Value: {}", v.first, v.second.getData<Data::JSONObject>().getView())}); break;
+                    case Data::PODType::Object:     content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Object   Value: {}", v.first, v.second.getData<Data::JSONObject>().getView())}); break;
+                    case Data::PODType::Null:       content.emplace_back(Data::TextContent{.text = std::format("Prop: {}  Type: Null     Value: null", v.first)});                                  break;
                 }
             }
+            toolTransport.sendResponse(content);
         }
 };
 TEST(ServerTest, DiscoveryWithTool)
@@ -529,7 +531,7 @@ TEST(ServerTest, ToolCall)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
 
@@ -596,7 +598,7 @@ TEST(ServerTest, ToolCallNoRequiredParameter)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     TestTool            tool;
     ServerTester<Test, Response>  server([&](Server& server)
@@ -617,7 +619,7 @@ TEST(ServerTest, ToolCallGetDefaultValue)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "DataString");     // Required parameter.
@@ -642,7 +644,7 @@ TEST(ServerTest, ToolCallAddDefaultValue)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     TestTool            tool;
     ServerTester<Test, Response>  server([&](Server& server)
@@ -663,7 +665,7 @@ TEST(ServerTest, ToolCallParameterBadType)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", 32L);     // Expected String proving integer
@@ -687,7 +689,7 @@ TEST(ServerTest, ToolCallParameterBadAnyOf)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -712,7 +714,7 @@ TEST(ServerTest, ToolCallParameterBadEnum)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -737,7 +739,7 @@ TEST(ServerTest, ToolCallParameterExceedMax)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -762,7 +764,7 @@ TEST(ServerTest, ToolCallParameterInvalidURI)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -787,7 +789,7 @@ TEST(ServerTest, ToolCallParameterBadMinimum)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -812,7 +814,7 @@ TEST(ServerTest, ToolCallParameterBadMaximum)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -837,7 +839,7 @@ TEST(ServerTest, ToolCallParameterBadMinimumNumber)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -862,7 +864,7 @@ TEST(ServerTest, ToolCallParameterBadMaximumNumber)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer
@@ -887,7 +889,7 @@ TEST(ServerTest, ToolCallExtraParameterNotAllowed)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
+    using Response = Test::ClientResponse;
 
     Data::MapPODValue   arguments;
     arguments.insert_or_assign("PropString", "A string");     // Expected String proving integer

@@ -12,55 +12,36 @@ namespace ThorsAnvil::Nisse::MCP::ServerType
 class ServerToolTransport
 {
     ActionTransport<Action::ToolCall>&      transport;
-    Data::ContentBlocks                     content;
-    bool                                    isError;
+    Data::OptCRefResultMetaObject           responseMeta;
+    Data::ResultType                        responseResultType;
+    OptBool                                 responseIsError;
     public:
-        ServerToolTransport(ActionTransport<Action::ToolCall>& transport)
+        ServerToolTransport(Data::OptCRefResultMetaObject& meta, ActionTransport<Action::ToolCall>& transport)
             : transport{transport}
-            , isError{false}
+            , responseMeta{meta}
+            , responseResultType{Data::ResultType::complete}
         {}
-        bool replyAreadySent()          const {return transport.hasReplied();}
-        std::optional<bool> hasError()  const {return isError ? std::optional<bool>{true} : std::optional<bool>{};}
-        Data::ContentBlocks getContent() &&
-        {
-            return std::move(content);
-        }
 
-        void sendContent(Data::ContentBlock&& data, bool error = false)
+        void meta(Data::ResultMetaObject const& meta)   {responseMeta = meta;}
+        void resulType(Data::ResultType type)           {responseResultType = type;}
+        void isError(bool error)                        {responseIsError = error;}
+
+        template<std::ranges::input_range R>
+        requires std::convertible_to<std::ranges::range_value_t<R>, Data::ContentBlock>
+        void sendResponse(R content)
         {
-            if (!error && isError) {
-                // Ignore good content if we have error messages.
-                return;
-            }
-            // If we are adding errors (then clear all good input first).
-            // We are either going to send error messages or results not both.
-            if (error && !isError) {
-                content.clear();
-            }
-            content.emplace_back(std::move(data));
-            isError = isError || error;
+            transport.sendResponse(Data::CallToolResult{responseMeta, responseResultType, content, responseIsError});
         }
 
         template<typename T>
-        void sendStructuredData(T&& data)
+        void sendStructuredData(T const& data)
         {
-            if (isError) {
-                // Not going to send structured data if there is an error.
-                return;
-            }
             static const ThorsAnvil::Serialize::PrinterConfig config{ThorsAnvil::Serialize::OutputType::Stream};
 
             std::stringstream  content;
             content << ThorsAnvil::Serialize::jsonExporter(data, config);
 
-            transport.sendResponse(Data::CallToolResult<T>
-            {
-                ._meta              = {},
-                .resultType         = Data::ResultType::complete,
-                .content            = {Data::TextContent{std::move(content).str(), {}, {}}},
-                .structuredContent  = std::move(data),
-                .isError            = {}
-            });
+            transport.sendResponse(Data::CallToolStructuredResult<T>{responseMeta, responseResultType, {Data::TextContent{.text = std::move(content).str()}}, data, responseIsError});
         }
 };
 class Tool: public Data::Tool
