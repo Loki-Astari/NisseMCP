@@ -28,10 +28,10 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     , collectionItem{collectionItems}
     , resourceMinted{mintedData}
 {
+    addPrompt(promptSimple);
     addPrompt(promptArgs);
     addPrompt(promptCompletion);
     addPrompt(promptResource);
-    addPrompt(promptSimple);
 
     localData.addResource(*this);
     addResource(resourceFile4);
