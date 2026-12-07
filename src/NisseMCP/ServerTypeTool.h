@@ -43,7 +43,7 @@ class ServerToolTransport
             std::stringstream  content;
             content << ThorsAnvil::Serialize::jsonExporter(data, config);
 
-            transport.sendResponse(Data::CallToolStructuredResultOut<T>{responseMeta, responseResultType, {Data::TextContent{.text = std::move(content).str()}}, data, responseIsError});
+            transport.sendResponse(Data::CallToolStructuredResultOut<T>{responseMeta, responseResultType, std::initializer_list<Data::ContentBlock>{Data::TextContent{.text = std::move(content).str()}}, data, responseIsError});
         }
 };
 class Tool: public Data::Tool

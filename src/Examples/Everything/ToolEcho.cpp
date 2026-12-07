@@ -32,5 +32,5 @@ ToolEcho::ToolEcho()
 
 void ToolEcho::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
 {
-    toolTransport.sendContent(MCP::Data::TextContent{.text = std::format("Echo: {}", values["message"])});
+    toolTransport.sendResponse(std::initializer_list<MCP::Data::ContentBlock>{MCP::Data::TextContent{.text = std::format("Echo: {}", values["message"])}});
 }

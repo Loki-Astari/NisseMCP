@@ -13,7 +13,7 @@ class PromptCompletion: public MCP::ServerType::Prompt
         PromptCompletion();
         virtual void execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments) const override;
         virtual bool hasCompletion() const override {return true;}
-        virtual bool complete(MCP::Data::PromptReference const&, MCP::Data::CompleteRequestParams&, MCP::ActionTransport<MCP::Action::CompletionComplete>&) override;
+        virtual void complete(MCP::Data::PromptReference const& ref, MCP::Data::CompleteRequestParams& param, MCP::ServerType::CompletionActionTransport& transport) override;
 };
 
 #endif
