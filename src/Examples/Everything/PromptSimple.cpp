@@ -13,8 +13,5 @@ PromptSimple::PromptSimple()
 
 void PromptSimple::execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& /*arguments*/) const
 {
-    transport.sendResponse(std::initializer_list<MCP::Data::PromptMessage>
-           {
-                {MCP::Data::Role::user, MCP::Data::TextContent{.text = "This is a simple prompt without arguments."}}
-           });
+    transport.sendResponse({MCP::Data::Role::user, MCP::Data::TextContent{.text = "This is a simple prompt without arguments."}});
 }

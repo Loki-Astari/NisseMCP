@@ -180,21 +180,20 @@ void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Actio
         }
     }
     catch (ErrorOut<LogInfoInternal> const&)    {throw;}
-    catch (std::exception const& e) {toolTransport.isError(true);toolTransport.sendResponse(std::initializer_list<Data::ContentBlock>{Data::TextContent{.text = std::format("Tool Exception: {}", e.what())}});}
-    catch (...)                     {toolTransport.isError(true);toolTransport.sendResponse(std::initializer_list<Data::ContentBlock>{Data::TextContent{.text = "Tool Exception: Unknown"}});}
+    catch (std::exception const& e) {toolTransport.isError(true);toolTransport.sendResponse(Data::TextContent{.text = std::format("Tool Exception: {}", e.what())});}
+    catch (...)                     {toolTransport.isError(true);toolTransport.sendResponse(Data::TextContent{.text = "Tool Exception: Unknown"});}
 }
 void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport)
 {
-    static const StringViews emptyData;
+    ServerType::CompletionActionTransport   completionTransport{meta, transport};
 
     auto find = std::find_if(std::begin(promptCompletion), std::end(promptCompletion), [&promptRef](auto const& prompt){return promptRef.name == prompt->name;});
     if (find == std::end(promptCompletion)) {
-        transport.sendResponse(Data::CompleteResultOut{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
+        completionTransport.sendResponse();
         return;
     }
 
     ServerType::Prompt&                     prompt = *(*find);
-    ServerType::CompletionActionTransport   completionTransport{meta, transport};
     try
     {
         prompt.complete(promptRef, param, completionTransport);
@@ -212,16 +211,15 @@ void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Da
 }
 void Server::completionCompleteRefTemp(Data::ResourceTemplateReference const& resTempRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport)
 {
-    static const StringViews emptyData;
+    ServerType::CompletionActionTransport   completionTransport{meta, transport};
 
     auto find = std::find_if(std::begin(resTemplCompletion), std::end(resTemplCompletion), [&resTempRef](auto const& resource){return resTempRef.uri == resource->uri;});
     if (find == std::end(resTemplCompletion)) {
-        transport.sendResponse(Data::CompleteResultOut{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
+        completionTransport.sendResponse();
         return;
     }
 
     ServerType::Resource&                   resource = *(*find);
-    ServerType::CompletionActionTransport   completionTransport{meta, transport};
     try
     {
         resource.complete(resTempRef, param, completionTransport);
@@ -279,13 +277,7 @@ bool ServerType::Tool::validateType(ServerToolTransport& toolTransport, std::str
         if (argumentType != property.type.value()) {
             toolTransport.isError(true);
             toolTransport.sendResponse(
-                std::initializer_list<Data::ContentBlock>
-                {
-                    Data::TextContent
-                    {
-                        .text = std::format("Error: Invalid Type. Input argument {} type {} but expected {}", argumentName, Data::to_string_view(argumentType), Data::to_string_view(property.type.value()))
-                    },
-                }
+                Data::TextContent{.text = std::format("Error: Invalid Type. Input argument {} type {} but expected {}", argumentName, Data::to_string_view(argumentType), Data::to_string_view(property.type.value()))}
             );
             return false;
         }
@@ -309,10 +301,7 @@ bool ServerType::Tool::validateType(ServerToolTransport& toolTransport, std::str
 
             toolTransport.isError(true);
             toolTransport.sendResponse(
-                std::initializer_list<Data::ContentBlock>
-                {
-                    Data::TextContent{.text = std::format("Error: Invalid Type. Input argument {} type {} but expected any of {}", argumentName,  Data::to_string_view(argumentType), expectedTypes.str())}
-                }
+                Data::TextContent{.text = std::format("Error: Invalid Type. Input argument {} type {} but expected any of {}", argumentName,  Data::to_string_view(argumentType), expectedTypes.str())}
             );
             return false;
         }
@@ -342,10 +331,7 @@ bool ServerType::Tool::validateString(ServerToolTransport& toolTransport, std::s
             }
             toolTransport.isError(true);
             toolTransport.sendResponse(
-                std::initializer_list<Data::ContentBlock>
-                {
-                    Data::TextContent{.text = std::format("Error: Bad Enum. Input argument {} enum value expected >{}< got >{}<", argumentName, message.str(), value)}
-                }
+                Data::TextContent{.text = std::format("Error: Bad Enum. Input argument {} enum value expected >{}< got >{}<", argumentName, message.str(), value)}
             );
             return false;
         }
@@ -356,10 +342,7 @@ bool ServerType::Tool::validateString(ServerToolTransport& toolTransport, std::s
         if (value.size() > static_cast<std::size_t>(property.maxLength.value())) {
             toolTransport.isError(true);
             toolTransport.sendResponse(
-                std::initializer_list<Data::ContentBlock>
-                {
-                    Data::TextContent{.text = std::format("Error: Bad Length. Input argument {} exceeds maxLength {} with a length of {}", argumentName, property.maxLength.value(), value.size())}
-                }
+                Data::TextContent{.text = std::format("Error: Bad Length. Input argument {} exceeds maxLength {} with a length of {}", argumentName, property.maxLength.value(), value.size())}
             );
             ok = false;
         }
@@ -385,10 +368,7 @@ bool ServerType::Tool::validateURI(ServerToolTransport& toolTransport, std::stri
     if (find == std::string::npos || find+3 == value.size()) {
         toolTransport.isError(true);
         toolTransport.sendResponse(
-            std::initializer_list<Data::ContentBlock>
-            {
-                Data::TextContent{.text = std::format("Error: Invalid Format URI. Input argument {} does not have expected format of URI >{}<", argumentName, value)}
-            }
+            Data::TextContent{.text = std::format("Error: Invalid Format URI. Input argument {} does not have expected format of URI >{}<", argumentName, value)}
         );
         return false;
     }
@@ -401,20 +381,14 @@ bool ServerType::Tool::validateInteger(ServerToolTransport& toolTransport, std::
     if (property.minimum.has_value() && (value < property.minimum.value())) {
         toolTransport.isError(true);
         toolTransport.sendResponse(
-            std::initializer_list<Data::ContentBlock>
-            {
-                Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} below minimum {} with >{}<", argumentName, property.minimum.value(), value)}
-            }
+            Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} below minimum {} with >{}<", argumentName, property.minimum.value(), value)}
         );
         ok = false;
     }
     if (property.maximum.has_value() && (value > property.maximum.value())) {
         toolTransport.isError(true);
         toolTransport.sendResponse(
-            std::initializer_list<Data::ContentBlock>
-            {
-                Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} above maximum {} with >{}<", argumentName, property.maximum.value(), value)}
-            }
+            Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} above maximum {} with >{}<", argumentName, property.maximum.value(), value)}
         );
         ok = false;
     }
@@ -427,20 +401,14 @@ bool ServerType::Tool::validateNumber(ServerToolTransport& toolTransport, std::s
     if (property.minimum.has_value() && (value < property.minimum.value())) {
         toolTransport.isError(true);
         toolTransport.sendResponse(
-            std::initializer_list<Data::ContentBlock>
-            {
-                Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} below minimum {} with >{}<", argumentName, property.minimum.value(), value)}
-            }
+            Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} below minimum {} with >{}<", argumentName, property.minimum.value(), value)}
         );
         ok = false;
     }
     if (property.maximum.has_value() && (value > property.maximum.value())) {
         toolTransport.isError(true);
         toolTransport.sendResponse(
-            std::initializer_list<Data::ContentBlock>
-            {
-                Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} above maximum {} with >{}<", argumentName, property.maximum.value(), value)}
-            }
+            Data::TextContent{.text = std::format("Error: Bad Range. Input argument {} above maximum {} with >{}<", argumentName, property.maximum.value(), value)}
         );
         ok = false;
     }
@@ -473,10 +441,7 @@ bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Dat
             if (find == std::end(values)) {
                 toolTransport.isError(true);
                 toolTransport.sendResponse(
-                    std::initializer_list<Data::ContentBlock>
-                    {
-                        Data::TextContent{.text = std::format("Error: Missing required parameter {}", required)}
-                    }
+                    Data::TextContent{.text = std::format("Error: Missing required parameter {}", required)}
                 );
                 ok = false;
             }
@@ -488,10 +453,7 @@ bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Dat
             if (find == std::end(inputSchema.properties)) {
                 toolTransport.isError(true);
                 toolTransport.sendResponse(
-                    std::initializer_list<Data::ContentBlock>
-                    {
-                        Data::TextContent{.text = std::format("Error: Extra parameter were not allowed {}", value.first)}
-                    }
+                    Data::TextContent{.text = std::format("Error: Extra parameter were not allowed {}", value.first)}
                 );
             }
         }

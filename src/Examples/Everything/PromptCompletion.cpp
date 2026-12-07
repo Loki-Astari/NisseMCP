@@ -31,10 +31,7 @@ void PromptCompletion::execute(MCP::ServerType::PromptActionTransport& transport
 {
     std::string_view department = getOrDefault(arguments, "department", ""sv);
     std::string_view name = getOrDefault(arguments, "name", ""sv);
-    transport.sendResponse(std::initializer_list<MCP::Data::PromptMessage>
-           {
-                {MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("Please promote {} to the head of the {} team", name, department)}}
-           });
+    transport.sendResponse({MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("Please promote {} to the head of the {} team", name, department)}});
 }
 
 void PromptCompletion::complete(MCP::Data::PromptReference const& /*ref*/, MCP::Data::CompleteRequestParams& param, MCP::ServerType::CompletionActionTransport& transport)

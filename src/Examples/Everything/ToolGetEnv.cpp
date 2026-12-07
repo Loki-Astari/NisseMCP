@@ -96,5 +96,5 @@ void ToolGetEnv::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::
 {
     std::stringstream output;
     output << ThorsAnvil::Serialize::jsonExporter(maskEnv(), ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
-    toolTransport.sendResponse(std::initializer_list<MCP::Data::ContentBlock>{MCP::Data::TextContent{.text = output.str()}});
+    toolTransport.sendResponse({MCP::Data::TextContent{.text = output.str()}});
 }
