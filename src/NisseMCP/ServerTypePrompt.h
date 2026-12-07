@@ -41,6 +41,8 @@ class PromptActionTransport
         {
             transport.sendResponse(Data::GetPromptResultOut{responseMeta, responseResultType, responseDescription, promptMessages});
         }
+        void sendResponse(Data::PromptMessage const& promptMessage) {sendResponse(std::initializer_list<Data::PromptMessage>{promptMessage});}
+        void sendResponse()                                         {sendResponse(std::initializer_list<Data::PromptMessage>{});}
 
 };
 class Prompt: public Data::Prompt

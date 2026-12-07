@@ -51,6 +51,10 @@ class CompletionActionTransport
         {
             transport.sendResponse(Data::CompleteResultOut{responseMeta, responseResultType, Data::CompletionOut{promptMessages, responseTotal, responseHasMore}});
         }
+        template<typename S>
+        requires Data::IsStringLike<S>::value
+        void sendResponse(S const& promptMessage)   {sendResponse(std::initializer_list<S>{promptMessage});}
+        void sendResponse()                         {sendResponse(std::initializer_list<std::string_view>{});}
 
 };
 }

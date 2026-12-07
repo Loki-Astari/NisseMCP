@@ -28,10 +28,12 @@ class ServerToolTransport
 
         template<std::ranges::input_range R>
         requires std::convertible_to<std::ranges::range_value_t<R>, Data::ContentBlock>
-        void sendResponse(R content)
+        void sendResponse(R contents)
         {
-            transport.sendResponse(Data::CallToolResultOut{responseMeta, responseResultType, content, responseIsError});
+            transport.sendResponse(Data::CallToolResultOut{responseMeta, responseResultType, contents, responseIsError});
         }
+        void sendResponse(Data::ContentBlock content)   {sendResponse(std::initializer_list<Data::ContentBlock>{content});}
+        void sendResponse()                             {sendResponse(std::initializer_list<Data::ContentBlock>{});}
 
         template<typename T>
         void sendStructuredData(T const& data)

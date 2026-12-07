@@ -41,10 +41,12 @@ class ResourceActionTransport
 
         template<std::ranges::input_range R>
         requires std::convertible_to<std::ranges::range_value_t<R>, Data::TextBlobResourceContentRange>
-        void sendResponse(R resourceContent)
+        void sendResponse(R contentResources)
         {
-            transport.sendResponse(Data::ReadResourceResultOut{responseMeta, responseResultType, responseTtlMs, responseCacheScope, resourceContent});
+            transport.sendResponse(Data::ReadResourceResultOut{responseMeta, responseResultType, responseTtlMs, responseCacheScope, contentResources});
         }
+        void sendResponse(Data::TextBlobResourceContentRange const& contentResource)    {sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{contentResource});}
+        void sendResponse()                                                             {sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{});}
 };
 
 class Resource: public Data::Resource
