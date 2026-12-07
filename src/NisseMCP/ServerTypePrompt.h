@@ -10,6 +10,7 @@
 #include "ActionCompletion.h"
 #include "PathChecker.h"
 #include "Reactor.h"
+#include "ServerTypeCompletion.h"
 
 #include <string>
 #include <string_view>
@@ -48,7 +49,7 @@ class Prompt: public Data::Prompt
         virtual ~Prompt()   {}
         virtual void execute(PromptActionTransport& transport, Data::ArgumentValues const& arguments) const = 0;
         virtual bool hasCompletion() const {return false;}
-        virtual bool complete(Data::PromptReference const&, Data::CompleteRequestParams&, ActionTransport<Action::CompletionComplete>&) {return false;}
+        virtual void complete(Data::PromptReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport&) {}
 };
 }
 #endif

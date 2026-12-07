@@ -3,6 +3,7 @@
 #include "JsonRPC.h"
 #include "PODValue.h"
 #include "ServerTypeResource.h"
+#include "ServerTypeCompletion.h"
 #include "Transport.h"
 #include "MapStringWithEnvironment.h"
 
@@ -192,12 +193,11 @@ void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Da
         return;
     }
 
-    ServerType::Prompt&           prompt = *(*find);
+    ServerType::Prompt&                     prompt = *(*find);
+    ServerType::CompletionActionTransport   completionTransport{meta, transport};
     try
     {
-        if (!prompt.complete(promptRef, param, transport)) {
-            transport.sendResponse(Data::CompleteResultOut{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
-        }
+        prompt.complete(promptRef, param, completionTransport);
     }
     catch (std::exception const& e)
     {
@@ -220,12 +220,11 @@ void Server::completionCompleteRefTemp(Data::ResourceTemplateReference const& re
         return;
     }
 
-    ServerType::Resource&           resource = *(*find);
+    ServerType::Resource&                   resource = *(*find);
+    ServerType::CompletionActionTransport   completionTransport{meta, transport};
     try
     {
-        if (!resource.complete(resTempRef, param, transport)) {
-            transport.sendResponse(Data::CompleteResultOut{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
-        }
+        resource.complete(resTempRef, param, completionTransport);
     }
     catch (std::exception const& e)
     {

@@ -61,7 +61,7 @@ struct Completion
     OptLong                 total;
     OptBool                 hasMore;
 };
-struct CompletionRef
+struct CompletionOut
 {
     RangeString             values;
     OptLong                 total;
@@ -72,7 +72,7 @@ struct CompleteResultOut
 {
     OptResultMetaObject     _meta;
     ResultType              resultType      = ResultType::complete;
-    CompletionRef           completion;
+    CompletionOut           completion;
     // TODO [key: string]: unknown;
 };
 // Used for input by client (as it needs storage).
@@ -92,7 +92,7 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Argument,                    
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Context,                     arguments);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompleteRequestParams,       _meta, ref, argument, context);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Completion,                  values, total, hasMore);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompletionRef,               values, total, hasMore);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompletionOut,               values, total, hasMore);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompleteResultOut,           _meta, resultType, completion);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompleteResultIn,            _meta, resultType, completion);
 

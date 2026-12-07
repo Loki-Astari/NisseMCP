@@ -6,6 +6,7 @@
 #include "ActionCompletion.h"
 #include "Reactor.h"
 #include "PathChecker.h"
+#include "ServerTypeCompletion.h"
 
 #include <ostream>
 #include <sstream>
@@ -63,7 +64,7 @@ class Resource: public Data::Resource
         virtual ~Resource()  {}
         virtual void getResource(ResourceActionTransport& resourceTransport, MapString const& val) const = 0;
         virtual bool hasCompletion() const {return false;}
-        virtual bool complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ActionTransport<Action::CompletionComplete>&)    {return false;}
+        virtual void complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport&) {}
 
         bool isTemplate()                                        const {return pathChecker.isTemplate();}
         bool matchURL(std::string_view uri, MapString& valueMap) const {return pathChecker.match(uri, valueMap);}
