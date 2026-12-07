@@ -50,7 +50,7 @@ struct ServerCapabilities
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#discoverresult
-struct DiscoverResult
+struct DiscoverResultOut
 {
     ResultType                  resultType          = ResultType::complete;
     CRefVersions                supportedVersions;
@@ -61,7 +61,7 @@ struct DiscoverResult
     CacheScope                  cacheScope          = CacheScope::Public;
     //  TODO [key: string]: unknown;
 };
-struct DiscoverResultDecode
+struct DiscoverResultIn
 {
     // Variant used on the client end to decode the result.
     ResultType                  resultType          = ResultType::complete;
@@ -86,7 +86,7 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CapabilityList,      listChan
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CapabilityResource,  subscribe, listChanged);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ServerCapabilities,  prompts, tools, resources, completions);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::RequestParams,       _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::DiscoverResult,      resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::DiscoverResultDecode,resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::DiscoverResultOut,   resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::DiscoverResultIn,    resultType, supportedVersions, capabilities, _meta, instructions, ttlMs, cacheScope);
 
 #endif

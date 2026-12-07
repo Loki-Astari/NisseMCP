@@ -1,5 +1,5 @@
-#ifndef THORSANVIL_NISSE_MCP_PROMPT_INTERFACE_H
-#define THORSANVIL_NISSE_MCP_PROMPT_INTERFACE_H
+#ifndef THORSANVIL_NISSE_MCP_SERVER_TYPE_PROMPT_H
+#define THORSANVIL_NISSE_MCP_SERVER_TYPE_PROMPT_H
 
 #include "NisseMCPConfig.h"
 #include "DataDiscovery.h"
@@ -10,6 +10,7 @@
 #include "ActionCompletion.h"
 #include "PathChecker.h"
 #include "Reactor.h"
+#include "ServerTypeCompletion.h"
 
 #include <string>
 #include <string_view>
@@ -38,8 +39,10 @@ class PromptActionTransport
         requires std::convertible_to<std::ranges::range_value_t<R>, Data::PromptMessage>
         void sendResponse(R promptMessages)
         {
-            transport.sendResponse(Data::GetPromptResult{responseMeta, responseResultType, responseDescription, promptMessages});
+            transport.sendResponse(Data::GetPromptResultOut{responseMeta, responseResultType, responseDescription, promptMessages});
         }
+        void sendResponse(Data::PromptMessage const& promptMessage) {sendResponse(std::initializer_list<Data::PromptMessage>{promptMessage});}
+        void sendResponse()                                         {sendResponse(std::initializer_list<Data::PromptMessage>{});}
 
 };
 class Prompt: public Data::Prompt
@@ -48,7 +51,7 @@ class Prompt: public Data::Prompt
         virtual ~Prompt()   {}
         virtual void execute(PromptActionTransport& transport, Data::ArgumentValues const& arguments) const = 0;
         virtual bool hasCompletion() const {return false;}
-        virtual bool complete(Data::PromptReference const&, Data::CompleteRequestParams&, ActionTransport<Action::CompletionComplete>&) {return false;}
+        virtual void complete(Data::PromptReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport&) {}
 };
 }
 #endif

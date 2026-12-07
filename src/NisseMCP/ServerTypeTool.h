@@ -1,5 +1,5 @@
-#ifndef THORSANVIL_NISSE_MCP_TOOL_INTERFACE_H
-#define THORSANVIL_NISSE_MCP_TOOL_INTERFACE_H
+#ifndef THORSANVIL_NISSE_MCP_SERVER_TYPE_TOOL_H
+#define THORSANVIL_NISSE_MCP_SERVER_TYPE_TOOL_H
 
 #include "NisseMCPConfig.h"
 #include "ActionTool.h"
@@ -28,10 +28,12 @@ class ServerToolTransport
 
         template<std::ranges::input_range R>
         requires std::convertible_to<std::ranges::range_value_t<R>, Data::ContentBlock>
-        void sendResponse(R content)
+        void sendResponse(R contents)
         {
-            transport.sendResponse(Data::CallToolResult{responseMeta, responseResultType, content, responseIsError});
+            transport.sendResponse(Data::CallToolResultOut{responseMeta, responseResultType, contents, responseIsError});
         }
+        void sendResponse(Data::ContentBlock content)   {sendResponse(std::initializer_list<Data::ContentBlock>{content});}
+        void sendResponse()                             {sendResponse(std::initializer_list<Data::ContentBlock>{});}
 
         template<typename T>
         void sendStructuredData(T const& data)
@@ -41,7 +43,7 @@ class ServerToolTransport
             std::stringstream  content;
             content << ThorsAnvil::Serialize::jsonExporter(data, config);
 
-            transport.sendResponse(Data::CallToolStructuredResult<T>{responseMeta, responseResultType, {Data::TextContent{.text = std::move(content).str()}}, data, responseIsError});
+            transport.sendResponse(Data::CallToolStructuredResultOut<T>{responseMeta, responseResultType, std::initializer_list<Data::ContentBlock>{Data::TextContent{.text = std::move(content).str()}}, data, responseIsError});
         }
 };
 class Tool: public Data::Tool

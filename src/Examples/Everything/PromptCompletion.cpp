@@ -31,24 +31,20 @@ void PromptCompletion::execute(MCP::ServerType::PromptActionTransport& transport
 {
     std::string_view department = getOrDefault(arguments, "department", ""sv);
     std::string_view name = getOrDefault(arguments, "name", ""sv);
-    transport.sendResponse(std::initializer_list<MCP::Data::PromptMessage>
-           {
-                {MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("Please promote {} to the head of the {} team", name, department)}}
-           });
+    transport.sendResponse({MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("Please promote {} to the head of the {} team", name, department)}});
 }
 
-bool PromptCompletion::complete(MCP::Data::PromptReference const& /*ref*/, MCP::Data::CompleteRequestParams& param, MCP::ActionTransport<MCP::Action::CompletionComplete>& transport)
+void PromptCompletion::complete(MCP::Data::PromptReference const& /*ref*/, MCP::Data::CompleteRequestParams& param, MCP::ServerType::CompletionActionTransport& transport)
 {
     if (param.argument.name == "department") {
         auto filter = departments | std::views::keys | std::views::filter([&](auto const& d){return d.starts_with(param.argument.value);});
-        transport.sendResponse(MCP::Data::CompleteResult{.resultType = MCP::Data::ResultType::complete, .completion = {.values = std::move(filter)}});
+        transport.sendResponse(std::move(filter));
     }
     if (param.argument.name == "name") {
         std::vector<std::string> const& names = departments[param.context.value().arguments.value()["department"]];
         auto filter = names
                         | std::views::filter([&](std::string const& name){return name.starts_with(param.argument.value);});
 
-        transport.sendResponse(MCP::Data::CompleteResult{.resultType = MCP::Data::ResultType::complete, .completion = {.values = std::move(filter)}});
+        transport.sendResponse(std::move(filter));
     }
-    return false;
 }

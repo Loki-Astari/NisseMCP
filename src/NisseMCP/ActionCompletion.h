@@ -13,8 +13,8 @@ struct CompletionComplete
 {
     static std::string const method;
     using Request           = Data::CompleteRequestParams;
-    using Response          = Data::CompleteResult;
-    using ClientResponse    = Data::CompleteResultDecode;
+    using Response          = Data::CompleteResultOut;
+    using ClientResponse    = Data::CompleteResultIn;
 };
 
 }

@@ -161,8 +161,8 @@ using OptInputResponses = std::optional<InputResponses>;
 template<typename T>
 struct IsTextRange: std::bool_constant<std::is_same_v<std::decay_t<T>, char>>
 {};
-using TextRangeLink = RangeLink<IsTextRange>;
-using OptTextRangeLink = std::optional<TextRangeLink>;
+using RangeText = RangeLink<IsTextRange>;
+using OptRangeText = std::optional<RangeText>;
 
 // TextBlobResourceContent is an amalgamation of these two types.
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#blobresourcecontents
@@ -206,8 +206,8 @@ struct TextBlobResourceContentRange
     // A resource should have one of these two.
     // No automated way of enforcing this currently.
     // Need to explicitly code this (assuming we want to check)
-    OptTextRangeLink    text;
-    OptTextRangeLink    blob;
+    OptRangeText        text;
+    OptRangeText        blob;
 
     public:
         TextBlobResourceContentRange()                                           {}

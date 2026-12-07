@@ -26,9 +26,7 @@ ResourceFile::ResourceFile(std::string_view localFileName, std::string_view exte
 void ResourceFile::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& /*values*/) const
 {
     std::ifstream file{fileName};
-    resourceTransport.sendResponse(std::initializer_list<MCP::Data::TextBlobResourceContentRange>{
-            {MCP::Data::ResourceContentType::Text, uri.value(), mimeType.value(), std::ranges::subrange{std::istream_iterator<char>{file}, std::istream_iterator<char>{}}}
-     });
+    resourceTransport.sendResponse({MCP::Data::ResourceContentType::Text, uri.value(), mimeType.value(), std::ranges::subrange{std::istream_iterator<char>{file}, std::istream_iterator<char>{}}});
 }
 
 bool ResourceFile::iendsWith(std::string_view localFileName, std::string_view suffix)

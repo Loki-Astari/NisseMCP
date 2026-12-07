@@ -17,7 +17,7 @@ namespace ThorsAnvil::Nisse::MCP::Data
 template<typename T>
 struct IsTextBlobResourceContentRange: std::bool_constant<std::is_same_v<std::decay_t<T>, TextBlobResourceContentRange>>
 {};
-using TextBlobResourceContentRangeLink = RangeLink<IsTextBlobResourceContentRange>;
+using RangeTextBlobResourceContentRange = RangeLink<IsTextBlobResourceContentRange>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resource
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resourcetemplate
@@ -41,7 +41,7 @@ using Resources = std::vector<Resource>;
 using RefResources = std::vector<Ref<Resource>>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listresourcesresult
-struct ListResourcesResult
+struct ListResourcesResultOut
 {
     RefResources                resources;
     ResultType                  resultType      = ResultType::complete;
@@ -51,7 +51,7 @@ struct ListResourcesResult
     OptResultMetaObject         _meta;
     // TODO [key: string]: unknown;
 };
-struct ListResourcesResultDecode
+struct ListResourcesResultIn
 {
     Resources                   resources;
     ResultType                  resultType      = ResultType::complete;
@@ -72,16 +72,16 @@ struct ReadResourceRequestParams
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#readresourceresult
-struct ReadResourceResult
+struct ReadResourceResultOut
 {
     OptCRefResultMetaObject             _meta;
     ResultType                          resultType      = ResultType::complete;
     long                                ttlMs           = 60'000;
     CacheScope                          cacheScope      = CacheScope::Public;
-    TextBlobResourceContentRangeLink    contents;
+    RangeTextBlobResourceContentRange   contents;
     // TODO [key: string]: unknown;
 };
-struct ReadResourceResultDecode
+struct ReadResourceResultIn
 {
     OptResultMetaObject                 _meta;
     ResultType                          resultType      = ResultType::complete;
@@ -92,7 +92,7 @@ struct ReadResourceResultDecode
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listresourcetemplatesresult
-struct ListResourceTemplatesResult
+struct ListResourceTemplatesResultOut
 {
     RefResources                resourceTemplates;
     ResultType                  resultType      = ResultType::complete;
@@ -102,7 +102,7 @@ struct ListResourceTemplatesResult
     OptResultMetaObject         _meta;
     // TODO [key: string]: unknown;
 };
-struct ListResourceTemplatesResultDecode
+struct ListResourceTemplatesResultIn
 {
     Resources                   resourceTemplates;
     ResultType                  resultType      = ResultType::complete;
@@ -148,13 +148,13 @@ struct SubscriptionsListenResult
 }
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Resource,                            icons, name, title, uri, uriTemplate, description, mimeType, annotations, size, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourcesResult,                 _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourcesResultDecode,           _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourcesResultOut,              _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourcesResultIn,               _meta, resultType, nextCursor, ttlMs, cacheScope, resources);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ReadResourceRequestParams,           _meta, inputResponses, requestState, uri);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ReadResourceResult,                  _meta, resultType, ttlMs, cacheScope, contents);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ReadResourceResultDecode,            _meta, resultType, ttlMs, cacheScope, contents);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourceTemplatesResult,         _meta, resultType, nextCursor, ttlMs, cacheScope, resourceTemplates);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourceTemplatesResultDecode,   _meta, resultType, nextCursor, ttlMs, cacheScope, resourceTemplates);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ReadResourceResultOut,               _meta, resultType, ttlMs, cacheScope, contents);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ReadResourceResultIn,                _meta, resultType, ttlMs, cacheScope, contents);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourceTemplatesResultOut,      _meta, resultType, nextCursor, ttlMs, cacheScope, resourceTemplates);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListResourceTemplatesResultIn,       _meta, resultType, nextCursor, ttlMs, cacheScope, resourceTemplates);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubscriptionFilter,                  toolsListChanged, promptsListChanged, resourcesListChanged, resourceSubscriptions);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubscriptionsListenRequestParams,    _meta, notifications);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubscriptionsListenResultMetaObject, serverInfo, subscriptionId);

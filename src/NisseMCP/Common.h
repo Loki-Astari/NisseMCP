@@ -20,6 +20,7 @@
 //      Map{X}              => std::map<std::string, X>
 //      Ref{X}              => std::reference_wrapper<X>
 //      CRef{X}             => std::reference_wrapper<const X>;
+//      Range{X}            => RangeLink<X>
 
 namespace ThorsAnvil::Nisse::MCP
 {

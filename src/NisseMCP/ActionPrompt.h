@@ -14,8 +14,8 @@ struct PromptList
 {
     static std::string const method;
     using Request           = Data::PaginatedRequestParams;
-    using Response          = Data::ListPromptsResult;
-    using ClientResponse    = Data::ListPromptsResultDecode;
+    using Response          = Data::ListPromptsResultOut;
+    using ClientResponse    = Data::ListPromptsResultIn;
     using List              = Data::Prompt;
 };
 
@@ -24,8 +24,8 @@ struct PromptGet
 {
     static std::string const method;
     using Request           = Data::GetPromptRequestParams;
-    using Response          = Data::GetPromptResult;   // or InputRequiredResult
-    using ClientResponse    = Data::GetPromptResultDecode;
+    using Response          = Data::GetPromptResultOut;   // or InputRequiredResult
+    using ClientResponse    = Data::GetPromptResultIn;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#notifications%2Fprompts%2Flist_changed

@@ -161,7 +161,7 @@ void Client::retrieveFromServer(CachedData data)
 
 void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
 {
-    transport.sendRequest<Action::DiscoverRequest>(Data::RequestParams{}, [&, followup = std::move(followup)](Data::DiscoverResultDecode&& response)
+    transport.sendRequest<Action::DiscoverRequest>(Data::RequestParams{}, [&, followup = std::move(followup)](Data::DiscoverResultIn&& response)
     {
         if (response.resultType != Data::ResultType::complete) {
             // Error
@@ -214,7 +214,7 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
 
 void Client::retrieveFromServerPromptList(std::function<void()>&& followup, OptString cursor)
 {
-    transport.sendRequest<Action::PromptList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListPromptsResultDecode&& response) mutable
+    transport.sendRequest<Action::PromptList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListPromptsResultIn&& response) mutable
     {
         if (response.resultType != Data::ResultType::complete) {
             // Error
@@ -243,7 +243,7 @@ void Client::retrieveFromServerPromptList(std::function<void()>&& followup, OptS
 
 void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptString cursor)
 {
-    transport.sendRequest<Action::ToolList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListToolsResultDecode&& response) mutable
+    transport.sendRequest<Action::ToolList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListToolsResultIn&& response) mutable
     {
         if (response.resultType != Data::ResultType::complete) {
             // Error
@@ -272,7 +272,7 @@ void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptStr
 
 void Client::retrieveFromServerResourceList(std::function<void()>&& followup, OptString cursor)
 {
-    transport.sendRequest<Action::ResourceList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListResourcesResultDecode&& response) mutable
+    transport.sendRequest<Action::ResourceList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListResourcesResultIn&& response) mutable
     {
         if (response.resultType != Data::ResultType::complete) {
             // Error
@@ -301,7 +301,7 @@ void Client::retrieveFromServerResourceList(std::function<void()>&& followup, Op
 
 void Client::retrieveFromServerResTemplateList(std::function<void()>&& followup, OptString cursor)
 {
-    transport.sendRequest<Action::ResourceTemplatesList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListResourceTemplatesResultDecode&& response) mutable
+    transport.sendRequest<Action::ResourceTemplatesList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListResourceTemplatesResultIn&& response) mutable
     {
         if (response.resultType != Data::ResultType::complete) {
             // Error

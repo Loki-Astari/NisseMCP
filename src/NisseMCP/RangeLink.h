@@ -124,7 +124,7 @@ struct RangeLink
     }
 };
 
-using StringRangeLink = RangeLink<IsStringLike>;
+using RangeString = RangeLink<IsStringLike>;
 
 struct RangeLinkSerializer
 {

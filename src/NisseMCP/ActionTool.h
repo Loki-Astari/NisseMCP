@@ -14,8 +14,8 @@ struct ToolList
 {
     static std::string const method;
     using Request           = Data::PaginatedRequestParams;
-    using Response          = Data::ListToolsResult;
-    using ClientResponse    = Data::ListToolsResultDecode;
+    using Response          = Data::ListToolsResultOut;
+    using ClientResponse    = Data::ListToolsResultIn;
     using List              = Data::Tool;
 };
 
@@ -26,8 +26,8 @@ struct ToolCall
     // see: https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresultresponse
     // Note: The void here will cause anything that tries to use it to fail to compile.
     //       This will be needed when we start defining the Client to get responses from the Tool-Call.
-    using Response          = Data::CallToolResult;  // or InputRequiredResult | CallToolResult;
-    using ClientResponse    = Data::CallToolResultDecode<std::optional<int>>;
+    using Response          = Data::CallToolResultOut;  // or InputRequiredResult | CallToolResult;
+    using ClientResponse    = Data::CallToolResultIn;
 };
 
 }

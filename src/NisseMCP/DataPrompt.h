@@ -27,7 +27,7 @@ using PromptMessages  = std::vector<PromptMessage>;
 template<typename T>
 struct IsPromptMessage: std::bool_constant<std::is_same_v<std::decay_t<T>, PromptMessage>>
 {};
-using PromptMessageRangeLink = RangeLink<IsPromptMessage>;
+using RangePromptMessage = RangeLink<IsPromptMessage>;
 
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#promptargument
@@ -55,7 +55,7 @@ using Prompts = std::vector<Prompt>;
 using RefPrompts = std::vector<Ref<Prompt>>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listpromptsresult
-struct ListPromptsResult
+struct ListPromptsResultOut
 {
     RefPrompts                  prompts;
     ResultType                  resultType          = ResultType::complete;
@@ -65,7 +65,7 @@ struct ListPromptsResult
     OptResultMetaObject         _meta;
     // TODO [key: string]: unknown;
 };
-struct ListPromptsResultDecode
+struct ListPromptsResultIn
 {
     Prompts                     prompts;
     ResultType                  resultType          = ResultType::complete;
@@ -78,16 +78,16 @@ struct ListPromptsResultDecode
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#getpromptresult
 // This version is for output. It does not hold any storage.
-struct GetPromptResult
+struct GetPromptResultOut
 {
     OptCRefResultMetaObject     _meta;
     ResultType                  resultType          = ResultType::complete;
     OptStringView               description;
-    PromptMessageRangeLink      messages;
+    RangePromptMessage          messages;
     // TODO [key: string]: unknown;
 };
 // This version is for input. It allocates storage as required.
-struct GetPromptResultDecode
+struct GetPromptResultIn
 {
     OptResultMetaObject         _meta;
     ResultType                  resultType          = ResultType::complete;
@@ -111,10 +111,10 @@ struct GetPromptRequestParams
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::PromptMessage,               role, content);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::PromptArgument,              name, title, description, required);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Prompt,                      name, title, description, icons, arguments, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListPromptsResult,           _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListPromptsResultDecode,     _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::GetPromptResult,             _meta, resultType, description, messages);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::GetPromptResultDecode,       _meta, resultType, description, messages);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListPromptsResultOut,        _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListPromptsResultIn,         _meta, resultType, prompts, nextCursor, ttlMs, cacheScope);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::GetPromptResultOut,          _meta, resultType, description, messages);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::GetPromptResultIn,           _meta, resultType, description, messages);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::GetPromptRequestParams,      _meta, inputResponses, requestState, name, arguments);
 
 #endif

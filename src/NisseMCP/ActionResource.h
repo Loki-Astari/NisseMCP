@@ -14,8 +14,8 @@ struct ResourceList
 {
     static std::string const method;
     using Request           = Data::PaginatedRequestParams;
-    using Response          = Data::ListResourcesResult;
-    using ClientResponse    = Data::ListResourcesResultDecode;
+    using Response          = Data::ListResourcesResultOut;
+    using ClientResponse    = Data::ListResourcesResultIn;
     using List              = Data::Resource;
 };
 
@@ -24,8 +24,8 @@ struct ResourceRead
 {
     static std::string const method;
     using Request           = Data::ReadResourceRequestParams;
-    using Response          = Data::ReadResourceResult; // or InputRequiredResult
-    using ClientResponse    = Data::ReadResourceResultDecode; // or InputRequiredResult
+    using Response          = Data::ReadResourceResultOut; // or InputRequiredResult
+    using ClientResponse    = Data::ReadResourceResultIn; // or InputRequiredResult
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Ftemplates%2Flist
@@ -33,8 +33,8 @@ struct ResourceTemplatesList
 {
     static std::string const method;
     using Request           = Data::PaginatedRequestParams;
-    using Response          = Data::ListResourceTemplatesResult;
-    using ClientResponse    = Data::ListResourceTemplatesResultDecode;
+    using Response          = Data::ListResourceTemplatesResultOut;
+    using ClientResponse    = Data::ListResourceTemplatesResultIn;
     using List              = Data::Resource;
 };
 

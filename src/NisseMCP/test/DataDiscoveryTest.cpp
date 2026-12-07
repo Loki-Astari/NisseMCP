@@ -45,7 +45,7 @@ TEST(DataDiscoveryTest, DiscoverResponse)
     std::stringstream       output;
     std::vector<Version>    versions{Version::v2024_11_05, Version::v2025_03_26};
     output << ThorsAnvil::Serialize::jsonExporter(
-                Data::DiscoverResult{
+                Data::DiscoverResultOut{
                                         .resultType = Data::ResultType::complete,
                                         .supportedVersions = versions,
                                         .capabilities = {
@@ -82,7 +82,7 @@ TEST(DataDiscoveryTest, DiscoverResponceClient)
 {
     // String copied from DiscoverResponse test above
     std::string stream = R"({"resultType":"complete","supportedVersions":["2024-11-05","2025-03-26"],"capabilities":{"prompts":{"listChanged":true},"tools":{"listChanged":true},"resources":{"subscribe":true,"listChanged":true}},"_meta":{"io.modelcontextprotocol/serverInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"client1","title":"The main client","version":"1.2.3.4","description":"A client","websiteUrl":"A web"}},"instructions":"Instructions to run","ttlMs":60000,"cacheScope":"public"})";
-    Data::DiscoverResultDecode  result;
+    Data::DiscoverResultIn  result;
     stream >> ThorsAnvil::Serialize::jsonImporter(result);
 
     EXPECT_EQ(Data::ResultType::complete, result.resultType);

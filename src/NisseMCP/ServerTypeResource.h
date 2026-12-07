@@ -1,11 +1,12 @@
-#ifndef THORSANVIL_NISSE_MCP_RESOURCE_INTERFACE_H
-#define THORSANVIL_NISSE_MCP_RESOURCE_INTERFACE_H
+#ifndef THORSANVIL_NISSE_MCP_SERVER_TYPE_RESOURCE_H
+#define THORSANVIL_NISSE_MCP_SERVER_TYPE_RESOURCE_H
 
 #include "NisseMCPConfig.h"
 #include "ActionResource.h"
 #include "ActionCompletion.h"
 #include "Reactor.h"
 #include "PathChecker.h"
+#include "ServerTypeCompletion.h"
 
 #include <ostream>
 #include <sstream>
@@ -19,31 +20,33 @@ namespace ThorsAnvil::Nisse::MCP::ServerType
 class ResourceActionTransport
 {
     ActionTransport<Action::ResourceRead>&  transport;
-    Data::OptCRefResultMetaObject           resourceMeta;
-    Data::ResultType                        resourceResultType;
-    long                                    resourceTtlMs;
-    Data::CacheScope                        resourceCacheScope;
+    Data::OptCRefResultMetaObject           responseMeta;
+    Data::ResultType                        responseResultType;
+    long                                    responseTtlMs;
+    Data::CacheScope                        responseCacheScope;
 
     public:
         ResourceActionTransport(Data::OptCRefResultMetaObject& meta, ActionTransport<Action::ResourceRead>& transport)
             : transport{transport}
-            , resourceMeta{meta}
-            , resourceResultType{Data::ResultType::complete}
-            , resourceTtlMs{60'000}
-            , resourceCacheScope{Data::CacheScope::Public}
+            , responseMeta{meta}
+            , responseResultType{Data::ResultType::complete}
+            , responseTtlMs{60'000}
+            , responseCacheScope{Data::CacheScope::Public}
         {}
 
-        void meta(Data::ResultMetaObject& meta)     {resourceMeta = meta;}
-        void resultType(Data::ResultType type)      {resourceResultType = type;}
-        void ttlMs(long ttl)                        {resourceTtlMs = ttl;}
-        void cacheScope(Data::CacheScope scope)     {resourceCacheScope = scope;}
+        void meta(Data::ResultMetaObject& meta)     {responseMeta = meta;}
+        void resultType(Data::ResultType type)      {responseResultType = type;}
+        void ttlMs(long ttl)                        {responseTtlMs = ttl;}
+        void cacheScope(Data::CacheScope scope)     {responseCacheScope = scope;}
 
         template<std::ranges::input_range R>
         requires std::convertible_to<std::ranges::range_value_t<R>, Data::TextBlobResourceContentRange>
-        void sendResponse(R resourceContent)
+        void sendResponse(R contentResources)
         {
-            transport.sendResponse(Data::ReadResourceResult{resourceMeta, resourceResultType, resourceTtlMs, resourceCacheScope, resourceContent});
+            transport.sendResponse(Data::ReadResourceResultOut{responseMeta, responseResultType, responseTtlMs, responseCacheScope, contentResources});
         }
+        void sendResponse(Data::TextBlobResourceContentRange const& contentResource)    {sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{contentResource});}
+        void sendResponse()                                                             {sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{});}
 };
 
 class Resource: public Data::Resource
@@ -63,7 +66,7 @@ class Resource: public Data::Resource
         virtual ~Resource()  {}
         virtual void getResource(ResourceActionTransport& resourceTransport, MapString const& val) const = 0;
         virtual bool hasCompletion() const {return false;}
-        virtual bool complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ActionTransport<Action::CompletionComplete>&)    {return false;}
+        virtual void complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport&) {}
 
         bool isTemplate()                                        const {return pathChecker.isTemplate();}
         bool matchURL(std::string_view uri, MapString& valueMap) const {return pathChecker.match(uri, valueMap);}

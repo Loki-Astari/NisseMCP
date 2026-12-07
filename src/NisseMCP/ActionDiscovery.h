@@ -14,8 +14,8 @@ struct DiscoverRequest
 {
     static std::string const method;
     using Request           = Data::RequestParams;
-    using Response          = Data::DiscoverResult;
-    using ClientResponse    = Data::DiscoverResultDecode;
+    using Response          = Data::DiscoverResultOut;
+    using ClientResponse    = Data::DiscoverResultIn;
 };
 
 }
