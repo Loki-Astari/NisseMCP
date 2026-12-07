@@ -1,7 +1,9 @@
 #include "PromptResource.h"
 #include "Utility.h"
+#include "ServerIcons.h"
 #include "NisseMCP/DataCommon.h"
 
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <format>
@@ -60,10 +62,11 @@ PromptResource::PromptResource()
     name = "resource-prompt";
     title = "Resource Prompt";
     description = "A prompt that includes an embedded resource reference";
+    icons = promptIcons;
 
     arguments = {
-                    {.name = "resourceType", .required = true},
-                    {.name = "resourceId", .required = true}
+                    {.name = "resourceType", .description = R"(Type of resource to fetch. Must be "Text" or "Blob".)", .required = true},
+                    {.name = "resourceId",   .description = R"(ID of the resource to fetch. Must be a positive integer (1 or greater)", .required = true}
                 };
 }
 
@@ -85,4 +88,17 @@ void PromptResource::execute(MCP::ServerType::PromptActionTransport& transport, 
                 {MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("This prompt includes the {} resource with id: {}. Please analyze the following resource:", resourceType, resourceId)}},
                 {MCP::Data::Role::user, MCP::Data::EmbeddedResource{.resource = std::move(resource)}}
            });
+}
+
+void PromptResource::complete(MCP::Data::PromptReference const& /*ref*/, MCP::Data::CompleteRequestParams& param, MCP::ServerType::CompletionActionTransport& transport)
+{
+    using namespace std::string_view_literals;
+    static std::vector<std::string_view>    resourceTypes = {"Text"sv, "Blob"sv};
+
+    if (param.argument.name == "resourceType") {
+        transport.sendResponse(resourceTypes | std::views::filter([&param](std::string_view v){return v.starts_with(param.argument.value);}));
+    }
+    else {
+        transport.sendResponse(param.argument.value);
+    }
 }

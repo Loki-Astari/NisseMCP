@@ -1,3 +1,8 @@
 #!/bin/bash
 
+# Use different Inspector ports from test-debug / test-release (defaults 6274/6275/6278)
+# so the reference Python server can run side by side with ours.
+CLIENT_PORT=6284 \
+MCP_SANDBOX_PORT=6285 \
+MCP_APP_ORIGIN_PORT=6288 \
 npx @modelcontextprotocol/inspector@2.15.0 --protocol-era modern -- npx -y @modelcontextprotocol/server-everything
