@@ -19,30 +19,30 @@ namespace ThorsAnvil::Nisse::MCP::ServerType
 class ResourceActionTransport
 {
     ActionTransport<Action::ResourceRead>&  transport;
-    Data::OptCRefResultMetaObject           resourceMeta;
-    Data::ResultType                        resourceResultType;
-    long                                    resourceTtlMs;
-    Data::CacheScope                        resourceCacheScope;
+    Data::OptCRefResultMetaObject           responseMeta;
+    Data::ResultType                        responseResultType;
+    long                                    responseTtlMs;
+    Data::CacheScope                        responseCacheScope;
 
     public:
         ResourceActionTransport(Data::OptCRefResultMetaObject& meta, ActionTransport<Action::ResourceRead>& transport)
             : transport{transport}
-            , resourceMeta{meta}
-            , resourceResultType{Data::ResultType::complete}
-            , resourceTtlMs{60'000}
-            , resourceCacheScope{Data::CacheScope::Public}
+            , responseMeta{meta}
+            , responseResultType{Data::ResultType::complete}
+            , responseTtlMs{60'000}
+            , responseCacheScope{Data::CacheScope::Public}
         {}
 
-        void meta(Data::ResultMetaObject& meta)     {resourceMeta = meta;}
-        void resultType(Data::ResultType type)      {resourceResultType = type;}
-        void ttlMs(long ttl)                        {resourceTtlMs = ttl;}
-        void cacheScope(Data::CacheScope scope)     {resourceCacheScope = scope;}
+        void meta(Data::ResultMetaObject& meta)     {responseMeta = meta;}
+        void resultType(Data::ResultType type)      {responseResultType = type;}
+        void ttlMs(long ttl)                        {responseTtlMs = ttl;}
+        void cacheScope(Data::CacheScope scope)     {responseCacheScope = scope;}
 
         template<std::ranges::input_range R>
         requires std::convertible_to<std::ranges::range_value_t<R>, Data::TextBlobResourceContentRange>
         void sendResponse(R resourceContent)
         {
-            transport.sendResponse(Data::ReadResourceResultOut{resourceMeta, resourceResultType, resourceTtlMs, resourceCacheScope, resourceContent});
+            transport.sendResponse(Data::ReadResourceResultOut{responseMeta, responseResultType, responseTtlMs, responseCacheScope, resourceContent});
         }
 };
 
