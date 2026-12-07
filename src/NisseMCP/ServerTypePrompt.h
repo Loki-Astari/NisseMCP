@@ -38,7 +38,7 @@ class PromptActionTransport
         requires std::convertible_to<std::ranges::range_value_t<R>, Data::PromptMessage>
         void sendResponse(R promptMessages)
         {
-            transport.sendResponse(Data::GetPromptResult{responseMeta, responseResultType, responseDescription, promptMessages});
+            transport.sendResponse(Data::GetPromptResultOut{responseMeta, responseResultType, responseDescription, promptMessages});
         }
 
 };

@@ -76,7 +76,7 @@ TEST(DataResourceTest, ListResourcesResponse)
     //       Just validate the output.
     std::stringstream       output;
     output << ThorsAnvil::Serialize::jsonExporter(
-                Data::ListResourcesResult{
+                Data::ListResourcesResultOut{
                                         .resources = {std::ref(resource1), std::ref(resource2)},
                                         .resultType = Data::ResultType::complete,
                                         .nextCursor = "Next1",
@@ -123,7 +123,7 @@ TEST(DataResourceTest, ReadResourceResponse)
     std::stringstream       output;
 
     output << ThorsAnvil::Serialize::jsonExporter(
-                Data::ReadResourceResult{
+                Data::ReadResourceResultOut{
                                         ._meta = meta,
                                         .resultType = Data::ResultType::complete,
                                         .ttlMs = 30000,
@@ -137,7 +137,7 @@ TEST(DataResourceTest, ReadResourceResponse)
     //std::cerr << ">" << output.str() << "<\n";
     EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","ttlMs":30000,"cacheScope":"public","contents":[{"uri":"file://resource1","mimeType":"text/plain","text":"Some Text"},{"uri":"file://resource2","mimeType":"image/png","blob":"SomeBlob"}]})", output.str());
 
-    Data::ReadResourceResultDecode    result;
+    Data::ReadResourceResultIn    result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
     ASSERT_TRUE(result._meta.has_value());
@@ -173,7 +173,7 @@ TEST(DataResourceTest, ReadResourceResponseBlobFromStream)
     std::stringstream       output;
 
     output << ThorsAnvil::Serialize::jsonExporter(
-                Data::ReadResourceResult{
+                Data::ReadResourceResultOut{
                                         ._meta = meta,
                                         .resultType = Data::ResultType::complete,
                                         .ttlMs = 30000,
@@ -231,7 +231,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
     templateHolder.emplace_back(templates[1]);
 
     output << ThorsAnvil::Serialize::jsonExporter(
-                Data::ListResourceTemplatesResult{
+                Data::ListResourceTemplatesResultOut{
                                         .resourceTemplates = templateHolder,
                                         .resultType = Data::ResultType::complete,
                                         .nextCursor = "Next1",
@@ -245,7 +245,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
     //std::cerr << ">" << output.str() << "<\n";
     EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","nextCursor":"Next1","ttlMs":30000,"cacheScope":"private","resourceTemplates":[{"name":"template1","title":"Template One","uriTemplate":"file://{path}","description":"The first template","mimeType":"text/plain","annotations":{"audience":["assistant"],"priority":3}},{"name":"template2","uriTemplate":"http://{host}/{path}"}]})", output.str());
 
-    Data::ListResourceTemplatesResultDecode   result;
+    Data::ListResourceTemplatesResultIn   result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
     ASSERT_TRUE(result._meta.has_value());

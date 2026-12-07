@@ -42,7 +42,7 @@ class ResourceActionTransport
         requires std::convertible_to<std::ranges::range_value_t<R>, Data::TextBlobResourceContentRange>
         void sendResponse(R resourceContent)
         {
-            transport.sendResponse(Data::ReadResourceResult{resourceMeta, resourceResultType, resourceTtlMs, resourceCacheScope, resourceContent});
+            transport.sendResponse(Data::ReadResourceResultOut{resourceMeta, resourceResultType, resourceTtlMs, resourceCacheScope, resourceContent});
         }
 };
 

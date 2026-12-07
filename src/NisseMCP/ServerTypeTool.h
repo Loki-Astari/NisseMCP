@@ -30,7 +30,7 @@ class ServerToolTransport
         requires std::convertible_to<std::ranges::range_value_t<R>, Data::ContentBlock>
         void sendResponse(R content)
         {
-            transport.sendResponse(Data::CallToolResult{responseMeta, responseResultType, content, responseIsError});
+            transport.sendResponse(Data::CallToolResultOut{responseMeta, responseResultType, content, responseIsError});
         }
 
         template<typename T>
@@ -41,7 +41,7 @@ class ServerToolTransport
             std::stringstream  content;
             content << ThorsAnvil::Serialize::jsonExporter(data, config);
 
-            transport.sendResponse(Data::CallToolStructuredResult<T>{responseMeta, responseResultType, {Data::TextContent{.text = std::move(content).str()}}, data, responseIsError});
+            transport.sendResponse(Data::CallToolStructuredResultOut<T>{responseMeta, responseResultType, {Data::TextContent{.text = std::move(content).str()}}, data, responseIsError});
         }
 };
 class Tool: public Data::Tool

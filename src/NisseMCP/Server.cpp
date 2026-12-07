@@ -92,7 +92,7 @@ Server::Server(ServerConfig&& inArgs, Transport& transport)
 
 void Server::discoverRequest(Data::RequestParams&& /*param*/, ActionTransport<Action::DiscoverRequest>& transport)
 {
-    Data::DiscoverResult    result
+    Data::DiscoverResultOut    result
     {
         .resultType         = Data::ResultType::complete,
         .supportedVersions  = args.supported,
@@ -188,7 +188,7 @@ void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Da
 
     auto find = std::find_if(std::begin(promptCompletion), std::end(promptCompletion), [&promptRef](auto const& prompt){return promptRef.name == prompt->name;});
     if (find == std::end(promptCompletion)) {
-        transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
+        transport.sendResponse(Data::CompleteResultOut{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
         return;
     }
 
@@ -196,7 +196,7 @@ void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Da
     try
     {
         if (!prompt.complete(promptRef, param, transport)) {
-            transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
+            transport.sendResponse(Data::CompleteResultOut{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
         }
     }
     catch (std::exception const& e)
@@ -216,7 +216,7 @@ void Server::completionCompleteRefTemp(Data::ResourceTemplateReference const& re
 
     auto find = std::find_if(std::begin(resTemplCompletion), std::end(resTemplCompletion), [&resTempRef](auto const& resource){return resTempRef.uri == resource->uri;});
     if (find == std::end(resTemplCompletion)) {
-        transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
+        transport.sendResponse(Data::CompleteResultOut{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
         return;
     }
 
@@ -224,7 +224,7 @@ void Server::completionCompleteRefTemp(Data::ResourceTemplateReference const& re
     try
     {
         if (!resource.complete(resTempRef, param, transport)) {
-            transport.sendResponse(Data::CompleteResult{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
+            transport.sendResponse(Data::CompleteResultOut{.resultType = Data::ResultType::complete, .completion = {.values = emptyData}});
         }
     }
     catch (std::exception const& e)

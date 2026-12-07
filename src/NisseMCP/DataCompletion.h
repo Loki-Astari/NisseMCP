@@ -63,12 +63,12 @@ struct Completion
 };
 struct CompletionRef
 {
-    StringRangeLink         values;
+    RangeString             values;
     OptLong                 total;
     OptBool                 hasMore;
 };
 // Used for output by the server. (Pass output by reference so we don't copy it)
-struct CompleteResult
+struct CompleteResultOut
 {
     OptResultMetaObject     _meta;
     ResultType              resultType      = ResultType::complete;
@@ -76,7 +76,7 @@ struct CompleteResult
     // TODO [key: string]: unknown;
 };
 // Used for input by client (as it needs storage).
-struct CompleteResultDecode
+struct CompleteResultIn
 {
     OptResultMetaObject     _meta;
     ResultType              resultType      = ResultType::complete;
@@ -93,8 +93,8 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Context,                     
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompleteRequestParams,       _meta, ref, argument, context);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Completion,                  values, total, hasMore);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompletionRef,               values, total, hasMore);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompleteResult,              _meta, resultType, completion);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompleteResultDecode,        _meta, resultType, completion);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompleteResultOut,           _meta, resultType, completion);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CompleteResultIn,            _meta, resultType, completion);
 
 
 #endif

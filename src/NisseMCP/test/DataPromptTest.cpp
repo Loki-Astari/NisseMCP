@@ -75,7 +75,7 @@ TEST(DataPrompTest, PromptListResponse)
 
     std::stringstream       output;
     output << ThorsAnvil::Serialize::jsonExporter(
-                Data::ListPromptsResult{
+                Data::ListPromptsResultOut{
                                         .prompts = {std::ref(prompt1), std::ref(prompt2)},
                                         .resultType = Data::ResultType::complete,
                                         .nextCursor = "Next1",
@@ -89,7 +89,7 @@ TEST(DataPrompTest, PromptListResponse)
     //std::cerr << ">" << output.str() << "<\n";
     EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","prompts":[{"name":"prompt1","title":"Prompt One","description":"The first prompt","icons":[{"src":"P","mimeType":"p/p1","sizes":["1"],"theme":"light"}],"arguments":[{"name":"arg1","title":"Arg One","description":"First arg","required":true},{"name":"arg2","required":false}]},{"name":"prompt2"}],"nextCursor":"Next1","ttlMs":30000,"cacheScope":"private"})", output.str());
 
-    Data::ListPromptsResultDecode   result;
+    Data::ListPromptsResultIn   result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
     ASSERT_EQ(2, result.prompts.size());
@@ -150,7 +150,7 @@ TEST(DataPrompTest, PromptGetResponse)
     Data::ResultMetaObject          meta{.serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"}};
     Data::OptCRefResultMetaObject   metaOptRef{meta};
     output << ThorsAnvil::Serialize::jsonExporter(
-                Data::GetPromptResult{
+                Data::GetPromptResultOut{
                                         ._meta =  metaOptRef,
                                         .resultType = Data::ResultType::complete,
                                         .description = "A prompt result",
@@ -166,7 +166,7 @@ TEST(DataPrompTest, PromptGetResponse)
     //std::cerr << ">" << output.str() << "<\n";
     EXPECT_EQ(R"({"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"server1","version":"4.5.6"}},"resultType":"complete","description":"A prompt result","messages":[{"role":"user","content":{"type":"text","text":"Hello"}},{"role":"assistant","content":{"type":"image","data":"ImgData","mimeType":"image/png"}},{"role":"user","content":{"type":"audio","data":"AudData","mimeType":"audio/wav"}},{"role":"assistant","content":{"type":"resource_link","name":"link1","uri":"file://link1"}},{"role":"user","content":{"type":"resource","resource":{"uri":"file://res1","mimeType":"text/plain","text":"Resource Text"}}}]})", output.str());
 
-    Data::GetPromptResultDecode  result;
+    Data::GetPromptResultIn  result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
     ASSERT_TRUE(result._meta.has_value());

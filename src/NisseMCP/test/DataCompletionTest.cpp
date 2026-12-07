@@ -15,7 +15,7 @@ TEST(DataCompletionTest, Vector)
     std::string ss;
 
     ss << ThorsAnvil::Serialize::jsonExporter(
-            CompleteResult
+            CompleteResultOut
             {
                 .resultType = ResultType::complete,
                 .completion =
@@ -33,7 +33,7 @@ TEST(DataCompletionTest, Filter)
     std::string ss;
 
     ss << ThorsAnvil::Serialize::jsonExporter(
-            CompleteResult
+            CompleteResultOut
             {
                 .resultType = ResultType::complete,
                 .completion =

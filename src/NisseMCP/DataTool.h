@@ -23,7 +23,7 @@ namespace ThorsAnvil::Nisse::MCP::Data
 template<typename T>
 struct IsContentBlock: std::bool_constant<std::is_same_v<std::decay_t<T>, ContentBlock>>
 {};
-using ContentBlockRangeLink = RangeLink<IsContentBlock>;
+using RangeContentBlock = RangeLink<IsContentBlock>;
 
 struct ValueOption
 {
@@ -127,7 +127,7 @@ using Tools = std::vector<Tool>;
 using RefTools = std::vector<Ref<Tool>>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listtoolsresult
-struct ListToolsResult
+struct ListToolsResultOut
 {
     RefTools                tools;
     ResultType              resultType      = ResultType::complete;
@@ -137,7 +137,7 @@ struct ListToolsResult
     OptResultMetaObject     _meta;
     // TODO [key: string]: unknown;
 };
-struct ListToolsResultDecode
+struct ListToolsResultIn
 {
     Tools                   tools;
     ResultType              resultType      = ResultType::complete;
@@ -160,28 +160,36 @@ struct CallToolRequestParams
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresult
 // Output (does not store data) with no structured data.
-struct CallToolResult
+struct CallToolResultOut
 {
     OptResultMetaObject     _meta;
     ResultType              resultType      = ResultType::complete;
-    ContentBlockRangeLink   content;
+    RangeContentBlock       content;
     OptBool                 isError;
     // TODO [key: string]: unknown;
 };
 // Output (does not store data) with structured data.
 template<typename T>
-struct CallToolStructuredResult
+struct CallToolStructuredResultOut
 {
     OptResultMetaObject     _meta;
     ResultType              resultType      = ResultType::complete;
-    ContentBlockRangeLink   content;
+    RangeContentBlock       content;
     CRef<T>                 structuredContent;
     OptBool                 isError;
     // TODO [key: string]: unknown;
 };
 // Input (allocates storage) will read data from input stream.
+struct CallToolResultIn
+{
+    OptResultMetaObject     _meta;
+    ResultType              resultType      = ResultType::complete;
+    ContentBlocks           content;
+    OptBool                 isError;
+    // TODO [key: string]: unknown;
+};
 template<typename T>
-struct CallToolResultDecode
+struct CallToolStructuredResultIn
 {
     OptResultMetaObject     _meta;
     ResultType              resultType      = ResultType::complete;
@@ -200,12 +208,13 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::InputSchema,                 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::OutputSchema,                            schema, type, properties, required, additionalProperties);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ToolAnnotations,                         title, readOnlyHint, destructiveHint, idempotentHint, openWorldHint);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Tool,                                    icons, name, title, description, inputSchema, outputSchema, annotations, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListToolsResult,                         tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListToolsResultDecode,                   tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListToolsResultOut,                      tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListToolsResultIn,                       tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CallToolRequestParams,                   _meta, inputResponses, requestState, name, arguments);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CallToolResult,                          _meta, resultType, content, isError);
-ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Data::CallToolStructuredResult,    _meta, resultType, content, structuredContent, isError);
-ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Data::CallToolResultDecode,        _meta, resultType, content, structuredContent, isError);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CallToolResultOut,                       _meta, resultType, content, isError);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CallToolResultIn,                        _meta, resultType, content, isError);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Data::CallToolStructuredResultIn,  _meta, resultType, content, structuredContent, isError);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Data::CallToolStructuredResultOut, _meta, resultType, content, structuredContent, isError);
 
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::ValueOption, {"constValue", "const"});
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::SubProperty, {"enumValue", "enum"});
