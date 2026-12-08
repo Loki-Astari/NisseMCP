@@ -32,7 +32,6 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
 
     // Resources
     ResourceGroupDir                    localData;
-    ResourceFile                        resourceFile4;
     // Resource that filter "collectionItems
     ResourceCollectionCollectionItem    summerSpecials;
     CollectionByCategory                collectionByCategory;

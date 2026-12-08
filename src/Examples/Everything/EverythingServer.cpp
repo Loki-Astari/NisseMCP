@@ -21,8 +21,7 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
             { .id= 4, .name= "Flip Flops",      .price= 14.99, .category= "footwear" },
             { .id= 5, .name= "Sunscreen SPF50", .price= 12.99, .category= "skincare" },
         }
-    , localData("local/data", "data://resource")
-    , resourceFile4{"local/data/file3.txt", "data://resource/f4"}
+    , localData("docs", "demo://resource/static/document")
     , summerSpecials{collectionItems}
     , collectionByCategory{collectionItems}
     , collectionItem{collectionItems}
@@ -34,7 +33,6 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addPrompt(promptResource);
 
     localData.addResource(*this);
-    addResource(resourceFile4);
     addResource(summerSpecials);
     addResource(collectionByCategory);
     addResource(collectionItem);

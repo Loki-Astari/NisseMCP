@@ -12,9 +12,9 @@
 using namespace std::string_view_literals;
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/prompts/args.ts
-ResourceFile::ResourceFile(std::string_view localFileName, std::string_view externalUri)
+ResourceFile::ResourceFile(std::string_view directory, std::string_view localFileName, std::string_view externalUri)
     : Resource(externalUri)
-    , fileName{localFileName}
+    , fileName{std::format("{}/{}", directory, localFileName)}
 {
     name = localFileName;
     uri  = externalUri;
@@ -26,7 +26,7 @@ ResourceFile::ResourceFile(std::string_view localFileName, std::string_view exte
 void ResourceFile::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& /*values*/) const
 {
     std::ifstream file{fileName};
-    resourceTransport.sendResponse({MCP::Data::ResourceContentType::Text, uri.value(), mimeType.value(), std::ranges::subrange{std::istream_iterator<char>{file}, std::istream_iterator<char>{}}});
+    resourceTransport.sendResponse({MCP::Data::ResourceContentType::Text, uri.value(), mimeType.value(), std::ranges::subrange{std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{}}});
 }
 
 bool ResourceFile::iendsWith(std::string_view localFileName, std::string_view suffix)

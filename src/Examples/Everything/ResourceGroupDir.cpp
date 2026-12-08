@@ -13,7 +13,7 @@ ResourceGroupDir::ResourceGroupDir(std::string_view dirNameParam, std::string_vi
         auto const& name = file.path().filename().string();
         std::string uri = std::format("{}/{}", uriBase, name);
         std::string path = std::format("{}/{}", dirName, name);
-        resources.try_emplace(uri, path, uri);
+        resources.try_emplace(uri, dirNameParam, name, uri);
     }
 }
 
