@@ -16,7 +16,7 @@ struct CollectionItem
     std::string         category;
 
     std::string collectionItemUri() const;
-    void outputResource(MCP::ServerType::ResourceActionTransport& resourceTransport) const;
+    MCP::Data::TextBlobResourceContentRange outputResource() const;
 };
 
 ThorsAnvil_MakeTrait(CollectionItem, id, name, price, category);

@@ -24,12 +24,12 @@ std::string CollectionItem::collectionItemUri() const
     return std::format("{}/{}", itemUriBase, id);
 }
 
-void CollectionItem::outputResource(MCP::ServerType::ResourceActionTransport& resourceTransport) const
+MCP::Data::TextBlobResourceContentRange CollectionItem::outputResource() const
 {
     std::string collectionData;
     collectionData << ThorsAnvil::Serialize::jsonExporter(*this);
 
-    resourceTransport.sendResponse({MCP::Data::ResourceContentType::Text, collectionItemUri(), mimeType, std::move(collectionData)});
+    return {MCP::Data::ResourceContentType::Text, collectionItemUri(), mimeType, std::move(collectionData)};
 };
 
 ResourceCollectionCollectionItem::ResourceCollectionCollectionItem(CollectionItems const& collection)
@@ -40,13 +40,16 @@ ResourceCollectionCollectionItem::ResourceCollectionCollectionItem(CollectionIte
     icons = resourceIcons;
     mimeType = mimeType;
     description = "A resource collection: one read returns every item in the catalog as a separate content, each under its own demo://resource/collection/item/{itemId} URI."s;
+
 }
 
 void ResourceCollectionCollectionItem::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&) const
 {
+    std::vector<MCP::Data::TextBlobResourceContentRange>     out;
     for (auto const& item: collection) {
-        item.outputResource(resourceTransport);
+        out.emplace_back(item.outputResource());
     }
+    resourceTransport.sendResponse(out);
 }
 
 CollectionByCategory::CollectionByCategory(CollectionItems const& collection)
@@ -65,7 +68,7 @@ void CollectionByCategory::getResource(MCP::ServerType::ResourceActionTransport&
     for (auto const& item: collection) {
         if (item.category == category) {
             found = true;
-            item.outputResource(resourceTransport);
+            resourceTransport.sendResponse(item.outputResource());
         }
     }
     if (!found) {
@@ -90,5 +93,5 @@ void CollectionItemById::getResource(MCP::ServerType::ResourceActionTransport& r
     if (find == std::end(collection)) {
         throw MCP::MCPInvalidParam{"No Id found", MCP::ErrorMsg{uri.value()}};
     }
-    find->outputResource(resourceTransport);
+    resourceTransport.sendResponse(find->outputResource());
 }
