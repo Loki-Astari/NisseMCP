@@ -43,9 +43,13 @@ class ResourceCollectionCollectionItem: public ResourceCollection
 
 class CollectionByCategory: public ResourceCollection
 {
+    std::vector<std::string>  options;
+    static std::vector<std::string> buildOptions(CollectionItems const& collection);
     public:
         CollectionByCategory(CollectionItems const& collection);
         virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&) const override;
+        virtual bool hasCompletion() const override {return true;}
+        virtual void complete(MCP::Data::ResourceTemplateReference const&, MCP::Data::CompleteRequestParams&, MCP::ServerType::CompletionActionTransport&) override;
 };
 
 class CollectionItemById: public ResourceCollection

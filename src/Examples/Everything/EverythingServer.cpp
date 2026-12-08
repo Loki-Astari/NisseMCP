@@ -2,6 +2,8 @@
 
 namespace MCP = ThorsAnvil::Nisse::MCP;
 
+using namespace std::string_literals;
+
 EverythingServer::EverythingServer(MCP::Transport& transport)
     : Server{   MCP::ServerConfigBuilder{"Everything", "1.0.0"}
                     .instructions("Test Server proving functionality to test MCP protocol")
@@ -15,11 +17,11 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
             }
     , collectionItems
         {
-            { .id= 1, .name= "Summer Hat",      .price= 29.99, .category= "accessories" },
-            { .id= 2, .name= "Beach Towel",     .price= 19.99, .category= "accessories" },
-            { .id= 3, .name= "Sunglasses",      .price= 49.99, .category= "accessories" },
-            { .id= 4, .name= "Flip Flops",      .price= 14.99, .category= "footwear" },
-            { .id= 5, .name= "Sunscreen SPF50", .price= 12.99, .category= "skincare" },
+            { .id= 1, .name= "Summer Hat"s,     .price= 29.99, .category= "accessories"s },
+            { .id= 2, .name= "Beach Towel"s,    .price= 19.99, .category= "accessories"s },
+            { .id= 3, .name= "Sunglasses"s,     .price= 49.99, .category= "accessories"s },
+            { .id= 4, .name= "Flip Flops"s,     .price= 14.99, .category= "footwear"s },
+            { .id= 5, .name= "Sunscreen SPF50"s,.price= 12.99, .category= "skincare"s },
         }
     , localData("docs", "demo://resource/static/document")
     , summerSpecials{collectionItems}

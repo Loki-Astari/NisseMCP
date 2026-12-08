@@ -7,6 +7,7 @@
 #include <format>
 #include <ostream>
 #include <algorithm>
+#include <functional>
 
 // Based on https://github.com/modelcontextprotocol/servers/blob/main/src/everything/resources/collections.ts
 
@@ -54,6 +55,7 @@ void ResourceCollectionCollectionItem::getResource(MCP::ServerType::ResourceActi
 
 CollectionByCategory::CollectionByCategory(CollectionItems const& collection)
     : ResourceCollection{categoryUriBase, collection}
+    , options{buildOptions(collection)}
 {
     title = "Collection by Category"s;
     icons = resourceTemplateIcons;
@@ -61,19 +63,29 @@ CollectionByCategory::CollectionByCategory(CollectionItems const& collection)
     description = R"(A resource collection filtered by the {category} variable (${COLLECTION_CATEGORIES.join(", ")}): one read returns each item in that category as a separate content, under its own URI.)"s;
 }
 
+std::vector<std::string> CollectionByCategory::buildOptions(CollectionItems const& collection)
+{
+    auto filter =  collection | std::views::transform(&CollectionItem::category) | std::views::common;
+    std::vector<std::string> data{std::begin(filter), std::end(filter)};
+    std::sort(std::begin(data), std::end(data));
+    auto newEnd = std::unique(std::begin(data), std::end(data));
+    data.erase(newEnd, std::end(data));
+    return data;
+}
+
 void CollectionByCategory::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values) const
 {
     std::string category = getOrDefault(values, "category"s, ""s);
-    bool found = false;
-    for (auto const& item: collection) {
-        if (item.category == category) {
-            found = true;
-            resourceTransport.sendResponse(item.outputResource());
-        }
-    }
-    if (!found) {
-        throw MCP::MCPInvalidParam{"No category found", MCP::ErrorMsg{uri.value()}};
-    }
+    resourceTransport.sendResponse(collection
+                                 | std::views::filter([&category](CollectionItem const& item){return item.category == category;})
+                                 |  std::views::transform(&CollectionItem::outputResource)
+                                  );
+}
+
+void CollectionByCategory::complete(MCP::Data::ResourceTemplateReference const& , MCP::Data::CompleteRequestParams& param, MCP::ServerType::CompletionActionTransport& transport)
+{
+    transport.sendResponse(options
+                        |  std::views::filter([&param](std::string const& v){return v.starts_with(param.argument.value);}));
 }
 
 CollectionItemById::CollectionItemById(CollectionItems const& collection)

@@ -211,17 +211,21 @@ void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Da
 }
 void Server::completionCompleteRefTemp(Data::ResourceTemplateReference const& resTempRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport)
 {
+    using namespace std::string_view_literals;
     ServerType::CompletionActionTransport   completionTransport{meta, transport};
-
-    auto find = std::find_if(std::begin(resTemplCompletion), std::end(resTemplCompletion), [&resTempRef](auto const& resource){return resTempRef.uri == resource->uri;});
+    auto find = std::find_if(std::begin(resTemplCompletion), std::end(resTemplCompletion),
+                             [&resTempRef](auto const& resource)
+                             {
+                                return resTempRef.uri == resource->uriTemplate.value_or("?"s);
+                             });
     if (find == std::end(resTemplCompletion)) {
         completionTransport.sendResponse();
         return;
     }
 
-    ServerType::Resource&                   resource = *(*find);
     try
     {
+        ServerType::Resource&                   resource = *(*find);
         resource.complete(resTempRef, param, completionTransport);
     }
     catch (std::exception const& e)
