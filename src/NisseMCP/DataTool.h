@@ -134,7 +134,7 @@ struct ListToolsResultOut
     OptString               nextCursor;
     CacheScope              cacheScope      = CacheScope::Public;
     long                    ttlMs           = 60'0000;
-    OptResultMetaObject     _meta;
+    OptCRefResultMetaObject _meta;
     // TODO [key: string]: unknown;
 };
 struct ListToolsResultIn

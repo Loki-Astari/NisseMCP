@@ -5,7 +5,10 @@ namespace MCP = ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
 
 EverythingServer::EverythingServer(MCP::Transport& transport)
-    : Server{   MCP::ServerConfigBuilder{"Everything", "1.0.0"}
+    : Server{   MCP::ServerConfigBuilder{}
+                    .name("Everything")
+                    .version("1.0.0")
+                    .title("Everything Reference Server C++")
                     .instructions("Test Server proving functionality to test MCP protocol")
                     .addSupportedVersion(MCP::Version::v2026_07_28)
                     .disablePromptUpdateNotify()

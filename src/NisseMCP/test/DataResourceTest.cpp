@@ -8,6 +8,7 @@
 #include <ranges>
 
 using namespace ThorsAnvil::Nisse::MCP;
+extern Data::ResultMetaObject  meta;
 
 namespace
 {
@@ -82,9 +83,12 @@ TEST(DataResourceTest, ListResourcesResponse)
                                         .nextCursor = "Next1",
                                         .cacheScope = Data::CacheScope::Private,
                                         .ttlMs = 30000,
-                                        ._meta = {{
+                                        ._meta = meta,
+#if 0
+                                        {{
                                             .serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"}
                                         }}
+#endif
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";

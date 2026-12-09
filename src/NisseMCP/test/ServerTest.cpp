@@ -28,9 +28,13 @@ TEST(ServerTest, Construct)
 {
     std::stringstream   in;
     std::stringstream   out;
-    ServerConfigBuilder args{"test", "1.0"};
     Transport           transport{in, out};
-    Server              server{std::move(args).build(), transport};
+    Server              server{ServerConfigBuilder{}
+                                    .name("test")
+                                    .version("1.0")
+                                    .build(),
+                               transport
+                              };
 }
 
 ThorsAnvil::Serialize::PrinterConfig  streamConfig{ThorsAnvil::Serialize::OutputType::Stream};
@@ -46,7 +50,9 @@ TEST(ServerTest, DiscoverySimpleInput)
 
     std::stringstream   out;
     Transport           transport{in, out};
-    Server              server{ServerConfigBuilder{"test", "1.0"}
+    Server              server{ServerConfigBuilder{}
+                                    .name("test")
+                                    .version("1.0")
                                     .instructions("we want to test")
                                     .build(),
                                 transport
@@ -120,7 +126,9 @@ class ServerTester
 
             std::stringstream   out;
             Transport           transport{in, out};
-            Server              server{ServerConfigBuilder{"test", "1.0"}
+            Server              server{ServerConfigBuilder{}
+                                            .name("test")
+                                            .version("1.0")
                                             .instructions("we want to test")
                                             .addSupportedVersion(Version::v2025_03_26)
                                             .addSupportedVersion(Version::v2025_11_25)
@@ -155,7 +163,9 @@ class ServerTester
 
             std::stringstream   out;
             Transport           transport{in, out};
-            Server              server{ServerConfigBuilder{"test", "1.0"}
+            Server              server{ServerConfigBuilder{}
+                                            .name("test")
+                                            .version("1.0")
                                             .instructions("we want to test")
                                             .addSupportedVersion(Version::v2025_03_26)
                                             .addSupportedVersion(Version::v2025_11_25)

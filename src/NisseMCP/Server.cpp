@@ -40,6 +40,7 @@ Server::Server(ServerConfig&& inArgs, Transport& transport)
     : Reactor{transport}
     , args{std::move(inArgs)}
     , transport{transport}
+    , meta{args.meta}
 {
     std::ios_base::sync_with_stdio(false);
     std::cin.tie(nullptr);
@@ -104,6 +105,8 @@ void Server::discoverRequest(Data::RequestParams&& /*param*/, ActionTransport<Ac
             .resources  = buildCapability<Data::CapabilityResource>(resources, resTemplates, args.resourceUpdateNotify),
             .completions= buildCapability<Data::CapabilityEmpty>(promptCompletion, resTemplCompletion, false),
         },
+        ._meta              = meta,
+#if 0
         ._meta              = Data::ResultMetaObject
         {
             .serverInfo = Data::Implementation
@@ -112,6 +115,7 @@ void Server::discoverRequest(Data::RequestParams&& /*param*/, ActionTransport<Ac
                 .version = args.version
             }
         },
+#endif
         .instructions       = args.instructions,
         .ttlMs              = args.ttlMs,
         .cacheScope         = Data::CacheScope::Public
