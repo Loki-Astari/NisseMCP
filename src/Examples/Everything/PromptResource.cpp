@@ -39,7 +39,7 @@ MCP::Data::TextBlobResourceContent textResource(URL uri, int resourceId)
                 MCP::Data::ResourceContentType::Text,
                 uri.toString(),
                 "text/plain",
-                std::format("Resource {}: This is a plaintext resource created at {:%FT%TZ}", resourceId, timestamp)
+                std::format("Resource {}: This is a plaintext resource created at {:%r}", resourceId, timestamp)
            };
 }
 MCP::Data::TextBlobResourceContent blobResource(URL uri, int resourceId)
@@ -49,7 +49,7 @@ MCP::Data::TextBlobResourceContent blobResource(URL uri, int resourceId)
                 MCP::Data::ResourceContentType::Blob,
                 uri.toString(),
                 "application/octet-stream",
-                base64Encode(std::format("Resource {}: This is a base64 blob created at {:%FT%TZ}", resourceId, timestamp))
+                std::format("Resource {}: This is a base64 blob created at {:%r}", resourceId, timestamp)
            };
 }
 
