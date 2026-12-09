@@ -25,6 +25,8 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
         }
     , localData("docs", "demo://resource/static/document")
     , summerSpecials{collectionItems}
+    , collectionText{"demo://resource/dynamic/text/{resourceId}"}
+    , collectionBlob{"demo://resource/dynamic/blob/{resourceId}"}
     , collectionByCategory{collectionItems}
     , collectionItem{collectionItems}
     , resourceMinted{mintedData}
@@ -36,6 +38,8 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
 
     localData.addResource(*this);
     addResource(summerSpecials);
+    addResource(collectionText);
+    addResource(collectionBlob);
     addResource(collectionByCategory);
     addResource(collectionItem);
     addResource(resourceMinted);

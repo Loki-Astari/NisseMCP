@@ -14,9 +14,15 @@
 namespace ThorsAnvil::Nisse::MCP::Data
 {
 
+// Both types serialize to the same JSON (uri, mimeType, text, blob, _meta)
+// so a range of either can be used for the contents of a ReadResourceResultOut.
 template<typename T>
-struct IsTextBlobResourceContentRange: std::bool_constant<std::is_same_v<std::decay_t<T>, TextBlobResourceContentRange>>
+struct IsTextBlobResourceContentRange: std::bool_constant<
+        std::is_same_v<std::decay_t<T>, TextBlobResourceContentRange> ||
+        std::is_same_v<std::decay_t<T>, TextBlobResourceContent>>
 {};
+template<typename T>
+concept TextBlobResourceContentElement = IsTextBlobResourceContentRange<T>::value;
 using RangeTextBlobResourceContentRange = RangeLink<IsTextBlobResourceContentRange>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resource

@@ -40,12 +40,13 @@ class ResourceActionTransport
         void cacheScope(Data::CacheScope scope)     {responseCacheScope = scope;}
 
         template<std::ranges::input_range R>
-        requires std::convertible_to<std::ranges::range_value_t<R>, Data::TextBlobResourceContentRange>
+        requires Data::TextBlobResourceContentElement<std::ranges::range_value_t<R>>
         void sendResponse(R contentResources)
         {
             transport.sendResponse(Data::ReadResourceResultOut{responseMeta, responseResultType, responseTtlMs, responseCacheScope, contentResources});
         }
         void sendResponse(Data::TextBlobResourceContentRange const& contentResource)    {sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{contentResource});}
+        void sendResponse(Data::TextBlobResourceContent const& contentResource)         {sendResponse(std::initializer_list<Data::TextBlobResourceContent>{contentResource});}
         void sendResponse()                                                             {sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{});}
 };
 

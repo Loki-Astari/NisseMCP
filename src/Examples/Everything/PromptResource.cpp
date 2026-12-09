@@ -1,5 +1,6 @@
 #include "PromptResource.h"
 #include "Utility.h"
+#include "Resource.h"
 #include "ServerIcons.h"
 #include "NisseMCP/DataCommon.h"
 
@@ -15,44 +16,6 @@ using namespace std::string_literals;
 
 std::string_view const resourceTypeText = "Text"sv;
 std::string_view const resourceTypeBlob = "Blob"sv;
-// std::array<std::string_view, 2> const resourceTypes = { resourceTypeText, resourceTypeBlob };
-
-std::string const uriBase = "demo://resource/dynamic";
-std::string const textUriBase = std::format("{}/text", uriBase);
-std::string const blobUriBase = std::format("{}/blob", uriBase);
-
-struct URL
-{
-    std::string  url;
-    URL(std::string_view url)
-        : url{url}
-    {}
-    std::string const& toString()   {return url;}
-};
-URL textResourceUri(int resourceId) {return URL{std::format("{}/{}", textUriBase, resourceId)};}
-URL blobResourceUri(int resourceId) {return URL{std::format("{}/{}", blobUriBase, resourceId)};}
-
-MCP::Data::TextBlobResourceContent textResource(URL uri, int resourceId)
-{
-    auto timestamp = std::chrono::system_clock::now();
-    return {
-                MCP::Data::ResourceContentType::Text,
-                uri.toString(),
-                "text/plain",
-                std::format("Resource {}: This is a plaintext resource created at {:%r}", resourceId, timestamp)
-           };
-}
-MCP::Data::TextBlobResourceContent blobResource(URL uri, int resourceId)
-{
-    auto timestamp = std::chrono::system_clock::now();
-    return {
-                MCP::Data::ResourceContentType::Blob,
-                uri.toString(),
-                "application/octet-stream",
-                std::format("Resource {}: This is a base64 blob created at {:%r}", resourceId, timestamp)
-           };
-}
-
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/prompts/resource.ts
 //   TODO: This Prompt is supposed to support completions.

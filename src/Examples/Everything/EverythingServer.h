@@ -7,6 +7,7 @@
 #include "PromptSimple.h"
 #include "ResourceGroupDir.h"
 #include "ResourceCollection.h"
+#include "ResourceResource.h"
 #include "ResourceMinted.h"
 #include "ToolEcho.h"
 #include "ToolGetAnnotatedMessage.h"
@@ -34,6 +35,8 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ResourceGroupDir                    localData;
     // Resource that filter "collectionItems
     ResourceCollectionCollectionItem    summerSpecials;
+    ResourceText                        collectionText;
+    ResourceBlob                        collectionBlob;
     CollectionByCategory                collectionByCategory;
     CollectionItemById                  collectionItem;
     // Minted Resource
