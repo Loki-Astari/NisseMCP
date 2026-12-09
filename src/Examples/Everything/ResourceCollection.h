@@ -27,11 +27,15 @@ class ResourceCollection: public MCP::ServerType::Resource
 {
     protected:
     CollectionItems const&    collection;
+    std::vector<std::string>  options;
     public:
-        ResourceCollection(std::string_view uri, CollectionItems const& collection)
+        ResourceCollection(std::string_view uri, CollectionItems const& collection, std::vector<std::string> options)
             : Resource(uri)
             , collection{collection}
+            , options{std::move(options)}
         {}
+        virtual bool hasCompletion() const override {return !options.empty();}
+        virtual void complete(MCP::Data::ResourceTemplateReference const&, MCP::Data::CompleteRequestParams&, MCP::ServerType::CompletionActionTransport&) override;
 };
 
 class ResourceCollectionCollectionItem: public ResourceCollection
@@ -43,17 +47,15 @@ class ResourceCollectionCollectionItem: public ResourceCollection
 
 class CollectionByCategory: public ResourceCollection
 {
-    std::vector<std::string>  options;
     static std::vector<std::string> buildOptions(CollectionItems const& collection);
     public:
         CollectionByCategory(CollectionItems const& collection);
         virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&) const override;
-        virtual bool hasCompletion() const override {return true;}
-        virtual void complete(MCP::Data::ResourceTemplateReference const&, MCP::Data::CompleteRequestParams&, MCP::ServerType::CompletionActionTransport&) override;
 };
 
 class CollectionItemById: public ResourceCollection
 {
+    static std::vector<std::string> buildOptions(CollectionItems const& collection);
     public:
         CollectionItemById(CollectionItems const& collection);
         virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&) const override;

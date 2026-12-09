@@ -17,12 +17,18 @@ using namespace std::string_view_literals;
 
 std::string      const mimeType             = "application/json"s;
 std::string_view const summerSpecialsURI    = "demo://resource/collection/summer-specials"sv;
-std::string_view const categoryUriBase      = "demo://resource/collection/by-category/{category}"sv;
-std::string_view const itemUriBase          = "demo://resource/collection/item/{itemId}"sv;
+std::string_view const collectionByCategory = "demo://resource/collection/by-category/{category}"sv;
+std::string_view const collectionById       = "demo://resource/collection/item/{itemId}"sv;
 
 std::string CollectionItem::collectionItemUri() const
 {
-    return std::format("{}/{}", itemUriBase, id);
+    return std::format("{}/{}", collectionById, id);
+}
+
+void ResourceCollection::complete(MCP::Data::ResourceTemplateReference const& , MCP::Data::CompleteRequestParams& param, MCP::ServerType::CompletionActionTransport& transport)
+{
+    transport.sendResponse(options
+                        |  std::views::filter([&param](std::string const& v){return v.starts_with(param.argument.value);}));
 }
 
 MCP::Data::TextBlobResourceContentRange CollectionItem::outputResource() const
@@ -34,7 +40,7 @@ MCP::Data::TextBlobResourceContentRange CollectionItem::outputResource() const
 };
 
 ResourceCollectionCollectionItem::ResourceCollectionCollectionItem(CollectionItems const& collection)
-    : ResourceCollection{summerSpecialsURI, collection}
+    : ResourceCollection{summerSpecialsURI, collection, {}}
 {
     name = "summer-specials"s;
     title = "Summer Specials Collection"s;
@@ -54,8 +60,7 @@ void ResourceCollectionCollectionItem::getResource(MCP::ServerType::ResourceActi
 }
 
 CollectionByCategory::CollectionByCategory(CollectionItems const& collection)
-    : ResourceCollection{categoryUriBase, collection}
-    , options{buildOptions(collection)}
+    : ResourceCollection{collectionByCategory, collection, buildOptions(collection)}
 {
     title = "Collection by Category"s;
     icons = resourceTemplateIcons;
@@ -82,19 +87,21 @@ void CollectionByCategory::getResource(MCP::ServerType::ResourceActionTransport&
                                   );
 }
 
-void CollectionByCategory::complete(MCP::Data::ResourceTemplateReference const& , MCP::Data::CompleteRequestParams& param, MCP::ServerType::CompletionActionTransport& transport)
-{
-    transport.sendResponse(options
-                        |  std::views::filter([&param](std::string const& v){return v.starts_with(param.argument.value);}));
-}
-
 CollectionItemById::CollectionItemById(CollectionItems const& collection)
-    : ResourceCollection{itemUriBase, collection}
+    : ResourceCollection{collectionById, collection, buildOptions(collection)}
 {
     title = "Collection Item";
     icons = resourceTemplateIcons;
     mimeType = mimeType;
     description = "One item of the resource collections, selected by the {itemId} variable (1 to 5). The collections return their items under these URIs.";
+
+
+}
+
+std::vector<std::string> CollectionItemById::buildOptions(CollectionItems const& collection)
+{
+    auto filter =  collection | std::views::transform(&CollectionItem::id) | std::views::transform([](int id){return std::to_string(id);}) | std::views::common;
+    return {std::begin(filter), std::end(filter)};
 }
 
 void CollectionItemById::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values) const
