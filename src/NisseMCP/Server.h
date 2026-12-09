@@ -52,7 +52,7 @@ class Server: public Reactor
     protected:
         // Data sent to all requests.
         // By default nothing. But a server implementation can set this up as required.
-        Data::OptCRefResultMetaObject     meta;
+        Data::OptResultMetaObject           meta;
 
     private:
         // Used by discoverRequest()

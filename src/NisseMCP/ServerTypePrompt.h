@@ -25,7 +25,7 @@ class PromptActionTransport
     Data::ResultType                        responseResultType;
     OptString                               responseDescription;
     public:
-        PromptActionTransport(Data::OptCRefResultMetaObject& meta, ActionTransport<Action::PromptGet>& transport)
+        PromptActionTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::PromptGet>& transport)
             : transport{transport}
             , responseMeta{meta}
             , responseResultType{Data::ResultType::complete}

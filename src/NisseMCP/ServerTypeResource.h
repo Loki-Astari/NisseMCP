@@ -26,7 +26,7 @@ class ResourceActionTransport
     Data::CacheScope                        responseCacheScope;
 
     public:
-        ResourceActionTransport(Data::OptCRefResultMetaObject& meta, ActionTransport<Action::ResourceRead>& transport)
+        ResourceActionTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::ResourceRead>& transport)
             : transport{transport}
             , responseMeta{meta}
             , responseResultType{Data::ResultType::complete}

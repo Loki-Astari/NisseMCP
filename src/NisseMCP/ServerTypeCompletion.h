@@ -29,7 +29,7 @@ class CompletionActionTransport
     OptBool                                         responseHasMore;
 
     public:
-        CompletionActionTransport(Data::OptCRefResultMetaObject& meta, ActionTransport<Action::CompletionComplete>& transport)
+        CompletionActionTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::CompletionComplete>& transport)
             : transport{transport}
             , responseMeta{meta}
             , responseResultType{Data::ResultType::complete}
