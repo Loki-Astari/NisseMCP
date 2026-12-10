@@ -72,7 +72,7 @@ struct Property
     OptString               title;
 };
 using OptProperty = std::optional<Property>;
-using Properties = std::map<std::string, Property>;
+using Properties = std::vector<std::pair<std::string, Property>>;
 using OptProperties = std::optional<Properties>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#tool-inputschema

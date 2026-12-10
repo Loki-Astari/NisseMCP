@@ -457,7 +457,7 @@ bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Dat
     }
     if (!inputSchema.additionalProperties.value_or(true)) {
         for (auto const& value: values) {
-            auto find = inputSchema.properties.find(value.first);
+            auto find = std::find_if(std::begin(inputSchema.properties), std::end(inputSchema.properties), [&value](auto const& item){return item.first == value.first;});
             if (find == std::end(inputSchema.properties)) {
                 toolTransport.isError(true);
                 toolTransport.sendResponse(
