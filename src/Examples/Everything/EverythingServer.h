@@ -12,6 +12,7 @@
 #include "ToolEcho.h"
 #include "ToolGetAnnotatedMessage.h"
 #include "ToolResourceLinks.h"
+#include "ToolResourceReference.h"
 #include "ToolGetEnv.h"
 #include "ToolGetHeaderParams.h"
 
@@ -48,6 +49,7 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ToolEcho                            toolEcho;
     ToolGetAnnotatedMessage             toolGetAnnotatedMessage;
     ToolResourceLinks                   toolResourceLinks;
+    ToolResourceReference               toolResourceReference;
     ToolGetEnv                          toolGetEnv;
     ToolGetHeaderParam                  toolGetHeaderPram;
 
