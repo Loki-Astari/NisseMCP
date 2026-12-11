@@ -13,6 +13,7 @@
 #include "ToolGetAnnotatedMessage.h"
 #include "ToolGetResourceLinks.h"
 #include "ToolGetResourceReference.h"
+#include "ToolGetRootsList.h"
 #include "ToolPrintEnvironment.h"
 #include "ToolGetHeaderParams.h"
 
@@ -50,6 +51,7 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ToolGetAnnotatedMessage             toolGetAnnotatedMessage;
     ToolGetResourceLinks                toolGetResourceLinks;
     ToolGetResourceReference            toolGetResourceReference;
+    ToolGetRootsList                    toolGetRootsList;
     ToolPrintEnvironment                toolPrintEnviroment;
     ToolGetHeaderParams                 toolGetHeaderPrams;
 

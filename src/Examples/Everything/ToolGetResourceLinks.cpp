@@ -27,7 +27,6 @@ ToolGetResourceLinks::ToolGetResourceLinks()
         .idempotentHint = true,
         .openWorldHint = false,
     };
-    MCP::Data::PODValue x;
     inputSchema = MCP::Schema{}
                     .addProperty(MCP::Zod{"count", MCP::Data::PODType::Integer}
                                     .description("Number of resource links to return (1-10)")

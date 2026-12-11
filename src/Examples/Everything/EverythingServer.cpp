@@ -51,6 +51,7 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addTool(toolGetAnnotatedMessage);
     addTool(toolGetResourceLinks);
     addTool(toolGetResourceReference);
+    addTool(toolGetRootsList);
     addTool(toolPrintEnviroment);
     addTool(toolGetHeaderPrams);
 }

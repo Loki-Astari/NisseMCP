@@ -28,7 +28,6 @@ ToolGetResourceReference::ToolGetResourceReference()
         .idempotentHint = true,
         .openWorldHint = false,
     };
-    MCP::Data::PODValue x;
     inputSchema = MCP::Schema{}
                     .addProperty(MCP::Zod{"resourceType", MCP::Data::PODType::String}
                                     .enumValue({"Text", "Blob"})
