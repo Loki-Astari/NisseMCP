@@ -1,4 +1,4 @@
-#include "ToolResourceLinks.h"
+#include "ToolGetResourceLinks.h"
 #include "Resource.h"
 #include "NisseMCP/NisseMCPConfig.h"
 #include "NisseMCP/PODValue.h"
@@ -14,7 +14,7 @@ namespace MCP = ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/echo.ts
-ToolResourceLinks::ToolResourceLinks()
+ToolGetResourceLinks::ToolGetResourceLinks()
 {
     name = "get-resource-links";
     title = "Get Resource Links Tool";
@@ -37,7 +37,7 @@ ToolResourceLinks::ToolResourceLinks()
                                 );
 }
 
-void ToolResourceLinks::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
+void ToolGetResourceLinks::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
 {
     long count = values["count"];
     std::vector<MCP::Data::ContentBlock> reply;

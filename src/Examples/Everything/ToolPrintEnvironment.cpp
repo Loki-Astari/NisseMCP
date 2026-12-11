@@ -1,4 +1,4 @@
-#include "ToolGetEnv.h"
+#include "ToolPrintEnvironment.h"
 #include "ServerIcons.h"
 
 #include "NisseMCP/Schema.h"
@@ -12,14 +12,14 @@
 namespace MCP = ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
 
-std::string const ToolGetEnv::redacted = "<redacted>";
-std::string const ToolGetEnv::includeSecretsVar = "GET_ENV_INCLUDE_SECRETS";
-std::set<std::string> const ToolGetEnv::credentialSegments = {"KEY", "TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "AUTH", "COOKIE"};
-std::set<std::string> const ToolGetEnv::truthy = {"1", "true", "yes", "on"};
+std::string const ToolPrintEnvironment::redacted = "<redacted>";
+std::string const ToolPrintEnvironment::includeSecretsVar = "GET_ENV_INCLUDE_SECRETS";
+std::set<std::string> const ToolPrintEnvironment::credentialSegments = {"KEY", "TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "AUTH", "COOKIE"};
+std::set<std::string> const ToolPrintEnvironment::truthy = {"1", "true", "yes", "on"};
 
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/get-annotated-message.ts
-ToolGetEnv::ToolGetEnv()
+ToolPrintEnvironment::ToolPrintEnvironment()
 {
     name = "get-env";
     title = "Print Environment Tool";
@@ -41,7 +41,7 @@ ToolGetEnv::ToolGetEnv()
     };
 }
 
-bool ToolGetEnv::isCredentialName(std::string key) const
+bool ToolPrintEnvironment::isCredentialName(std::string key) const
 {
     std::transform(std::begin(key), std::end(key), std::begin(key), [](unsigned char x){return std::toupper(x);});
     for (auto const& cred: credentialSegments) {
@@ -53,7 +53,7 @@ bool ToolGetEnv::isCredentialName(std::string key) const
     return false;
 }
 
-bool ToolGetEnv::includeSecrets() const
+bool ToolPrintEnvironment::includeSecrets() const
 {
     std::string  useSecret;
     char* envUseSecret = std::getenv(includeSecretsVar.c_str());
@@ -70,7 +70,7 @@ bool ToolGetEnv::includeSecrets() const
 }
 
 extern char **environ;
-std::map<std::string, std::string> ToolGetEnv::maskEnv() const
+std::map<std::string, std::string> ToolPrintEnvironment::maskEnv() const
 {
     std::map<std::string, std::string>  result;
 
@@ -92,7 +92,7 @@ std::map<std::string, std::string> ToolGetEnv::maskEnv() const
     return result;
 }
 
-void ToolGetEnv::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/)
+void ToolPrintEnvironment::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/)
 {
     std::stringstream output;
     output << ThorsAnvil::Serialize::jsonExporter(maskEnv(), ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});

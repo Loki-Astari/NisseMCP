@@ -11,9 +11,9 @@
 #include "ResourceMinted.h"
 #include "ToolEcho.h"
 #include "ToolGetAnnotatedMessage.h"
-#include "ToolResourceLinks.h"
-#include "ToolResourceReference.h"
-#include "ToolGetEnv.h"
+#include "ToolGetResourceLinks.h"
+#include "ToolGetResourceReference.h"
+#include "ToolPrintEnvironment.h"
 #include "ToolGetHeaderParams.h"
 
 #include "NisseMCP/Server.h"
@@ -48,10 +48,10 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     // Tools
     ToolEcho                            toolEcho;
     ToolGetAnnotatedMessage             toolGetAnnotatedMessage;
-    ToolResourceLinks                   toolResourceLinks;
-    ToolResourceReference               toolResourceReference;
-    ToolGetEnv                          toolGetEnv;
-    ToolGetHeaderParam                  toolGetHeaderPram;
+    ToolGetResourceLinks                toolGetResourceLinks;
+    ToolGetResourceReference            toolGetResourceReference;
+    ToolPrintEnvironment                toolPrintEnviroment;
+    ToolGetHeaderParams                 toolGetHeaderPrams;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);
