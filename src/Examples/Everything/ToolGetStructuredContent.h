@@ -5,7 +5,7 @@
 
 namespace MCP = ThorsAnvil::Nisse::MCP;
 
-// Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/get-resource-links.ts
+// Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/get-structured-content.ts
 class ToolGetStructuredContent: public MCP::ServerType::Tool
 {
     public:
