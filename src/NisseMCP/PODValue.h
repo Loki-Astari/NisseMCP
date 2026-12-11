@@ -75,8 +75,10 @@ class PODValue
         operator PODValueStorage const&() const     {return value;}
         operator std::string()  const               {return getData<std::string>();}
         operator bool()         const               {return getData<bool>();}
+        // Special case: A long value can be converted to a double.
+        //               Note: A double will not be converted to a long because of information loss.
         operator long()         const               {return getData<long>();}
-        operator double()       const               {return getData<double>();}
+        operator double()       const               {if (std::holds_alternative<long>(value)) {return getData<long>();}return getData<double>();}
 
         template<typename T>
         PODValue             value_or(T const& val)     const {return (type == PODType::Null) ? PODValue{val} : *this;}

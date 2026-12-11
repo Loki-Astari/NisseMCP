@@ -14,6 +14,8 @@
 #include "ToolGetResourceLinks.h"
 #include "ToolGetResourceReference.h"
 #include "ToolGetRootsList.h"
+#include "ToolGetStructuredContent.h"
+#include "ToolGetSum.h"
 #include "ToolPrintEnvironment.h"
 #include "ToolGetHeaderParams.h"
 
@@ -52,6 +54,8 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ToolGetResourceLinks                toolGetResourceLinks;
     ToolGetResourceReference            toolGetResourceReference;
     ToolGetRootsList                    toolGetRootsList;
+    ToolGetStructuredContent            toolGetStructuredContent;
+    ToolGetSum                          toolGetSum;
     ToolPrintEnvironment                toolPrintEnviroment;
     ToolGetHeaderParams                 toolGetHeaderPrams;
 

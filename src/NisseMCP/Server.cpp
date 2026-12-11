@@ -283,11 +283,16 @@ bool ServerType::Tool::validateType(ServerToolTransport& toolTransport, std::str
     {
         // Input argument found. Check that it is the correct type.
         if (argumentType != property.type.value()) {
-            toolTransport.isError(true);
-            toolTransport.sendResponse(
-                Data::TextContent{.text = std::format("Error: Invalid Type. Input argument {} type {} but expected {}", argumentName, Data::to_string_view(argumentType), Data::to_string_view(property.type.value()))}
-            );
-            return false;
+            // Special case. If the input is integer that is as good as a number.
+            //               A number is not an integer as it has non integer part.
+            if (!(argumentType == Data::PODType::Integer && property.type.value() == Data::PODType::Number)) {
+                toolTransport.isError(true);
+                toolTransport.sendResponse(
+                    // Error: Invalid Type. Input argument a type integer but expected number
+                    Data::TextContent{.text = std::format("Error: Invalid Type. Input argument {} type {} but expected {}", argumentName, Data::to_string_view(argumentType), Data::to_string_view(property.type.value()))}
+                );
+                return false;
+            }
         }
     }
     else if (property.anyOf.has_value())
