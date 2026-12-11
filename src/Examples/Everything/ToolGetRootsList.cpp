@@ -13,7 +13,7 @@
 namespace MCP = ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
 
-// Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/echo.ts
+// Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/get-roots-list.ts
 ToolGetRootsList::ToolGetRootsList()
 {
     name = "get-roots-list";
