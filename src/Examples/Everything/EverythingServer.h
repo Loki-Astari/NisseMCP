@@ -17,6 +17,7 @@
 #include "ToolGetStructuredContent.h"
 #include "ToolGetSum.h"
 #include "ToolGetTinyImage.h"
+#include "ToolGzipFileAsResource.h"
 #include "ToolPrintEnvironment.h"
 #include "ToolGetHeaderParams.h"
 
@@ -58,6 +59,7 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ToolGetStructuredContent            toolGetStructuredContent;
     ToolGetSum                          toolGetSum;
     ToolGetTinyImage                    toolGetTinyImage;
+    ToolGzipFileAsResource              toolGzipFileAsResource;
     ToolPrintEnvironment                toolPrintEnviroment;
     ToolGetHeaderParams                 toolGetHeaderPrams;
 

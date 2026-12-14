@@ -55,6 +55,7 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addTool(toolGetStructuredContent);
     addTool(toolGetSum);
     addTool(toolGetTinyImage);
+    addTool(toolGzipFileAsResource);
     addTool(toolPrintEnviroment);
     addTool(toolGetHeaderPrams);
 }
