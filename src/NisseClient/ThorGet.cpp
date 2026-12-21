@@ -9,16 +9,16 @@ ThorsAnvil::ThorsSocket::SSLctx ctx{ThorsAnvil::ThorsSocket::SSLMethodType::Clie
 ThorsAnvil::ThorsSocket::SocketInit ThorGet::getInit(URL const& url)
 {
     int port;
-    if (url.protocol() == "http:") {
+    if (url.protocol() == "http") {
         port = 80;
-        if (url.port() == "") {
+        if (url.port() != "") {
             port = std::stoi(std::string{url.port()});
         }
         return ThorsAnvil::ThorsSocket::SocketInfo{url.host(), port};
     }
-    if (url.protocol() == "https:") {
+    if (url.protocol() == "https") {
         port = 443;
-        if (url.port() == "") {
+        if (url.port() != "") {
             port = std::stoi(std::string{url.port()});
         }
         return ThorsAnvil::ThorsSocket::SSocketInfo{url.host(), port, ctx, ThorsAnvil::ThorsSocket::DeferAccept::No};
@@ -103,15 +103,15 @@ void ThorGet::getHeaders()
     if (contentLength.size() == 0 && contentEncoding.size() == 0) {
         input.addBuffer(HTTP::StreamBufInput{socket, 0L, [](std::ios_base::iostate){}});
     }
-    else if (contentLength.size() != 1 || contentEncoding.size() != 1) {
+    else if (contentLength.size() != 1 && contentEncoding.size() != 1) {
         throw std::runtime_error("Invalid Header: Content-Length");
     }
 
-    if (contentLength.size() != 1) {
+    if (contentLength.size() == 1) {
         std::size_t size = std::stoi(contentLength[0]);
         input.addBuffer(HTTP::StreamBufInput{socket, size, [](std::ios_base::iostate){}});
     }
-    if (contentEncoding.size() != 1) {
+    if (contentEncoding.size() == 1) {
         if (contentEncoding[0] != "chunked") {
             throw std::runtime_error("TODO Support other encoding types");
         }
@@ -125,6 +125,7 @@ std::istream& ThorGet::body()
     // This will force the output buffer to flush.
     // And fill any remaining space in the "Content-Length"
     output.addBuffer( StreamBufOutput{});
+    socket << std::flush;
 
     getFirstLine();
     getHeaders();
