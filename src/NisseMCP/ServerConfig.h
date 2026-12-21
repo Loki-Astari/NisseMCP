@@ -2,7 +2,7 @@
 #define THORSANVIL_NISSE_MCP_SERVER_CONFIG_H
 
 #include "NisseMCPConfig.h"
-#include "Common.h"
+#include "DataCommon.h"
 
 #include <string>
 #include <string_view>
@@ -19,20 +19,21 @@ class ServerConfig
     friend class ServerConfigBuilder;
     friend class Server;
 
-    std::string             name;
-    std::string             version;
-    std::string             instructions;
-    std::vector<Version>    supported;
-    long                    ttlMs;
-    bool                    promptUpdateNotify;
-    bool                    resourceUpdateNotify;
-    bool                    toolUpdateNotify;
+    //std::string             name;
+    //std::string             version;
+    Data::OptResultMetaObject meta;
+    std::string               instructions;
+    std::vector<Version>      supported;
+    long                      ttlMs;
+    bool                      promptUpdateNotify;
+    bool                      resourceUpdateNotify;
+    bool                      toolUpdateNotify;
 
     public:
-        ServerConfig(std::string_view name, std::string_view version)
-            : name{name}
-            , version{version}
-            , instructions{}
+        ServerConfig() //std::string_view name, std::string_view version)
+            //: name{name}
+            //, version{version}
+            : instructions{}
             , ttlMs{360000}
             , promptUpdateNotify{true}
             , resourceUpdateNotify{true}
@@ -43,10 +44,19 @@ class ServerConfig
 class ServerConfigBuilder
 {
     ServerConfig    output;
+    void setMeta()  {if (!output.meta.has_value()) {output.meta = Data::ResultMetaObject{};}}
     public:
-        ServerConfigBuilder(std::string_view name, std::string_view version)
-            : output{name, version}
+        ServerConfigBuilder() //std::string_view name, std::string_view version)
+            : output{} //name, version}
         {}
+
+        ServerConfigBuilder&& name(std::string_view name)                       && {setMeta();output.meta.value().serverInfo.name = name;return std::move(*this);}
+        ServerConfigBuilder&& version(std::string_view version)                 && {setMeta();output.meta.value().serverInfo.version = version;return std::move(*this);}
+        ServerConfigBuilder&& title(std::string_view title)                     && {setMeta();output.meta.value().serverInfo.title = title;return std::move(*this);}
+        ServerConfigBuilder&& description(std::string_view description)         && {setMeta();output.meta.value().serverInfo.description = description;return std::move(*this);}
+        ServerConfigBuilder&& websiteUrl(std::string_view websiteUrl)           && {setMeta();output.meta.value().serverInfo.websiteUrl = websiteUrl;return std::move(*this);}
+        // TODO Meta object OptIcons                    icons;
+
 
         ServerConfigBuilder&& instructions(std::string_view instructions)       && {output.instructions = instructions;return std::move(*this);}
         ServerConfigBuilder&& addSupportedVersion(Version v)                    && {output.supported.emplace_back(v);return std::move(*this);}

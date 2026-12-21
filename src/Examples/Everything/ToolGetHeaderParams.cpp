@@ -13,7 +13,7 @@
 using namespace std::string_literals;
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/get-header-params.ts
-ToolGetHeaderParam::ToolGetHeaderParam()
+ToolGetHeaderParams::ToolGetHeaderParams()
 {
     name = "get-header-params";
     title = "Get Header Params Tool";
@@ -63,7 +63,7 @@ struct LocalStructuredData
     MCP::Strings    repeated;
 };
 ThorsAnvil_MakeTrait(LocalStructuredData, region, regionHeader, repeated);
-void ToolGetHeaderParam::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
+void ToolGetHeaderParams::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
 {
     std::string region      = values["region"];                         // std::get<std::string>(getOrDefaultByRef(values, "region", MCP::Data::PODValue{""}).getValue());
     long        repeat      = values["repeat"];                         // std::get<std::string>(getOrDefaultByRef(values, "repeat", MCP::Data::PODValue{""}).getValue());

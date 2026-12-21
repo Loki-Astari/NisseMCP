@@ -29,6 +29,6 @@ AX_THOR_CHECK_USE_THORS_BOOSTCOROUTINE
 LT_INIT
 
 AX_THOR_FEATURE_HEADER_ONLY_VARIANT([NISSEMCP])
-AX_THOR_FUNC_TERM_BUILD([NISSEMCP], [src/NisseMCP/NisseMCPConfig.h:config.h.in])
+AX_THOR_FUNC_TERM_BUILD([NISSEMCP], [src/NisseMCP/NisseMCPConfig.h:config.h.in src/NisseClient/NisseClientConfig.h:config.h.in])
 
 AC_OUTPUT

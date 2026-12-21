@@ -7,10 +7,18 @@
 #include "PromptSimple.h"
 #include "ResourceGroupDir.h"
 #include "ResourceCollection.h"
+#include "ResourceResource.h"
 #include "ResourceMinted.h"
 #include "ToolEcho.h"
 #include "ToolGetAnnotatedMessage.h"
-#include "ToolGetEnv.h"
+#include "ToolGetResourceLinks.h"
+#include "ToolGetResourceReference.h"
+#include "ToolGetRootsList.h"
+#include "ToolGetStructuredContent.h"
+#include "ToolGetSum.h"
+#include "ToolGetTinyImage.h"
+#include "ToolGzipFileAsResource.h"
+#include "ToolPrintEnvironment.h"
 #include "ToolGetHeaderParams.h"
 
 #include "NisseMCP/Server.h"
@@ -32,9 +40,10 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
 
     // Resources
     ResourceGroupDir                    localData;
-    ResourceFile                        resourceFile4;
     // Resource that filter "collectionItems
     ResourceCollectionCollectionItem    summerSpecials;
+    ResourceText                        collectionText;
+    ResourceBlob                        collectionBlob;
     CollectionByCategory                collectionByCategory;
     CollectionItemById                  collectionItem;
     // Minted Resource
@@ -44,8 +53,15 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     // Tools
     ToolEcho                            toolEcho;
     ToolGetAnnotatedMessage             toolGetAnnotatedMessage;
-    ToolGetEnv                          toolGetEnv;
-    ToolGetHeaderParam                  toolGetHeaderPram;
+    ToolGetResourceLinks                toolGetResourceLinks;
+    ToolGetResourceReference            toolGetResourceReference;
+    ToolGetRootsList                    toolGetRootsList;
+    ToolGetStructuredContent            toolGetStructuredContent;
+    ToolGetSum                          toolGetSum;
+    ToolGetTinyImage                    toolGetTinyImage;
+    ToolGzipFileAsResource              toolGzipFileAsResource;
+    ToolPrintEnvironment                toolPrintEnviroment;
+    ToolGetHeaderParams                 toolGetHeaderPrams;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);

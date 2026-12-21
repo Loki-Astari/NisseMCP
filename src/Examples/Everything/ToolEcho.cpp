@@ -27,7 +27,10 @@ ToolEcho::ToolEcho()
         .openWorldHint = false,
     };
     inputSchema = MCP::Schema{}
-                    .addProperty(MCP::Zod{"message", MCP::Data::PODType::String});
+                    .addProperty(MCP::Zod{"message", MCP::Data::PODType::String}
+                                    .description("Message to echo")
+                                    .isRequired()
+                                );
 }
 
 void ToolEcho::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)

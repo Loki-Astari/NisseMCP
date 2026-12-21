@@ -17,10 +17,10 @@ Schema&& Schema::allowAdditionalProperties(bool v) &&
 
 Schema&& Schema::addProperty(Zod&& z) &&
 {
-    auto insert = properties.insert_or_assign(std::move(z.name), std::move(z.prop));
+    auto insert = properties.emplace_back(std::move(z.name), std::move(z.prop));
     if (z.required) {
         // Add the name to the required list.
-        required.emplace_back(insert.first->first);
+        required.emplace_back(insert.first);
     }
     return std::move(*this);
 }

@@ -52,7 +52,7 @@ class Server: public Reactor
     protected:
         // Data sent to all requests.
         // By default nothing. But a server implementation can set this up as required.
-        Data::OptCRefResultMetaObject     meta;
+        Data::OptResultMetaObject&          meta;
 
     private:
         // Used by discoverRequest()
@@ -98,7 +98,7 @@ typename Action::Response Server::getList(Data::PaginatedRequestParams const& pa
 
     // Note: If we add filter functionality then continue adding to loop if items can be removed.
     //       This may reduce the number of calls from the client.
-    return {local, Data::ResultType::complete, loop >= source.size() ? OptString{} : std::to_string(loop), Data::CacheScope::Public, 600000, {}};
+    return {local, Data::ResultType::complete, loop >= source.size() ? OptString{} : std::to_string(loop), Data::CacheScope::Public, 600000, meta};
 }
 struct CompletionCaller
 {

@@ -72,7 +72,7 @@ struct Property
     OptString               title;
 };
 using OptProperty = std::optional<Property>;
-using Properties = std::map<std::string, Property>;
+using Properties = std::vector<std::pair<std::string, Property>>;
 using OptProperties = std::optional<Properties>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#tool-inputschema
@@ -134,7 +134,7 @@ struct ListToolsResultOut
     OptString               nextCursor;
     CacheScope              cacheScope      = CacheScope::Public;
     long                    ttlMs           = 60'0000;
-    OptResultMetaObject     _meta;
+    OptCRefResultMetaObject _meta;
     // TODO [key: string]: unknown;
 };
 struct ListToolsResultIn

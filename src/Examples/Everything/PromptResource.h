@@ -10,6 +10,8 @@ class PromptResource: public MCP::ServerType::Prompt
     public:
         PromptResource();
         virtual void execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments) const override;
+        virtual bool hasCompletion() const override {return true;}
+        virtual void complete(MCP::Data::PromptReference const&, MCP::Data::CompleteRequestParams&, MCP::ServerType::CompletionActionTransport&) override;
 };
 
 #endif

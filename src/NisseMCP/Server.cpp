@@ -40,6 +40,7 @@ Server::Server(ServerConfig&& inArgs, Transport& transport)
     : Reactor{transport}
     , args{std::move(inArgs)}
     , transport{transport}
+    , meta{args.meta}
 {
     std::ios_base::sync_with_stdio(false);
     std::cin.tie(nullptr);
@@ -104,6 +105,8 @@ void Server::discoverRequest(Data::RequestParams&& /*param*/, ActionTransport<Ac
             .resources  = buildCapability<Data::CapabilityResource>(resources, resTemplates, args.resourceUpdateNotify),
             .completions= buildCapability<Data::CapabilityEmpty>(promptCompletion, resTemplCompletion, false),
         },
+        ._meta              = meta,
+#if 0
         ._meta              = Data::ResultMetaObject
         {
             .serverInfo = Data::Implementation
@@ -112,6 +115,7 @@ void Server::discoverRequest(Data::RequestParams&& /*param*/, ActionTransport<Ac
                 .version = args.version
             }
         },
+#endif
         .instructions       = args.instructions,
         .ttlMs              = args.ttlMs,
         .cacheScope         = Data::CacheScope::Public
@@ -141,7 +145,7 @@ void Server::promptGet(Data::GetPromptRequestParams&& param, ActionTransport<Act
         throw MCP::MCPInvalidParam{"Unknown Prompt: no_such_promp"sv, LogInfoInternal{"me", param.name}};
     }
     ServerType::Prompt&                 prompt = *(*find);
-    ServerType::PromptActionTransport   promptGetTransport(meta, prompt.description, transport);
+    ServerType::PromptActionTransport   promptGetTransport(meta, transport);
     prompt.execute(promptGetTransport, param.arguments.value_or(Data::ArgumentValues{}));
 }
 void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTransport<Action::ResourceRead>& transport)
@@ -211,17 +215,21 @@ void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Da
 }
 void Server::completionCompleteRefTemp(Data::ResourceTemplateReference const& resTempRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport)
 {
+    using namespace std::string_view_literals;
     ServerType::CompletionActionTransport   completionTransport{meta, transport};
-
-    auto find = std::find_if(std::begin(resTemplCompletion), std::end(resTemplCompletion), [&resTempRef](auto const& resource){return resTempRef.uri == resource->uri;});
+    auto find = std::find_if(std::begin(resTemplCompletion), std::end(resTemplCompletion),
+                             [&resTempRef](auto const& resource)
+                             {
+                                return resTempRef.uri == resource->uriTemplate.value_or("?"s);
+                             });
     if (find == std::end(resTemplCompletion)) {
         completionTransport.sendResponse();
         return;
     }
 
-    ServerType::Resource&                   resource = *(*find);
     try
     {
+        ServerType::Resource&                   resource = *(*find);
         resource.complete(resTempRef, param, completionTransport);
     }
     catch (std::exception const& e)
@@ -275,11 +283,16 @@ bool ServerType::Tool::validateType(ServerToolTransport& toolTransport, std::str
     {
         // Input argument found. Check that it is the correct type.
         if (argumentType != property.type.value()) {
-            toolTransport.isError(true);
-            toolTransport.sendResponse(
-                Data::TextContent{.text = std::format("Error: Invalid Type. Input argument {} type {} but expected {}", argumentName, Data::to_string_view(argumentType), Data::to_string_view(property.type.value()))}
-            );
-            return false;
+            // Special case. If the input is integer that is as good as a number.
+            //               A number is not an integer as it has non integer part.
+            if (!(argumentType == Data::PODType::Integer && property.type.value() == Data::PODType::Number)) {
+                toolTransport.isError(true);
+                toolTransport.sendResponse(
+                    // Error: Invalid Type. Input argument a type integer but expected number
+                    Data::TextContent{.text = std::format("Error: Invalid Type. Input argument {} type {} but expected {}", argumentName, Data::to_string_view(argumentType), Data::to_string_view(property.type.value()))}
+                );
+                return false;
+            }
         }
     }
     else if (property.anyOf.has_value())
@@ -449,7 +462,7 @@ bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Dat
     }
     if (!inputSchema.additionalProperties.value_or(true)) {
         for (auto const& value: values) {
-            auto find = inputSchema.properties.find(value.first);
+            auto find = std::find_if(std::begin(inputSchema.properties), std::end(inputSchema.properties), [&value](auto const& item){return item.first == value.first;});
             if (find == std::end(inputSchema.properties)) {
                 toolTransport.isError(true);
                 toolTransport.sendResponse(

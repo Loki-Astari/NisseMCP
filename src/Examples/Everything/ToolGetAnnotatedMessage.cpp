@@ -27,7 +27,8 @@ ToolGetAnnotatedMessage::ToolGetAnnotatedMessage()
     inputSchema = MCP::Schema{}
                     .addProperty(MCP::Zod{"messageType", MCP::Data::PODType::String}
                                             .description("Type of message to demonstrate different annotation patterns")
-                                            .enumValue({"error", "success", "debug"}))
+                                            .enumValue({"error", "success", "debug"})
+                                            .isRequired())
                     .addProperty(MCP::Zod{"includeImage", MCP::Data::PODType::Boolean}
                                             .description("Whether to include an example image")
                                             .defaultValue(false));

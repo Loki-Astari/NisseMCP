@@ -1,5 +1,5 @@
-#ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOLS_GET_ENV_H
-#define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOLS_GET_ENV_H
+#ifndef THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOL_PRINT_ENVIRONMENT_H
+#define THORSANVIL_NISSE_MCP_EXAMPLE_EVERYTHING_TOOL_PRINT_ENVIRONMENT_H
 
 #include "NisseMCP/ServerTypeTool.h"
 
@@ -10,7 +10,7 @@
 namespace MCP = ThorsAnvil::Nisse::MCP;
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/get-env.ts
-class ToolGetEnv: public MCP::ServerType::Tool
+class ToolPrintEnvironment: public MCP::ServerType::Tool
 {
     static std::string const redacted;
     static std::string const includeSecretsVar;
@@ -18,7 +18,7 @@ class ToolGetEnv: public MCP::ServerType::Tool
     static std::set<std::string> const truthy;
 
     public:
-        ToolGetEnv();
+        ToolPrintEnvironment();
         virtual void call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values) override;
     private:
         bool isCredentialName(std::string key) const;
