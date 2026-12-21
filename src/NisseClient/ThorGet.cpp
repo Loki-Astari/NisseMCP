@@ -52,7 +52,7 @@ ThorGet& ThorGet::addHeader(std::string_view header, std::string_view value)
     throw std::runtime_error("Headers are already sent");
 }
 
-void ThorGet::getFirstLine()
+void ThorGet::readFirstLine()
 {
     std::string     firstLine;
     std::getline(socket, firstLine);
@@ -86,7 +86,7 @@ void ThorGet::getFirstLine()
     message = messageField;
 }
 
-void ThorGet::getHeaders()
+void ThorGet::readHeaders()
 {
     std::string     headerLine;
     while (std::getline(socket, headerLine)) {
@@ -132,8 +132,8 @@ std::istream& ThorGet::body()
     output.addBuffer( StreamBufOutput{});
     socket << std::flush;
 
-    getFirstLine();
-    getHeaders();
+    readFirstLine();
+    readHeaders();
     return input;
 }
 

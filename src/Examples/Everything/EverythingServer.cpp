@@ -33,6 +33,7 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     , collectionByCategory{collectionItems}
     , collectionItem{collectionItems}
     , resourceMinted{mintedData}
+    , toolGzipFileAsResource{mintedData}
 {
     addPrompt(promptSimple);
     addPrompt(promptArgs);

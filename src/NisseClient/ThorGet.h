@@ -31,8 +31,8 @@ class ThorGet
     static ThorsAnvil::ThorsSocket::SocketInit  getInit(URL const& url);
 
     void sendHeaderIfNotSent(BodyEncoding bodyEncoding);
-    void getFirstLine();
-    void getHeaders();
+    void readFirstLine();
+    void readHeaders();
 
     ThorsAnvil::ThorsSocket::SocketStream       socket;
     StreamOutput                                output;
