@@ -48,10 +48,16 @@ class ThorGet
         ThorGet(Method method, URL const& url): ThorGet(Version::HTTP1_1, method, url)      {}
         ThorGet(Version v, Method method, URL const& url);
 
-        std::ostream& data(BodyEncoding encoding);
         ThorGet& addHeader(std::string_view header, std::string_view value);
 
-        std::istream& body();
+        Version                 getVersion()        const {return version;}
+        int                     getStatus()         const {return status;}
+        std::string const&      getStatusMessage()  const {return message;}
+        HeaderRequest const&    getHeaders()        const {return headers;}
+
+
+        std::ostream& data(BodyEncoding encoding);  // When sending data to the destination.
+        std::istream& body();                       // To read the response.
 };
 
 }

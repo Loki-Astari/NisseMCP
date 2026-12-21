@@ -1,6 +1,6 @@
 THORSANVIL_ROOT				?= $(realpath ../../)
 TARGET						= NisseClient.slib
-XCOVERAGE_REQUIRED			= 40
+COVERAGE_REQUIRED			= 40
 
 LINK_LIBS					+= Nisse ThorsSocket ThorsLogging
 FILE_WARNING_FLAGS			+= -Wno-missing-braces

@@ -30,6 +30,8 @@ ThorsAnvil::ThorsSocket::SocketInit ThorGet::getInit(URL const& url)
 ThorGet::ThorGet(Version ver, Method method, URL const& url)
     : socket{getInit(url)}
     , sent{false}
+    , version{Version::Unknown}
+    , status{0}
 {
     socket << method << " " << url << " " << ver << "\r\n"
            << "Host: " << url.host() << "\r\n";
@@ -43,8 +45,11 @@ std::ostream& ThorGet::data(BodyEncoding bodyEncoding)
 
 ThorGet& ThorGet::addHeader(std::string_view header, std::string_view value)
 {
-    socket << header << ": "<< value << "\r\n";
-    return *this;
+    if (!sent) {
+        socket << header << ": "<< value << "\r\n";
+        return *this;
+    }
+    throw std::runtime_error("Headers are already sent");
 }
 
 void ThorGet::getFirstLine()
