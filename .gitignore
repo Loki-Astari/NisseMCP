@@ -35,4 +35,5 @@ stamp-*
 
 config.h
 NisseMCPConfig.h
+NisseClientConfig.h
 MockHeaderInclude.h
