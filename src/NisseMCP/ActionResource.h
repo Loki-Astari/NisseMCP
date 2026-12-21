@@ -3,8 +3,10 @@
 
 #include "NisseMCPConfig.h"
 #include "DataResource.h"
+#include "DataInput.h"
 
 #include <string>
+#include <variant>
 
 namespace ThorsAnvil::Nisse::MCP::Action
 {
@@ -24,8 +26,8 @@ struct ResourceRead
 {
     static std::string const method;
     using Request           = Data::ReadResourceRequestParams;
-    using Response          = Data::ReadResourceResultOut; // or InputRequiredResult
-    using ClientResponse    = Data::ReadResourceResultIn; // or InputRequiredResult
+    using Response          = std::variant<Data::ReadResourceResultOut, Data::InputRequiredResult>;
+    using ClientResponse    = std::variant<Data::ReadResourceResultIn,  Data::InputRequiredResult>;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Ftemplates%2Flist

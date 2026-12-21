@@ -3,8 +3,10 @@
 
 #include "NisseMCPConfig.h"
 #include "DataPrompt.h"
+#include "DataInput.h"
 
 #include <string>
+#include <variant>
 
 namespace ThorsAnvil::Nisse::MCP::Action
 {
@@ -24,8 +26,8 @@ struct PromptGet
 {
     static std::string const method;
     using Request           = Data::GetPromptRequestParams;
-    using Response          = Data::GetPromptResultOut;   // or InputRequiredResult
-    using ClientResponse    = Data::GetPromptResultIn;
+    using Response          = std::variant<Data::GetPromptResultOut, Data::InputRequiredResult>;
+    using ClientResponse    = std::variant<Data::GetPromptResultIn,  Data::InputRequiredResult>;
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#notifications%2Fprompts%2Flist_changed
