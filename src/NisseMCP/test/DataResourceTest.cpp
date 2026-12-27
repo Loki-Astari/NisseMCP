@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include "DataCommon.h"
 #include "DataResource.h"
+#include "MapPODValue.h"   // nvim-auto-include
 #include "ThorSerialize/JsonThor.h"
 #include "ThorSerialize/PrinterConfig.h"
 #include <sstream>
@@ -101,20 +102,38 @@ TEST(DataResourceTest, ReadResourceRequest)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ReadResourceRequestParams{
                                         ._meta = buildRequestMeta(),
-                                        .inputResponses = {{{"in1", "val1"}}},
+                                        .inputResponses = Data::InputResponses
+                                        {
+                                            {"form", Data::InputResponseRequest
+                                                     {
+                                                        .action = Data::Action::Accept,
+                                                        .content = Data::MapPODValue
+                                                                   {
+                                                                        {"test", "A value"}
+                                                                   }
+                                                     }
+                                            }
+                                        },
+                                        // {{{"in1", "val1"}}},
                                         .requestState = "State1",
                                         .uri = "file://resource1"
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";
-    EXPECT_EQ(R"({"_meta":{"progressToken":101,"io.modelcontextprotocol/protocolVersion":"2024-11-05","io.modelcontextprotocol/clientInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2"],"theme":"dark"}],"name":"client1","title":"The main client","version":"1.2.3.4","description":"A client","websiteUrl":"A web"},"io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/logLevel":"critical"},"inputResponses":{"in1":"val1"},"requestState":"State1","uri":"file://resource1"})", output.str());
+    EXPECT_EQ(R"({"_meta":{"progressToken":101,"io.modelcontextprotocol/protocolVersion":"2024-11-05","io.modelcontextprotocol/clientInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2"],"theme":"dark"}],"name":"client1","title":"The main client","version":"1.2.3.4","description":"A client","websiteUrl":"A web"},"io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/logLevel":"critical"},"inputResponses":{"form":{"action":"accept","content":{"test":"A value"}}},"requestState":"State1","uri":"file://resource1"})", output.str());
 
     Data::ReadResourceRequestParams result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
     EXPECT_EQ(Version::v2024_11_05, result._meta.protocolVersion);
     ASSERT_TRUE(result.inputResponses.has_value());
-    EXPECT_EQ("val1", result.inputResponses.value()["in1"]);
+    Data::InputResponses&   input = result.inputResponses.value();
+    ASSERT_NE(input.end(), input.find("form"));
+    Data::InputResponseRequest& request = input["form"];
+    EXPECT_EQ(Data::Action::Accept, request.action);
+    Data::MapPODValue& content = request.content.value();
+    ASSERT_NE(content.end(), content.find("test"));
+    ASSERT_EQ("A value", content["test"]);
     ASSERT_TRUE(result.requestState.has_value());
     EXPECT_EQ("State1", result.requestState.value());
     EXPECT_EQ("file://resource1", result.uri);

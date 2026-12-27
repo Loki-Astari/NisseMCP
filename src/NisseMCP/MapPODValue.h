@@ -25,6 +25,7 @@ class MapPODValue: private MapPODValueStorage
     private:
         static PODValue const  missedIndex;
     public:
+        using MapPODValueStorage::MapPODValueStorage;
         using MapPODValueStorage::insert_or_assign;
         using MapPODValueStorage::find;
         using MapPODValueStorage::begin;

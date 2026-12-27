@@ -58,6 +58,10 @@ namespace ThorsAnvil::Nisse::MCP
     using MapString         = std::map<std::string, std::string>;
     using OptMapString      = std::optional<MapString>;
 
+    using JSONObject        = ThorsAnvil::Serialize::AnyBlock;
+    using OptJSONObject     = std::optional<JSONObject>;
+    using MapJSONObject     = std::map<std::string, JSONObject>;
+    using OptMapJSONObject  = std::optional<MapJSONObject>;
 }
 
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Version, "2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2026-07-28");

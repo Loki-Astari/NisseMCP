@@ -16,7 +16,7 @@
 using namespace ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
 
-const Data::MapJSONObject    ServerType::Tool::defaultArguments;
+const MapJSONObject    ServerType::Tool::defaultArguments;
 
 template<typename R, typename T>
 std::optional<R> Server::buildCapability(std::vector<T*> const& data, bool updateNotify)
@@ -363,8 +363,11 @@ bool ServerType::Tool::validateString(ServerToolTransport& toolTransport, std::s
     if (property.format.has_value()) {
         switch (property.format.value())
         {
-            case Data::StringFormat::None:  break;
-            case Data::StringFormat::Uri:   ok = validateURI(toolTransport, argumentName, value) && ok;break;
+            case Data::StringFormat::None:      break;
+            case Data::StringFormat::Uri:       ok = validateURI(toolTransport, argumentName, value)        && ok;break;
+            case Data::StringFormat::EMail:     ok = validateEMail(toolTransport, argumentName, value)      && ok;break;
+            case Data::StringFormat::Date:      ok = validateDate(toolTransport, argumentName, value)       && ok;break;
+            case Data::StringFormat::DateTime:  ok = validateDateTime(toolTransport, argumentName, value)   && ok;break;
         }
     }
     return ok;
@@ -375,8 +378,9 @@ bool ServerType::Tool::validateString(ServerToolTransport& toolTransport, std::s
 #endif
 }
 
-bool ServerType::Tool::validateURI(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const
+bool ServerType::Tool::validateURI(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, std::string const& /*value*/) const
 {
+#if 0
     auto find = value.find("://");
     if (find == std::string::npos || find+3 == value.size()) {
         toolTransport.isError(true);
@@ -385,6 +389,19 @@ bool ServerType::Tool::validateURI(ServerToolTransport& toolTransport, std::stri
         );
         return false;
     }
+#endif
+    return true;
+}
+bool ServerType::Tool::validateEMail(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, std::string const& /*value*/) const
+{
+    return true;
+}
+bool ServerType::Tool::validateDate(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, std::string const& /*value*/) const
+{
+    return true;
+}
+bool ServerType::Tool::validateDateTime(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, std::string const& /*value*/) const
+{
     return true;
 }
 
@@ -428,13 +445,13 @@ bool ServerType::Tool::validateNumber(ServerToolTransport& toolTransport, std::s
     return ok;
 }
 
-bool ServerType::Tool::validateObject(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, Data::JSONObject const& /*value*/, Data::Property const& /*property*/) const
+bool ServerType::Tool::validateObject(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, JSONObject const& /*value*/, Data::Property const& /*property*/) const
 {
     // TODO
     return true;
 }
 
-bool ServerType::Tool::validateArray(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, Data::JSONObject const& /*value*/, Data::Property const& /*property*/) const
+bool ServerType::Tool::validateArray(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, JSONObject const& /*value*/, Data::Property const& /*property*/) const
 {
 #if 0
     // TODO
@@ -500,8 +517,8 @@ bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Dat
                 case Data::PODType::String:     ok = validateString(toolTransport, argumentName, argumentValue.getData<std::string>(), property.second) && ok;break;
                 case Data::PODType::Integer:    ok = validateInteger(toolTransport, argumentName, argumentValue.getData<long>(), property.second)       && ok;break;
                 case Data::PODType::Number:     ok = validateNumber(toolTransport, argumentName, argumentValue.getData<double>(), property.second)      && ok;break;
-                case Data::PODType::Object:     ok = validateObject(toolTransport, argumentName, argumentValue.getData<Data::JSONObject>(), property.second) && ok;break;
-                case Data::PODType::Array:      ok = validateArray(toolTransport, argumentName, argumentValue.getData<Data::JSONObject>(), property.second)  && ok;break;
+                case Data::PODType::Object:     ok = validateObject(toolTransport, argumentName, argumentValue.getData<JSONObject>(), property.second) && ok;break;
+                case Data::PODType::Array:      ok = validateArray(toolTransport, argumentName, argumentValue.getData<JSONObject>(), property.second)  && ok;break;
             }
 #if 0
     // TODO ??

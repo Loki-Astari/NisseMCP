@@ -48,7 +48,7 @@ class ServerToolTransport
 };
 class Tool: public Data::Tool
 {
-        static const Data::MapJSONObject    defaultArguments;
+        static const MapJSONObject    defaultArguments;
     public:
         virtual ~Tool()     {}
         virtual void call(ServerToolTransport& toolTransport, Data::MapPODValue const& values) = 0;
@@ -60,10 +60,13 @@ class Tool: public Data::Tool
         bool validateString(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value, Data::Property const& property) const;
         bool validateInteger(ServerToolTransport& toolTransport, std::string const& argumentName, long const& value, Data::Property const& property) const;
         bool validateNumber(ServerToolTransport& toolTransport, std::string const& argumentName, double const& value, Data::Property const& property) const;
-        bool validateObject(ServerToolTransport& toolTransport, std::string const& argumentName, Data::JSONObject const& value, Data::Property const& property) const;
-        bool validateArray(ServerToolTransport& toolTransport, std::string const& argumentName, Data::JSONObject const& value, Data::Property const& property) const;
+        bool validateObject(ServerToolTransport& toolTransport, std::string const& argumentName, JSONObject const& value, Data::Property const& property) const;
+        bool validateArray(ServerToolTransport& toolTransport, std::string const& argumentName, JSONObject const& value, Data::Property const& property) const;
 
         bool validateURI(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
+        bool validateEMail(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
+        bool validateDate(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
+        bool validateDateTime(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
 };
 }
 #endif

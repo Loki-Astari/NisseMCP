@@ -1,4 +1,5 @@
 #include "PODValue.h"
+#include "ThorSerialize/JsonThor.h"
 
 using namespace ThorsAnvil::Nisse::MCP::Data;
 

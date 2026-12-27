@@ -237,6 +237,6 @@ ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::OutputSchema, {"schema", "
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::RequestSchema, {"schema", "$schema"});
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::Property, {"defaultValue", "default"}, {"defaultArray", "default"}, {"enumValue", "enum"}, {"xMCPHeader", "x-mcp-header"});
 
-ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::StringFormat, "none", "uri");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::StringFormat, "none", "uri", "email", "date", "date-time");
 
 #endif

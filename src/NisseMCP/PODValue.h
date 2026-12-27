@@ -2,9 +2,10 @@
 #define THORSANVIL_NISSE_MCP_POD_VALUE_H
 
 #include "NisseMCPConfig.h"
-#include "DataCommon.h"
+#include "Common.h"
 
 #include "ThorSerialize/Traits.h"
+#include "ThorSerialize/CustomSerializer.h"
 
 #include <string>
 #include <string_view>
@@ -25,7 +26,7 @@ using OptPODType = std::optional<PODType>;
 using PODTypes = std::vector<PODType>;
 using ListPODType = std::initializer_list<PODType>;
 
-enum StringFormat   {None, Uri};
+enum StringFormat   {None, Uri, EMail, Date, DateTime};
 using OptStringFormat = std::optional<StringFormat>;
 
 using PODValueStorage = std::variant<std::string, bool, long, double, int*, JSONObject>;

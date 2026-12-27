@@ -5,6 +5,7 @@
 #include "Common.h"
 #include "SerializableId.h"
 #include "RangeLink.h"
+#include "MapPODValue.h"
 
 #include "ThorSerialize/Traits.h"
 #include "ThorsCrypto/base64.h"
@@ -89,10 +90,6 @@ using OptCRefResultMetaObject = std::optional<CRefResultMetaObject>;
 using OptResultMetaObject = std::optional<ResultMetaObject>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#clientcapabilities
-using JSONObject = ThorsAnvil::Serialize::AnyBlock;
-using OptJSONObject = std::optional<JSONObject>;
-using MapJSONObject = std::map<std::string, JSONObject>;
-using OptMapJSONObject = std::optional<MapJSONObject>;
 using Roots = std::map<std::string, JSONObject>;
 using OptRoots = std::optional<Roots>;
 
@@ -154,8 +151,13 @@ struct Annotations
 using OptAnnotations = std::optional<Annotations>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#inputresponses
-// TODO: Not really a map.
-using InputResponses = std::map<std::string, std::string>;
+enum Action {Accept, Decline, Cancel};
+struct InputResponseRequest
+{
+    Action              action;
+    OptMapPODValue      content;
+};
+using InputResponses = std::map<std::string, InputResponseRequest>;
 using OptInputResponses = std::optional<InputResponses>;
 
 template<typename T>
@@ -340,10 +342,13 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::RequestMetaObject,           
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::PaginatedRequestParams,      _meta, cursor);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ResultMetaObject,            serverInfo);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Annotations,                 audience, priority, lastModified);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::InputResponseRequest,        action, content);
 ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Data::TextBlobResourceContent,    uri, mimeType, text, blob, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::TextBlobResourceContentRange,uri, mimeType, text, blob, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::NotificationMetaObject,      subscriptionId);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::NotificationParams,          _meta);
+
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Action,                    "accept", "decline", "cancel");
 
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::RequestMetaObject,        {"protocolVersion", "io.modelcontextprotocol/protocolVersion"}, {"clientInfo", "io.modelcontextprotocol/clientInfo"}, {"clientCapabilities", "io.modelcontextprotocol/clientCapabilities"}, {"logLevel", "io.modelcontextprotocol/logLevel"});
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::ResultMetaObject,         {"serverInfo", "io.modelcontextprotocol/serverInfo"});
