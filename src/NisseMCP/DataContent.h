@@ -5,6 +5,7 @@
 #include "DataCommon.h"
 
 #include "ThorSerialize/Traits.h"
+#include "ThorSerialize/CustomSerializer.h"
 
 #include <string>
 #include <variant>
@@ -79,13 +80,33 @@ struct EmbeddedResource
 using ContentBlock = std::variant<TextContent, ImageContent, AudioContent, ResourceLink, EmbeddedResource>;
 using ContentBlocks = std::vector<ContentBlock>;
 
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#inputresponses
-enum Action {Accept, Decline, Cancel};
-struct InputResponseRequest
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#elicitresult
+enum ElicitResultAction {Accept, Decline, Cancel};
+struct ElicitResult
 {
-    Action              action;
-    OptMapPODValue      content;
+    ElicitResultAction      action;
+    OptMapPODValue          content;
 };
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#inputresponses
+struct InputResponseRequest: public std::variant<ElicitResult>
+{
+    public:
+        using std::variant<ElicitResult>::variant;
+        using std::variant<ElicitResult>::emplace;
+        using std::variant<ElicitResult>::operator=;
+};
+struct InputResponseRequestSerialize: public ThorsAnvil::Serialize::SerializeVariant<InputResponseRequest>
+{
+    public:
+        static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, InputResponseRequest& object)
+        {
+            ThorsAnvil::Serialize::DeSerializationForBlock<ThorsAnvil::Serialize::TraitType::Map, ElicitResult>     block{parent, parser};
+
+            object.emplace<ElicitResult>(ElicitResult{});
+            block.scanObject(std::get<ElicitResult>(object));
+        }
+};
+
 using InputResponses = std::map<std::string, InputResponseRequest>;
 using OptInputResponses = std::optional<InputResponses>;
 }
@@ -95,8 +116,10 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ImageContent,                
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::AudioContent,                data, mimeType, annotations, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ResourceLink,                icons, name, title, uri, description, mimeType, annotations, size, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::EmbeddedResource,            resource, annotations, _meta);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::InputResponseRequest,        action, content);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ElicitResult,                action, content);
 
-ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Action,                    "accept", "decline", "cancel");
+ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::InputResponseRequest, ThorsAnvil::Nisse::MCP::Data::InputResponseRequestSerialize);
+
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::ElicitResultAction,        "accept", "decline", "cancel");
 
 #endif

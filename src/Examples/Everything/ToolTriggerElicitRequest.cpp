@@ -207,10 +207,15 @@ void ToolTriggerElicitationRequest::call(MCP::ServerType::ServerToolTransport& t
         return;
     }
 
-    MCP::Data::InputResponseRequest const& formAnswer = find->second;
+    MCP::Data::InputResponseRequest const& inputRequest = find->second;
+    if (!std::holds_alternative<MCP::Data::ElicitResult>(inputRequest)) {
+        toolTransport.sendInputRequest("form"s, MCP::Data::ElicitParams{"Please provide inputs for the following fields:", schema});
+        return;
+    }
+    MCP::Data::ElicitResult const& formAnswer = std::get<MCP::Data::ElicitResult>(inputRequest);
 
     std::vector<MCP::Data::ContentBlock>    content;
-    if (formAnswer.action == MCP::Data::Action::Accept) {
+    if (formAnswer.action == MCP::Data::ElicitResultAction::Accept) {
 
         content.push_back(MCP::Data::TextContent{"✅ User provided the requested information!"s, {}, {}});
 
@@ -222,10 +227,10 @@ void ToolTriggerElicitationRequest::call(MCP::ServerType::ServerToolTransport& t
         }
         content.push_back(MCP::Data::TextContent{output.str(), {}, {}});
     }
-    else if (formAnswer.action == MCP::Data::Action::Decline) {
+    else if (formAnswer.action == MCP::Data::ElicitResultAction::Decline) {
         content.push_back(MCP::Data::TextContent{"❌ User declined to provide the requested information.", {}, {}});
     }
-    else if (formAnswer.action == MCP::Data::Action::Cancel) {
+    else if (formAnswer.action == MCP::Data::ElicitResultAction::Cancel) {
         content.push_back(MCP::Data::TextContent{"⚠️ User cancelled the elicitation dialog.", {}, {}});
     }
 

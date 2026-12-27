@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include "DataCommon.h"
+#include "DataContent.h"   // nvim-auto-include
 #include "DataPrompt.h"
 #include "MapPODValue.h"   // nvim-auto-include
 #include "ThorSerialize/JsonThor.h"
@@ -127,9 +128,9 @@ TEST(DataPrompTest, PromptGetRequest)
                                         ._meta = buildRequestMeta(),
                                         .inputResponses = Data::InputResponses
                                         {
-                                            {"form", Data::InputResponseRequest
+                                            {"form", Data::ElicitResult
                                                      {
-                                                        .action = Data::Action::Accept,
+                                                        .action = Data::ElicitResultAction::Accept,
                                                         .content = Data::MapPODValue
                                                                    {
                                                                         {"test", "A value"}
@@ -153,8 +154,9 @@ TEST(DataPrompTest, PromptGetRequest)
     ASSERT_TRUE(result.inputResponses.has_value());
     Data::InputResponses&       response = result.inputResponses.value();
     ASSERT_NE(response.end(), result.inputResponses.value().find("form"));
-    Data::InputResponseRequest& form = result.inputResponses.value()["form"];
-    EXPECT_EQ(Data::Action::Accept, form.action);
+    Data::InputResponseRequest& resp = result.inputResponses.value()["form"];
+    Data::ElicitResult& form = std::get<Data::ElicitResult>(resp);
+    EXPECT_EQ(Data::ElicitResultAction::Accept, form.action);
     //ASSERT_NE(form.content.end(), form.content.find("test"));
     EXPECT_EQ("A value", form.content.value()["test"]);
     ASSERT_TRUE(result.requestState.has_value());

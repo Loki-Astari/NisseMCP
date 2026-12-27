@@ -104,9 +104,9 @@ TEST(DataResourceTest, ReadResourceRequest)
                                         ._meta = buildRequestMeta(),
                                         .inputResponses = Data::InputResponses
                                         {
-                                            {"form", Data::InputResponseRequest
+                                            {"form", Data::ElicitResult
                                                      {
-                                                        .action = Data::Action::Accept,
+                                                        .action = Data::ElicitResultAction::Accept,
                                                         .content = Data::MapPODValue
                                                                    {
                                                                         {"test", "A value"}
@@ -130,8 +130,9 @@ TEST(DataResourceTest, ReadResourceRequest)
     Data::InputResponses&   input = result.inputResponses.value();
     ASSERT_NE(input.end(), input.find("form"));
     Data::InputResponseRequest& request = input["form"];
-    EXPECT_EQ(Data::Action::Accept, request.action);
-    Data::MapPODValue& content = request.content.value();
+    Data::ElicitResult& form = std::get<Data::ElicitResult>(request);
+    EXPECT_EQ(Data::ElicitResultAction::Accept, form.action);
+    Data::MapPODValue& content = form.content.value();
     ASSERT_NE(content.end(), content.find("test"));
     ASSERT_EQ("A value", content["test"]);
     ASSERT_TRUE(result.requestState.has_value());
