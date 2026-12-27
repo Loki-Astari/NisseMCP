@@ -4,19 +4,6 @@
 #include "NisseMCPConfig.h"
 #include "ActionCompletion.h"
 #include "Reactor.h"
-#if 0
-#include "DataDiscovery.h"
-#include "DataCommon.h"
-#include "ActionPrompt.h"
-#include "DataResource.h"
-#include "DataTool.h"
-#include "ActionCompletion.h"
-#include "PathChecker.h"
-
-#include <string>
-#include <string_view>
-#include <type_traits>
-#endif
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {
