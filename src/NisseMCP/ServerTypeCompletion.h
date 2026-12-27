@@ -5,6 +5,11 @@
 #include "ActionCompletion.h"
 #include "Reactor.h"
 
+#include <string>
+#include <string_view>
+#include <ranges>
+#include <initializer_list>
+
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {
 class CompletionActionTransport

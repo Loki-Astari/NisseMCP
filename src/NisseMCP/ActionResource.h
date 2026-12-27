@@ -3,7 +3,6 @@
 
 #include "NisseMCPConfig.h"
 #include "DataResource.h"
-#include "DataInput.h"
 
 #include <string>
 

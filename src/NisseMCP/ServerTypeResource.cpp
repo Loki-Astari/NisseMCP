@@ -1,4 +1,5 @@
 #include "ServerTypeResource.h"
+#if 0
 #include "DataResource.h"
 
 #include "ThorsCrypto/base64.h"
@@ -6,7 +7,6 @@
 #include <algorithm>
 
 using namespace ThorsAnvil::Nisse::MCP::ServerType;
-#if 0
 
 
 // Just a convenience function for call the cirtual method.

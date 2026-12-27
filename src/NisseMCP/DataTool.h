@@ -15,7 +15,7 @@
 #include <initializer_list>
 #include <tuple>
 #include <optional>
-#include <functional>
+#include <type_traits>
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {

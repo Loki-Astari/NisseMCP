@@ -7,6 +7,10 @@
 
 #include "ThorSerialize/Traits.h"
 
+#include <string>
+#include <variant>
+#include <optional>
+
 namespace ThorsAnvil::Nisse::MCP::Data
 {
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#promptreference

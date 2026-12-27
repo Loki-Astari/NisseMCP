@@ -4,14 +4,13 @@
 #include "NisseMCPConfig.h"
 #include "DataCommon.h"
 #include "DataContent.h"
-#include "RangeLink.h"
 
 #include "ThorSerialize/Traits.h"
 
 #include <string>
 #include <vector>
 #include <optional>
-#include <functional>
+#include <type_traits>
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {

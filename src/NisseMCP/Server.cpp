@@ -1,13 +1,5 @@
 #include "Server.h"
-#include "ServerConfig.h"
-#include "JsonRPC.h"
-#include "PODValue.h"
-#include "ServerTypeResource.h"
-#include "ServerTypeCompletion.h"
-#include "Transport.h"
 #include "MapStringWithEnvironment.h"
-
-#include "ThorSerialize/JsonThor.h"
 
 #include <type_traits>
 #include <variant>

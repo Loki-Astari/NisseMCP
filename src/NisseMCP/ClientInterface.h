@@ -2,7 +2,6 @@
 #define THORSANVIL_NISSE_MCP_CLIENT_INTERFACE_H
 
 #include "NisseMCPConfig.h"
-#include "DataDiscovery.h"
 #include "DataPrompt.h"
 #include "DataTool.h"
 #include "DataResource.h"
@@ -10,6 +9,7 @@
 #include <string>
 #include <vector>
 #include <chrono>
+#include <utility>
 
 namespace ThorsAnvil::Nisse::MCP::ClientType
 {

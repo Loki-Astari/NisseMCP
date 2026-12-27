@@ -10,13 +10,15 @@
 #include "ThorSerialize/Traits.h"
 #include "ThorsCrypto/base64.h"
 
-#include <functional>
 #include <string>
-#include <string_view>
 #include <vector>
-#include <array>
 #include <map>
 #include <optional>
+#include <utility>
+#include <algorithm>
+#include <iterator>
+#include <type_traits>
+#include <ranges>
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {

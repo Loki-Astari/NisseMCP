@@ -4,7 +4,7 @@
 #include "NisseMCPConfig.h"
 #include "Common.h"
 
-#include "ThorSerialize/Traits.h"
+#include "ThorSerialize/SerUtil.h"
 #include "ThorSerialize/CustomSerializer.h"
 
 #include <string>
@@ -13,9 +13,10 @@
 #include <initializer_list>
 #include <optional>
 #include <variant>
+#include <utility>
 #include <memory>
 #include <ostream>
-#include <type_traits>
+#include <ranges>
 #include <format>
 
 namespace ThorsAnvil::Nisse::MCP::Data

@@ -6,6 +6,11 @@
 #include "Reactor.h"
 
 #include <string>
+#include <sstream>
+#include <initializer_list>
+#include <ranges>
+#include <utility>
+#include <type_traits>
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {

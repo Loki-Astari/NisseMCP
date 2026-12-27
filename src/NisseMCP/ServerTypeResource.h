@@ -8,12 +8,12 @@
 #include "PathChecker.h"
 #include "ServerTypeCompletion.h"
 
-#include <ostream>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <type_traits>
-#include <map>
+#include <initializer_list>
+#include <utility>
+#include <ranges>
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {

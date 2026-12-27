@@ -2,11 +2,8 @@
 #define THORSANVIL_NISSE_MCP_MAP_POD_VALUE_H
 
 #include "NisseMCPConfig.h"
-
 #include "PODValue.h"
 
-#include "ThorSerialize/Traits.h"
-#include "ThorSerialize/SerUtil.h"
 #include <ThorSerialize/CustomSerializer.h>
 
 #include <string>

@@ -3,16 +3,15 @@
 
 #include "NisseMCPConfig.h"
 
-#include "ThorSerialize/Traits.h"
 #include "ThorSerialize/SerUtil.h"
 
 #include <string>
 #include <string_view>
 #include <stdexcept>
+#include <utility>
 #include <functional>
 #include <ranges>
 #include <type_traits>
-#include <concepts>
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {

@@ -2,7 +2,6 @@
 #define THORSANVIL_NISSE_MCP_JSON_RPC_H
 
 #include "NisseMCPConfig.h"
-#include "Common.h"
 #include "DataCommon.h"
 #include "SerializableId.h"
 
@@ -11,7 +10,7 @@
 #include <string>
 #include <string_view>
 #include <optional>
-#include <functional>
+#include <utility>
 #include <type_traits>
 
 namespace ThorsAnvil::Nisse::MCP

@@ -4,11 +4,15 @@
 #include "NisseMCPConfig.h"
 #include "Transport.h"
 #include "DataInput.h"
+#include "SerializableId.h"
 
+#include <string>
 #include <string_view>
 #include <chrono>
 #include <functional>
 #include <exception>
+#include <utility>
+#include <type_traits>
 
 namespace ThorsAnvil::Nisse::MCP
 {
