@@ -81,41 +81,11 @@ MCP::Schema ToolTriggerElicitationRequest::buildSchema()
                                 .maxItems(3)
                                 .items(MCP::Data::PODType::String, MCP::Strings{"Guitar", "Piano", "Violin", "Drums", "Bass"})
                                 .defaultArray({"Guitar"}))
-#if 0
-  untitledMultipleSelectEnum:
-  {
-    type: "array",
-    title: "Untitled Multiple Select Enum",
-    description: "Choose your favorite instruments",
-    minItems: 1,
-    maxItems: 3,
-    items:
-    {
-      type: "string",
-      enum : ["Guitar", "Piano", "Violin", "Drums", "Bass"],
-    },
-    default: ["Guitar"],
-  },
-#endif
                 .addProperty(MCP::Zod{"titledSingleSelectEnum", MCP::Data::PODType::String}
                                 .title("Titled Single Select Enum")
                                 .description("Choose your favorite hero")
                                 .oneOf({{"hero-1", "Superman"}, {"hero-2", "Green Lantern"}, {"hero-3", "Wonder Woman"}})
                                 .defaultValue("hero-1"))
-#if 0
-  titledSingleSelectEnum:
-  {
-    type: "string",
-    title: "Titled Single Select Enum",
-    description: "Choose your favorite hero",
-    oneOf: [
-      { const: "hero-1", title: "Superman" },
-      { const: "hero-2", title: "Green Lantern" },
-      { const: "hero-3", title: "Wonder Woman" },
-    ],
-    default: "hero-1",
-  },
-#endif
                 .addProperty(MCP::Zod{"titledMultipleSelectEnum", MCP::Data::PODType::Array}
                                 .title("Titled Multiple Select Enum")
                                 .description("Choose your favorite types of fish")
@@ -123,42 +93,12 @@ MCP::Schema ToolTriggerElicitationRequest::buildSchema()
                                 .maxItems(3)
                                 .items(MCP::Data::PODType::String, {}, MCP::Data::ValueOptions{{"fish-1", "Tuna"}, {"fish-2", "Salmon"}, {"fish-3", "Trout"}})
                                 .defaultArray({"fish-1"}))
-#if 0
-  titledMultipleSelectEnum:
-  {
-    type: "array",
-    title: "Titled Multiple Select Enum",
-    description: "Choose your favorite types of fish",
-    minItems: 1,
-    maxItems: 3,
-    items:
-    {
-      anyOf: [
-        { const: "fish-1", title: "Tuna" },
-        { const: "fish-2", title: "Salmon" },
-        { const: "fish-3", title: "Trout" },
-      ],
-    },
-    default: ["fish-1"],
-  },
-#endif
                 .addProperty(MCP::Zod{"legacyTitledEnum", MCP::Data::PODType::String}
                                 .title("Legacy Titled Single Select Enum")
                                 .description("Choose your favorite type of pet")
                                 .enumValue({"pet-1", "pet-2", "pet-3", "pet-4", "pet-5"})
                                 .enumName({"Cats", "Dogs", "Birds", "Fish", "Reptiles"})
                                 .defaultValue("pet-1"));
-#if 0
-  legacyTitledEnum:
-  {
-    type: "string",
-    title: "Legacy Titled Single Select Enum",
-    description: "Choose your favorite type of pet",
-    enum : ["pet-1", "pet-2", "pet-3", "pet-4", "pet-5"],
-    enumNames: ["Cats", "Dogs", "Birds", "Fish", "Reptiles"],
-    default: "pet-1",
-  },
-#endif
 }
 
 std::vector<std::string> ToolTriggerElicitationRequest::summarize(MCP::Data::MapPODValue const& content)
