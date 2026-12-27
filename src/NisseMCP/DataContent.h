@@ -79,6 +79,15 @@ struct EmbeddedResource
 using ContentBlock = std::variant<TextContent, ImageContent, AudioContent, ResourceLink, EmbeddedResource>;
 using ContentBlocks = std::vector<ContentBlock>;
 
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#inputresponses
+enum Action {Accept, Decline, Cancel};
+struct InputResponseRequest
+{
+    Action              action;
+    OptMapPODValue      content;
+};
+using InputResponses = std::map<std::string, InputResponseRequest>;
+using OptInputResponses = std::optional<InputResponses>;
 }
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::TextContent,                 text, annotations, _meta);
@@ -86,5 +95,8 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ImageContent,                
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::AudioContent,                data, mimeType, annotations, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ResourceLink,                icons, name, title, uri, description, mimeType, annotations, size, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::EmbeddedResource,            resource, annotations, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::InputResponseRequest,        action, content);
+
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Action,                    "accept", "decline", "cancel");
 
 #endif

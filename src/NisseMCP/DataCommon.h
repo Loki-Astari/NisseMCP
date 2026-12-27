@@ -152,16 +152,6 @@ struct Annotations
 };
 using OptAnnotations = std::optional<Annotations>;
 
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#inputresponses
-enum Action {Accept, Decline, Cancel};
-struct InputResponseRequest
-{
-    Action              action;
-    OptMapPODValue      content;
-};
-using InputResponses = std::map<std::string, InputResponseRequest>;
-using OptInputResponses = std::optional<InputResponses>;
-
 template<typename T>
 struct IsTextRange: std::bool_constant<std::is_same_v<std::decay_t<T>, char>>
 {};
@@ -432,7 +422,6 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::RequestMetaObject,           
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::PaginatedRequestParams,      _meta, cursor);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ResultMetaObject,            serverInfo);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Annotations,                 audience, priority, lastModified);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::InputResponseRequest,        action, content);
 ThorsAnvil_MakeTrait(ThorsAnvil ::Nisse::MCP::Data::TextBlobResourceContent,    uri, mimeType, text, blob, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::TextBlobResourceContentRange,uri, mimeType, text, blob, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::NotificationMetaObject,      subscriptionId);
@@ -443,8 +432,6 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Property,                    
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::InputSchema,                 schema, type, properties, required, additionalProperties);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::OutputSchema,                schema, type, properties, required, additionalProperties);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::RequestSchema,               schema, type, properties, required);
-
-ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Action,                    "accept", "decline", "cancel");
 
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::ValueOption,              {"constValue", "const"});
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::SubProperty,              {"enumValue", "enum"});
