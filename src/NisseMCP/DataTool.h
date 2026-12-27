@@ -57,10 +57,13 @@ struct Property
     OptPODType              type;
     OptString               description;
     OptPODValue             defaultValue;       // Type coresponds to "type"                "defaultValue" => "default"
+    OptPODValues            defaultArray;       //
     OptStrings              enumValue;          // Type is "string"                         "enumValue"    => "enum
     OptStrings              enumNames;          // This is a display values for the enumValues field.
     OptLong                 minimum;            // Type "number/integer"
     OptLong                 maximum;            // Type "number/integer"
+    OptLong                 minItems;           // Type integer
+    OptLong                 maxItems;           // Type integer
     OptLong                 maxLength;          // Type "string"
     OptStringFormat         format;             // "uri"{Type "string"}
     OptString               xMCPHeader;         // ??
@@ -99,6 +102,16 @@ struct OutputSchema
     // TODO [key: string]: unknown;
 };
 using OptOutputSchema = std::optional<OutputSchema>;
+
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#elicitrequestformparams
+struct RequestSchema
+{
+    OptString               schema;     // $schema
+    PODType                 type;       // “object”;
+    Properties              properties; //  { [key: string]: PrimitiveSchemaDefinition };
+    OptStrings              required;   // ?: string[];
+};
+using OptRequestSchema = std::optional<RequestSchema>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#toolannotations
 struct ToolAnnotations
@@ -203,9 +216,10 @@ struct CallToolStructuredResultIn
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ValueOption,                             constValue, title);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::SubProperty,                             type, enumValue, anyOf);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Property,                                type, description, defaultValue, enumValue, enumNames, minimum, maximum, maxLength, format, xMCPHeader, items, anyOf, oneOf, meta, optional, title);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Property,                                title, type, format, description, minimum, minItems, maximum, maxItems, enumValue, enumNames, items, oneOf, defaultValue, defaultArray, maxLength, xMCPHeader, anyOf, meta, optional);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::InputSchema,                             schema, type, properties, required, additionalProperties);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::OutputSchema,                            schema, type, properties, required, additionalProperties);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::RequestSchema,                           schema, type, properties, required);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ToolAnnotations,                         title, readOnlyHint, destructiveHint, idempotentHint, openWorldHint);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Tool,                                    icons, name, title, description, inputSchema, outputSchema, annotations, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListToolsResultOut,                      tools, resultType, nextCursor, cacheScope, ttlMs, _meta);
@@ -220,7 +234,8 @@ ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::ValueOption, {"constValue"
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::SubProperty, {"enumValue", "enum"});
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::InputSchema, {"schema", "$schema"});
 ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::OutputSchema, {"schema", "$schema"});
-ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::Property, {"defaultValue", "default"}, {"enumValue", "enum"}, {"xMCPHeader", "x-mcp-header"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::RequestSchema, {"schema", "$schema"});
+ThorsAnvil_MakeOverride(ThorsAnvil::Nisse::MCP::Data::Property, {"defaultValue", "default"}, {"defaultArray", "default"}, {"enumValue", "enum"}, {"xMCPHeader", "x-mcp-header"});
 
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::StringFormat, "none", "uri");
 

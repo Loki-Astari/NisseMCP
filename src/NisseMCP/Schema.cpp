@@ -52,3 +52,13 @@ Schema::operator Data::OutputSchema() const
             .additionalProperties   = std::move(additionalProperties)
            };
 }
+
+Schema::operator Data::RequestSchema() const
+{
+    return {
+            .schema                 = schemaUrl == ""    ? OptString{} : std::move(schemaUrl),
+            .type                   = Data::PODType::Object,
+            .properties             = properties,
+            .required               = required.empty()   ? OptStrings{} : std::move(required),
+           };
+}

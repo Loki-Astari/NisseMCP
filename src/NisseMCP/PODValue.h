@@ -103,6 +103,9 @@ class PODValue
         }
 };
 using OptPODValue = std::optional<PODValue>;
+using PODValues = std::vector<PODValue>;
+using OptPODValues = std::optional<PODValues>;
+using ListPODValue = std::initializer_list<PODValue>;
 
 class PODValueSerializer: public ThorsAnvil::Serialize::SerializeVariant<PODValue, PODValueStorage>
 {
