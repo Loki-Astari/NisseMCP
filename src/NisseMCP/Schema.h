@@ -2,8 +2,7 @@
 #define THORSANVIL_NISSE_MCP_SCHEMA_H
 
 #include "NisseMCPConfig.h"
-#include "Common.h"
-#include "DataTool.h"
+#include "DataCommon.h"
 #include "PODValue.h"
 
 #include <string>

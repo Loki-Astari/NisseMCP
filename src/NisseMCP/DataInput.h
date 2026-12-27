@@ -3,7 +3,6 @@
 
 #include "NisseMCPConfig.h"
 #include "DataCommon.h"
-#include "DataTool.h"
 
 #include "ThorSerialize/Traits.h"
 
