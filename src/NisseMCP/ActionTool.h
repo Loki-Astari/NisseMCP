@@ -6,7 +6,6 @@
 #include "DataInput.h"
 
 #include <string>
-#include <variant>
 
 namespace ThorsAnvil::Nisse::MCP::Action
 {
@@ -28,8 +27,8 @@ struct ToolCall
     // see: https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresultresponse
     // Note: The void here will cause anything that tries to use it to fail to compile.
     //       This will be needed when we start defining the Client to get responses from the Tool-Call.
-    using Response          = std::variant<Data::CallToolResultOut, Data::InputRequiredResult>;
-    using ClientResponse    = std::variant<Data::CallToolResultIn,  Data::InputRequiredResult>;
+    using Response          = Data::CallToolResultOut;  // Data::InputRequiredResult
+    using ClientResponse    = Data::CallToolResultIn;   // Data::InputRequiredResult
 };
 
 }

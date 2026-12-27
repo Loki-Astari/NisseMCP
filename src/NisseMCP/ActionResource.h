@@ -6,7 +6,6 @@
 #include "DataInput.h"
 
 #include <string>
-#include <variant>
 
 namespace ThorsAnvil::Nisse::MCP::Action
 {
@@ -26,8 +25,8 @@ struct ResourceRead
 {
     static std::string const method;
     using Request           = Data::ReadResourceRequestParams;
-    using Response          = std::variant<Data::ReadResourceResultOut, Data::InputRequiredResult>;
-    using ClientResponse    = std::variant<Data::ReadResourceResultIn,  Data::InputRequiredResult>;
+    using Response          = Data::ReadResourceResultOut;  // Data::InputRequiredResult
+    using ClientResponse    = Data::ReadResourceResultIn;   // Data::InputRequiredResult
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Ftemplates%2Flist
