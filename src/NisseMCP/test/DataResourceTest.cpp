@@ -234,6 +234,10 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
     templateHolder.emplace_back(templates[0]);
     templateHolder.emplace_back(templates[1]);
 
+    Data::ResultMetaObject    meta = {
+                                          .serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"}
+                                     };
+
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ListResourceTemplatesResultOut{
                                         .resourceTemplates = templateHolder,
@@ -241,9 +245,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
                                         .nextCursor = "Next1",
                                         .cacheScope = Data::CacheScope::Private,
                                         .ttlMs = 30000,
-                                        ._meta = {{
-                                            .serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"}
-                                        }},
+                                        ._meta = meta,
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";

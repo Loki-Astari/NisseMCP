@@ -70,7 +70,7 @@ struct CompletionOut
 // Used for output by the server. (Pass output by reference so we don't copy it)
 struct CompleteResultOut
 {
-    OptResultMetaObject     _meta;
+    OptCRefResultMetaObject _meta;
     ResultType              resultType      = ResultType::complete;
     CompletionOut           completion;
     // TODO [key: string]: unknown;

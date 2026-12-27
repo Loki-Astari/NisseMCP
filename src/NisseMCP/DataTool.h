@@ -162,7 +162,7 @@ struct CallToolRequestParams
 // Output (does not store data) with no structured data.
 struct CallToolResultOut
 {
-    OptResultMetaObject     _meta;
+    OptCRefResultMetaObject _meta;
     ResultType              resultType      = ResultType::complete;
     RangeContentBlock       content;
     OptBool                 isError;
@@ -172,7 +172,7 @@ struct CallToolResultOut
 template<typename T>
 struct CallToolStructuredResultOut
 {
-    OptResultMetaObject     _meta;
+    OptCRefResultMetaObject _meta;
     ResultType              resultType      = ResultType::complete;
     RangeContentBlock       content;
     CRef<T>                 structuredContent;
