@@ -49,10 +49,11 @@ class ActionTransport
                 return;
             }
             using namespace std::string_view_literals;
-            if (checkValue("error"sv)) {
-                transport.sendError(id.value(), error, className, method, message);
-                replied = true;
+            if (!checkValue("error"sv)) {
+                return;
             }
+            transport.sendError(id.value(), error, className, method, message);
+            replied = true;
         }
         template<typename Response>
         void sendResponse(Response const& response)
@@ -62,10 +63,11 @@ class ActionTransport
                 return;
             }
             using namespace std::string_view_literals;
-            if (checkValue("response"sv)) {
-                transport.sendResponse(id.value(), response);
-                replied = true;
+            if (!checkValue("response"sv)) {
+                return;
             }
+            transport.sendResponse(id.value(), response);
+            replied = true;
         }
     private:
         bool checkValue(std::string_view action)
