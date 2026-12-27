@@ -59,4 +59,5 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addTool(toolGzipFileAsResource);
     addTool(toolPrintEnviroment);
     addTool(toolGetHeaderPrams);
+    addTool(toolTriggerElicitationRequest);
 }

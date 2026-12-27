@@ -20,6 +20,7 @@
 #include "ToolGzipFileAsResource.h"
 #include "ToolPrintEnvironment.h"
 #include "ToolGetHeaderParams.h"
+#include "ToolTriggerElicitRequest.h"
 
 #include "NisseMCP/Server.h"
 
@@ -62,6 +63,7 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ToolGzipFileAsResource              toolGzipFileAsResource;
     ToolPrintEnvironment                toolPrintEnviroment;
     ToolGetHeaderParams                 toolGetHeaderPrams;
+    ToolTriggerElicitationRequest       toolTriggerElicitationRequest;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);
