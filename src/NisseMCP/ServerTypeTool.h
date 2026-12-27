@@ -45,6 +45,15 @@ class ServerToolTransport
 
             transport.sendResponse(Data::CallToolStructuredResultOut<T>{responseMeta, responseResultType, std::initializer_list<Data::ContentBlock>{Data::TextContent{.text = std::move(content).str()}}, data, responseIsError});
         }
+
+        template<typename Param>
+        requires std::is_same_v<Param, Data::ElicitParams>
+              || std::is_same_v<Param, Data::CreateMessageParams>
+              || std::is_same_v<Param, Data::ListRootsParams>
+        void sendInputRequest(std::string name, Param param)
+        {
+            transport.sendInputRequest(responseMeta, {}, std::move(name), std::move(param));
+        }
 };
 class Tool: public Data::Tool
 {

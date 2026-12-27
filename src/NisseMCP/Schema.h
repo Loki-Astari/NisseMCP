@@ -4,6 +4,8 @@
 #include "NisseMCPConfig.h"
 #include "Common.h"
 #include "DataTool.h"
+#include "DataInput.h"
+#include "PODValue.h"
 
 #include <string>
 

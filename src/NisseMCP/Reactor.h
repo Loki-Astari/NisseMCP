@@ -3,6 +3,7 @@
 
 #include "NisseMCPConfig.h"
 #include "Transport.h"
+#include "DataInput.h"
 
 #include <string_view>
 #include <chrono>
@@ -67,6 +68,54 @@ class ActionTransport
                 return;
             }
             transport.sendResponse(id.value(), response);
+            replied = true;
+        }
+
+        template<typename Param>
+        void sendInputRequest(Data::OptCRefResultMetaObject meta, OptString requestState, std::string name, Param params)
+        requires
+              (Action::inputRequestValid) &&
+              (
+                   std::is_same_v<Param, Data::ElicitParams>
+                || std::is_same_v<Param, Data::CreateMessageParams>
+                || std::is_same_v<Param, Data::ListRootsParams>
+              )
+        {
+            if (replied) {
+                ThorsLogError("ThorsAnvil::Nisse::MCP::ActionTransport", "sendInputRequest", "Reply has already been sent to client");
+                return;
+            }
+                using namespace std::string_view_literals;
+            if (!checkValue("InputRequest"sv)) {
+                return;
+            }
+            using namespace std::string_literals;
+            std::string method;
+            if constexpr (std::is_same_v<Param, Data::ElicitParams>) {
+                method = "elicitation/create"s;
+            }
+            if constexpr (std::is_same_v<Param, Data::CreateMessageParams>) {
+                method = "sampling/createMessage"s;
+            }
+            if constexpr (std::is_same_v<Param, Data::ListRootsParams>) {
+                method = "roots/list"s;
+            }
+
+            transport.sendResponse(id.value(), Data::InputRequiredResult<Param>
+            {
+                ._meta = meta,
+                .resultType = Data::ResultType::input_required,
+                .inputRequests =
+                {
+                    {std::move(name), Data::InputRequest<Param>
+                        {
+                            .method = std::move(method),
+                            .params = std::move(params)
+                        }
+                    }
+                },
+                .requestState = std::move(requestState)
+            });
             replied = true;
         }
     private:

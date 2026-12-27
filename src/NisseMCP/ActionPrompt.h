@@ -14,6 +14,7 @@ namespace ThorsAnvil::Nisse::MCP::Action
 struct PromptList
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{false};
     using Request           = Data::PaginatedRequestParams;
     using Response          = Data::ListPromptsResultOut;
     using ClientResponse    = Data::ListPromptsResultIn;
@@ -24,6 +25,7 @@ struct PromptList
 struct PromptGet
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{true};
     using Request           = Data::GetPromptRequestParams;
     using Response          = Data::GetPromptResultOut;     // Data::InputRequiredResult
     using ClientResponse    = Data::GetPromptResultIn;      // Data::InputRequiredResult
@@ -33,6 +35,7 @@ struct PromptGet
 struct PromptListChangedNotification
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{false};
     using Request           = Data::NotificationParams;
     // Notification no response
 };

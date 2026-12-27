@@ -14,6 +14,7 @@ namespace ThorsAnvil::Nisse::MCP::Action
 struct ResourceList
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{false};
     using Request           = Data::PaginatedRequestParams;
     using Response          = Data::ListResourcesResultOut;
     using ClientResponse    = Data::ListResourcesResultIn;
@@ -24,6 +25,7 @@ struct ResourceList
 struct ResourceRead
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{true};
     using Request           = Data::ReadResourceRequestParams;
     using Response          = Data::ReadResourceResultOut;  // Data::InputRequiredResult
     using ClientResponse    = Data::ReadResourceResultIn;   // Data::InputRequiredResult
@@ -33,6 +35,7 @@ struct ResourceRead
 struct ResourceTemplatesList
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{false};
     using Request           = Data::PaginatedRequestParams;
     using Response          = Data::ListResourceTemplatesResultOut;
     using ClientResponse    = Data::ListResourceTemplatesResultIn;
@@ -43,6 +46,7 @@ struct ResourceTemplatesList
 struct ResourceListChangedNotification
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{false};
     using Request           = Data::NotificationParams;
 };
 
@@ -50,6 +54,7 @@ struct ResourceListChangedNotification
 struct SubscriptionsListen
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{false};
     using Request           = Data::SubscriptionsListenRequestParams;
     using Response          = Data::SubscriptionsListenResult;
 };

@@ -48,6 +48,15 @@ class ResourceActionTransport
         void sendResponse(Data::TextBlobResourceContentRange const& contentResource)    {sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{contentResource});}
         void sendResponse(Data::TextBlobResourceContent const& contentResource)         {sendResponse(std::initializer_list<Data::TextBlobResourceContent>{contentResource});}
         void sendResponse()                                                             {sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{});}
+
+        template<typename Param>
+        requires std::is_same_v<Param, Data::ElicitParams>
+              || std::is_same_v<Param, Data::CreateMessageParams>
+              || std::is_same_v<Param, Data::ListRootsParams>
+        void sendInputRequest(std::string name, Param param)
+        {
+            transport.sendInputRequest(responseMeta, {}, std::move(name), std::move(param));
+        }
 };
 
 class Resource: public Data::Resource
