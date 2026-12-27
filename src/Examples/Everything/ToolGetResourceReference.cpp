@@ -40,7 +40,7 @@ ToolGetResourceReference::ToolGetResourceReference()
                                 );
 }
 
-void ToolGetResourceReference::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
+void ToolGetResourceReference::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values, MCP::Data::InputResponses const& /*input*/)
 {
     const std::string resourceType = values["resourceType"];
 

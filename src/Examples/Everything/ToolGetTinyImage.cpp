@@ -29,7 +29,7 @@ ToolGetTinyImage::ToolGetTinyImage()
     inputSchema = MCP::Schema{};
 }
 
-void ToolGetTinyImage::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/)
+void ToolGetTinyImage::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/, MCP::Data::InputResponses const& /*input*/)
 {
     using namespace std::string_view_literals;
     static const std::string mcpTinyImage = "iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAeGVYSWZNTQAqAAAACAAFARIAAw"

@@ -10,7 +10,7 @@ class ToolGetRootsList: public MCP::ServerType::Tool
 {
     public:
         ToolGetRootsList();
-        virtual void call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values) override;
+        virtual void call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values, MCP::Data::InputResponses const& input) override;
 };
 
 #endif

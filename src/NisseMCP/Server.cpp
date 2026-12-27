@@ -180,7 +180,9 @@ void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Actio
     try
     {
         if (tool.validateArguments(toolTransport, values)) {
-            tool.call(toolTransport, values);
+            static const Data::InputResponses  noInput;
+            Data::InputResponses const&  input = param.inputResponses.value_or(noInput);
+            tool.call(toolTransport, values, input);
         }
     }
     catch (ErrorOut<LogInfoInternal> const&)    {throw;}

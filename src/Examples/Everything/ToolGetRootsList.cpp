@@ -41,7 +41,7 @@ struct RootInfo
 {
     Roots   roots;
 };
-void ToolGetRootsList::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/)
+void ToolGetRootsList::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/, MCP::Data::InputResponses const& /*input*/)
 {
     const RootInfo  answer; // TODO Get Roots
 

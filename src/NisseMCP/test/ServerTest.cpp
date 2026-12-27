@@ -321,7 +321,7 @@ struct TestTool: ServerType::Tool
                             .addProperty(Zod{"Small", Data::PODType::String}.maxLength(3))
                             .addProperty(Zod{"URI", Data::PODType::String}.format(Data::StringFormat::Uri));
         }
-        virtual void call(ServerType::ServerToolTransport& toolTransport, Data::MapPODValue const& values) override
+        virtual void call(ServerType::ServerToolTransport& toolTransport, Data::MapPODValue const& values, Data::InputResponses const& /*input*/) override
         {
             std::vector<Data::ContentBlock> content;
             for (auto const& v: values) {
@@ -922,3 +922,36 @@ TEST(ServerTest, ToolCallExtraParameterNotAllowed)
     EXPECT_TRUE(std::get<Data::TextContent>(response.content[0]).text.starts_with("Error: Extra parameter were not allowed InvalidArg"));
 }
 
+class ToolInputFromRequest: public ServerType::Tool
+{
+    public:
+        ToolInputFromRequest()
+        {
+            name = "trigger-elicitation-request";
+        }
+        virtual void call(ServerType::ServerToolTransport& toolTransport, Data::MapPODValue const& values, Data::InputResponses const& /*input*/) override
+        {
+            std::cerr << "Calling Tool\n";
+        }
+};
+
+TEST(ServerTest, ToolInputRequestProvided)
+{
+    ThorsLogLevelSet(9);
+
+    std::stringstream       input{R"({"jsonrpc":"2.0", "id": 1, "method": "tools/call", "params": {"name":"trigger-elicitation-request","arguments":{},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"mcp-inspector","version":"2.15.0"},"io.modelcontextprotocol/clientCapabilities":{"sampling":{},"elicitation":{"form":{},"url":{}},"roots":{"listChanged":true},"tasks":{"list":{},"cancel":{},"requests":{"sampling":{"createMessage":{}},"elicitation":{"create":{}}}},"extensions":{"io.modelcontextprotocol/tasks":{},"io.modelcontextprotocol/ui":{"mimeTypes":["text/html;profile=mcp-app"],"elicitation":{}},"io.modelcontextprotocol/skills":{}}},"io.modelcontextprotocol/logLevel":"debug","progressToken":"403dcd59-be3b-40fe-95ea-f4cea8fc57b8"},"inputResponses":{"form":{"action":"accept","content":{"firstLine":"It was a dark and stormy night.C","integer":100,"number":3.1415,"untitledSingleSelectEnum":"Rachel","untitledMultipleSelectEnum":["Guitar","Piano"],"titledSingleSelectEnum":"hero-2","titledMultipleSelectEnum":["fish-1","fish-2"],"legacyTitledEnum":"pet-2","name":"A","check":true,"email":"D","homepage":"E","birthdate":"F"}}}}})"};
+    std::stringstream       output;
+
+    Transport               transport{input, output};
+
+    ServerConfig            config{};
+    Server                  server{std::move(config), transport};
+
+    ToolInputFromRequest    tool;
+    server.addTool(tool);
+
+    server.run();
+
+    std::cerr << "out: " << output.str() << "\n";
+
+}

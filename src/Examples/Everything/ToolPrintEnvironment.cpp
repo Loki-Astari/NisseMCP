@@ -92,7 +92,7 @@ std::map<std::string, std::string> ToolPrintEnvironment::maskEnv() const
     return result;
 }
 
-void ToolPrintEnvironment::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/)
+void ToolPrintEnvironment::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/, MCP::Data::InputResponses const& /*input*/)
 {
     std::stringstream output;
     output << ThorsAnvil::Serialize::jsonExporter(maskEnv(), ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});

@@ -48,7 +48,7 @@ struct Weather
 };
 ThorsAnvil_MakeTrait(Weather, temperature, conditions, humidity);
 
-void ToolGetStructuredContent::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
+void ToolGetStructuredContent::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values, MCP::Data::InputResponses const& /*input*/)
 {
     Weather     weather;
     std::string location = values["location"];

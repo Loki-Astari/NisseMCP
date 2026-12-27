@@ -33,7 +33,7 @@ ToolEcho::ToolEcho()
                                 );
 }
 
-void ToolEcho::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
+void ToolEcho::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values, MCP::Data::InputResponses const& /*input*/)
 {
     toolTransport.sendResponse({MCP::Data::TextContent{.text = std::format("Echo: {}", values["message"])}});
 }

@@ -60,7 +60,7 @@ class Tool: public Data::Tool
         static const MapJSONObject    defaultArguments;
     public:
         virtual ~Tool()     {}
-        virtual void call(ServerToolTransport& toolTransport, Data::MapPODValue const& values) = 0;
+        virtual void call(ServerToolTransport& toolTransport, Data::MapPODValue const& values, Data::InputResponses const& input) = 0;
         bool validateArguments(ServerToolTransport& toolTransport, Data::MapPODValue& values) const;
     private:
         bool validateType(ServerToolTransport& toolTransport, std::string const& argumentName, Data::PODValue const& argumentValue, Data::Property const& property) const;

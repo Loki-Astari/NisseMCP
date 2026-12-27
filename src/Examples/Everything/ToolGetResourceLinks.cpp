@@ -36,7 +36,7 @@ ToolGetResourceLinks::ToolGetResourceLinks()
                                 );
 }
 
-void ToolGetResourceLinks::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
+void ToolGetResourceLinks::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values, MCP::Data::InputResponses const& /*input*/)
 {
     long count = values["count"];
     std::vector<MCP::Data::ContentBlock> reply;
