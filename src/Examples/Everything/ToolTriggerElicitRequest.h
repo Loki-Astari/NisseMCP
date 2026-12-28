@@ -13,6 +13,8 @@ class ToolTriggerElicitationRequest: public MCP::ServerType::Tool
 
     static MCP::Schema       buildSchema();
     std::vector<std::string> summarize(MCP::Data::MapPODValue const& content);
+
+    bool handleForm(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::ElicitResult const& form);
     public:
         ToolTriggerElicitationRequest();
         virtual void call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values, MCP::Data::InputResponses const& input) override;

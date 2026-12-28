@@ -12,6 +12,9 @@
 #include <string>
 #include <variant>
 #include <vector>
+#include <functional>
+#include <optional>
+#include <map>
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {
@@ -116,7 +119,7 @@ struct ToolResultContent
     OptJSONObject                       structuredContent;
     OptBool                             isError;
     OptMetaObject                       _meta;
-    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Data::ToolUseContent, tool_result);
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Data::ToolResultContent, tool_result);
     ThorsAnvil_TypeFieldName(type);
 };
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#samplingmessagecontentblock
@@ -155,16 +158,17 @@ struct CreateMessageResult
 // =========================================================================================================
 // ---------------------------------------------------------------------------------------------------------
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#root
-struct Root
+struct ListRootResultRoot
 {
     std::string                         uri;
     OptString                           name;
     OptMetaObject                       _meta;
 };
+using ListRootResultRoots = std::vector<ListRootResultRoot>;
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listrootsresult
 struct ListRootsResult
 {
-    Roots                               roots;
+    ListRootResultRoots                 roots;
 };
 // ---------------------------------------------------------------------------------------------------------
 // =========================================================================================================
@@ -211,7 +215,31 @@ struct InputResponseRequestSerialize: public ThorsAnvil::Serialize::SerializeVar
         }
 };
 
-using InputResponses = std::map<std::string, InputResponseRequest>;
+using MapInputResponses = std::map<std::string, InputResponseRequest>;
+struct InputResponses: public MapInputResponses
+{
+    using MapInputResponses::MapInputResponses;
+    using MapInputResponses::begin;
+    using MapInputResponses::end;
+    using MapInputResponses::operator[];
+
+    using value_type = MapInputResponses::value_type;
+
+    template<typename Input>
+    bool get(std::string const& index, std::function<bool(Input const&)>&& action) const
+    {
+        auto findIndex = find(index);
+        if (findIndex == end()) {
+            return false;
+        }
+        InputResponseRequest const&  data = findIndex->second;
+        if (!std::holds_alternative<Input>(data)) {
+            return false;
+        }
+        return action(std::get<Input>(data));
+    }
+};
+
 using OptInputResponses = std::optional<InputResponses>;
 }
 
@@ -237,12 +265,47 @@ ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::CreateMessageR
 
 // ListRoot
 // ---------------------------------------------------------------------------------------------------------
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Root,                        uri, name, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListRootResultRoot,          uri, name, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListRootsResult,             roots);
 
 // Input
 // ---------------------------------------------------------------------------------------------------------
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::InputResponseRequest, ThorsAnvil::Nisse::MCP::Data::InputResponseRequestSerialize);
 
+namespace ThorsAnvil::Serialize
+{
+template<>
+class Traits<ThorsAnvil::Nisse::MCP::Data::InputResponses>: public MapLike<ThorsAnvil::Nisse::MCP::Data::InputResponses, ThorsAnvil::Nisse::MCP::Data::InputResponseRequest>
+{
+    public:
+        static constexpr TraitType type = TraitType::Map;
+
+        class Members
+        {
+            public:
+                constexpr Members(){}
+                void operator()(PrinterInterface& printer, ThorsAnvil::Nisse::MCP::Data::InputResponses const& object) const
+                {
+                    PutValueType<ThorsAnvil::Nisse::MCP::Data::InputResponseRequest>     valuePutter(printer);
+                    for (auto const& loop: object)
+                    {
+                        printer.addKey(loop.first);
+                        valuePutter.putValue(loop.second);
+                    }
+                }
+                void operator()(ParserInterface& parser, std::string const& key, ThorsAnvil::Nisse::MCP::Data::InputResponses& object) const
+                {
+                    ThorsAnvil::Nisse::MCP::Data::InputResponseRequest&                  data = object[key];
+                    GetValueType<ThorsAnvil::Nisse::MCP::Data::InputResponseRequest>     valueGetter(parser, data);
+                }
+        };
+
+        static Members const& getMembers()
+        {
+            static constexpr Members    memberExtractor;
+            return memberExtractor;
+        }
+};
+}
 
 #endif

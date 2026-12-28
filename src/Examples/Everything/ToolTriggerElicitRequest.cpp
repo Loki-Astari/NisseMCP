@@ -134,32 +134,14 @@ std::vector<std::string> ToolTriggerElicitationRequest::summarize(MCP::Data::Map
     return result;
 }
 
-void ToolTriggerElicitationRequest::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/, MCP::Data::InputResponses const& input)
+bool ToolTriggerElicitationRequest::handleForm(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::ElicitResult const& form)
 {
-    using namespace std::string_literals;
-    if (input.empty()) {
-        toolTransport.sendInputRequest("form"s, MCP::Data::ElicitRequestParams{"Please provide inputs for the following fields:", schema});
-        return;
-    }
-
-    auto find = input.find("form"s);
-    if (find == std::end(input)) {
-        return;
-    }
-
-    MCP::Data::InputResponseRequest const& inputRequest = find->second;
-    if (!std::holds_alternative<MCP::Data::ElicitResult>(inputRequest)) {
-        toolTransport.sendInputRequest("form"s, MCP::Data::ElicitRequestParams{"Please provide inputs for the following fields:", schema});
-        return;
-    }
-    MCP::Data::ElicitResult const& formAnswer = std::get<MCP::Data::ElicitResult>(inputRequest);
-
     std::vector<MCP::Data::ContentBlock>    content;
-    if (formAnswer.action == MCP::Data::ElicitResultAction::Accept) {
+    if (form.action == MCP::Data::ElicitResultAction::Accept) {
 
         content.push_back(MCP::Data::TextContent{"✅ User provided the requested information!"s, {}, {}});
 
-        std::vector<std::string> lines = summarize(formAnswer.content.value_or({}));
+        std::vector<std::string> lines = summarize(form.content.value_or({}));
         std::stringstream  output;
         output << "User inputs:\n";
         for (auto const& line: lines) {
@@ -167,17 +149,25 @@ void ToolTriggerElicitationRequest::call(MCP::ServerType::ServerToolTransport& t
         }
         content.push_back(MCP::Data::TextContent{output.str(), {}, {}});
     }
-    else if (formAnswer.action == MCP::Data::ElicitResultAction::Decline) {
+    else if (form.action == MCP::Data::ElicitResultAction::Decline) {
         content.push_back(MCP::Data::TextContent{"❌ User declined to provide the requested information.", {}, {}});
     }
-    else if (formAnswer.action == MCP::Data::ElicitResultAction::Cancel) {
+    else if (form.action == MCP::Data::ElicitResultAction::Cancel) {
         content.push_back(MCP::Data::TextContent{"⚠️ User cancelled the elicitation dialog.", {}, {}});
     }
 
     std::stringstream json;
-    json << "\nRaw result: " << ThorsAnvil::Serialize::jsonExporter(formAnswer);
+    json << "\nRaw result: " << ThorsAnvil::Serialize::jsonExporter(form);
 
     content.push_back(MCP::Data::TextContent{json.str(), {}, {}});
 
     toolTransport.sendResponse(content);
+    return true;
+}
+
+void ToolTriggerElicitationRequest::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/, MCP::Data::InputResponses const& input)
+{
+    if (!input.get<MCP::Data::ElicitResult>("form", [&](MCP::Data::ElicitResult const& form){return handleForm(toolTransport, form);})) {
+        toolTransport.sendInputRequest("form", MCP::Data::ElicitRequestParams{"Please provide inputs for the following fields:", schema});
+    }
 }

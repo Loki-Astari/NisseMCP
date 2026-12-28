@@ -31,34 +31,9 @@ ToolGetRootsList::ToolGetRootsList()
     inputSchema = MCP::Schema{};
 }
 
-struct Root
+bool ToolGetRootsList::handleRootList(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::ListRootResultRoots const& roots)
 {
-    std::string         name;
-    std::string         uri;
-};
-using Roots = std::vector<Root>;
-struct RootInfo
-{
-    Roots   roots;
-};
-void ToolGetRootsList::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/, MCP::Data::InputResponses const& /*input*/)
-{
-    const RootInfo  answer; // TODO Get Roots
-
-    // First round: ask the client for its roots
-    // TODO: Need to InputRequired protocol not implemented
-#if 0
-    if (answer.kind !== "roots") {
-        return inputRequired({
-            inputRequests: { roots: inputRequired.listRoots() },
-        });
-    }
-#endif
-
-    const Roots& currentRoots = answer.roots;
-
-    // Respond if client supports roots but doesn't have any configured
-    if (currentRoots.size() == 0) {
+    if (roots.size() == 0) {
         toolTransport.sendResponse(MCP::Data::TextContent
             {
               .text =
@@ -68,20 +43,29 @@ void ToolGetRootsList::call(MCP::ServerType::ServerToolTransport& toolTransport,
                 "2. The client provided an empty roots list\n"
                 "3. The roots configuration is still being loaded",
             });
-        return;
     }
+    else {
+        // Create formatted response if there is a list of roots
+        std::stringstream line;
+        line << "Current MCP Roots (" << roots.size() << " total):\n\n";
+        for (std::size_t index = 0; index < roots.size(); ++index) {
+            line << (index + 1) << ". " << roots[index].name.value_or("-") << "Unnamed Root\n   URI: " << roots[index].uri << "\n\n";
+        }
+        line << "Note: This server demonstrates the roots protocol capability but doesn't actually access files. "
+             << "The roots are provided by the MCP client and can be used by servers that need file system access.";
 
-    // Create formatted response if there is a list of roots
-    std::stringstream line;
-    line << "Current MCP Roots (" << currentRoots.size() << " total):\n\n";
-    for (std::size_t index = 0; index < currentRoots.size(); ++index) {
-        line << (index + 1) << ". " << currentRoots[index].name << "Unnamed Root\n   URI: " << currentRoots[index].uri << "\n\n";
+        toolTransport.sendResponse(MCP::Data::TextContent
+            {
+                .text = line.str()
+            });
     }
-    line << "Note: This server demonstrates the roots protocol capability but doesn't actually access files. "
-         << "The roots are provided by the MCP client and can be used by servers that need file system access.";
+    return true;
+}
 
-    toolTransport.sendResponse(MCP::Data::TextContent
-        {
-            .text = line.str()
-        });
+void ToolGetRootsList::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/, MCP::Data::InputResponses const& input)
+{
+    if (!input.get<MCP::Data::ListRootsResult>("roots", [&](MCP::Data::ListRootsResult const& roots) {return handleRootList(toolTransport, roots.roots);}))
+    {
+        toolTransport.sendInputRequest("roots", MCP::Data::ListRootsRequestParams{});
+    }
 }

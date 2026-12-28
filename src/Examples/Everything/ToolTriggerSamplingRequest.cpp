@@ -39,74 +39,35 @@ ToolTriggerSamplingRequest::ToolTriggerSamplingRequest()
                                     .description("Maximum number of tokens to generate"));
 }
 
+bool ToolTriggerSamplingRequest::handleSample(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::ElicitResult const& sample) const
+{
+    MCP::Data::MapPODValue const&  answer = sample.content.value_or({});
+
+    std::stringstream   json;
+    json << ThorsAnvil::Serialize::jsonExporter(answer);
+
+    toolTransport.sendResponse(MCP::Data::TextContent{.text = std::format("LLM sampling result: \n{}", json.str())});
+    return true;
+}
+
 void ToolTriggerSamplingRequest::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values, MCP::Data::InputResponses const& input)
 {
-    auto find = input.find("sampling");
-    if (find != std::end(input)) {
-        MCP::Data::ElicitResult const& elicit = std::get<MCP::Data::ElicitResult>(find->second);
-        MCP::Data::MapPODValue const&  answer = elicit.content.value_or({});
-        std::stringstream   json;
-        json << ThorsAnvil::Serialize::jsonExporter(answer["result"]);
-        toolTransport.sendResponse(MCP::Data::TextContent{.text = std::format("LLM sampling result: \n{}", json.str())});
-        return;
-    }
-
     MCP::Data::PODValue const& maxTokens = values["maxTokens"];
     MCP::Data::PODValue const& prompt    = values["prompt"];
 
-    toolTransport.sendInputRequest("sampling", MCP::Data::CreateMessageRequestParams
-                                               {
-                                                    .messages =
-                                                    {
+    if (!input.get<MCP::Data::ElicitResult>("sampling", [&](MCP::Data::ElicitResult const& sample){return handleSample(toolTransport, sample);})) {
+        toolTransport.sendInputRequest("sampling", MCP::Data::CreateMessageRequestParams
+                                                   {
+                                                        .messages =
                                                         {
-                                                            .role = MCP::Data::Role::user,
-                                                            .content = MCP::Data::TextContent{std::format("Resource {} context: {}", name, prompt), {}, {}}
-                                                        }
-                                                    },
-                                                    .systemPrompt = "You are a helpful test server.",
-                                                    .temperature = 0.7,
-                                                    .maxTokens = maxTokens,
-                                               });
+                                                            {
+                                                                .role = MCP::Data::Role::user,
+                                                                .content = MCP::Data::TextContent{std::format("Resource {} context: {}", name, prompt), {}, {}}
+                                                            }
+                                                        },
+                                                        .systemPrompt = "You are a helpful test server.",
+                                                        .temperature = 0.7,
+                                                        .maxTokens = maxTokens,
+                                                   });
+    }
 }
-
-#if 0
-export const registerTriggerSamplingRequestTool = (server: McpServer) =>
-{
-  server.registerTool(
-    name,
-    config,
-    async (args, ctx): Promise<CallToolResult | InputRequiredResult> =>
-    {
-      const { prompt, maxTokens } = TriggerSamplingRequestSchema.parse(args);
-      const answer = inputResponse(ctx.mcpReq.inputResponses, "sampling");
-
-      // First round: ask the client to sample
-      if (answer.kind !== "sampling")
-      {
-        return inputRequired(
-        {
-          inputRequests:
-          {
-            sampling: inputRequired.createMessage(
-            {
-              messages: [
-                {
-                  role: "user",
-                  content:
-                  {
-                    type: "text",
-                    text: `Resource ${name} context: ${prompt}`,
-                  },
-                },
-              ],
-              systemPrompt: "You are a helpful test server.",
-              maxTokens,
-              temperature: 0.7,
-            }),
-          },
-        });
-      }
-    },
-  );
-};
-#endif
