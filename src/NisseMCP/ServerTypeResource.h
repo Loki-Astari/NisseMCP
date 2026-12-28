@@ -82,4 +82,5 @@ class Resource: public Data::Resource
         bool matchURL(std::string_view uri, MapString& valueMap) const {return pathChecker.match(uri, valueMap);}
 };
 }
+
 #endif

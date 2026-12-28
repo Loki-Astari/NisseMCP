@@ -102,6 +102,7 @@ class PODValue
                 case PODType::Object:       return stream << data.getData<JSONObject>().getView();
                 case PODType::Null:         return stream << "null";
             }
+            return stream;
         }
 };
 using OptPODValue = std::optional<PODValue>;
@@ -150,5 +151,9 @@ struct /**/ std::formatter<ThorsAnvil::Nisse::MCP::Data::PODValue, char>
         return std::ranges::copy(std::move(out).str(), ctx.out()).out;
     }
 };
+
+#if defined(NISSEMCP_HEADER_ONLY) && NISSEMCP_HEADER_ONLY == 1
+#include "PODValue.source"
+#endif
 
 #endif

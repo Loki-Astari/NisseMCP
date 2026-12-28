@@ -577,7 +577,7 @@ PACKAGE_STRING='NisseMCP 0.1'
 PACKAGE_BUGREPORT='Loki.Astari+NisseMCP@Email.com'
 PACKAGE_URL=''
 
-ac_unique_file="src/NisseMCP/NisseMCP.cpp"
+ac_unique_file="src/NisseMCP/NisseMCP.h"
 # Factoring default headers for most tests.
 ac_includes_default="\
 #include <stddef.h>
@@ -3771,7 +3771,7 @@ fi
 
 
 
-    if test "src/NisseMCP/NisseMCP.cpp" != ""
+    if test "src/NisseMCP/NisseMCP.h" != ""
 then :
 
 

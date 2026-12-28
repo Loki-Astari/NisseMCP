@@ -6,6 +6,7 @@ using namespace ThorsAnvil::Nisse::Client;
 
 ThorsAnvil::ThorsSocket::SSLctx ctx{ThorsAnvil::ThorsSocket::SSLMethodType::Client};
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 ThorsAnvil::ThorsSocket::SocketInit ThorGet::getInit(URL const& url)
 {
     int port;
@@ -27,6 +28,7 @@ ThorsAnvil::ThorsSocket::SocketInit ThorGet::getInit(URL const& url)
     throw std::runtime_error("Invalid protocol");
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 ThorGet::ThorGet(Version ver, Method method, URL const& url)
     : socket{getInit(url)}
     , sent{false}
@@ -36,6 +38,8 @@ ThorGet::ThorGet(Version ver, Method method, URL const& url)
     socket << method << " " << url << " " << ver << "\r\n"
            << "Host: " << url.host() << "\r\n";
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 std::ostream& ThorGet::data(BodyEncoding bodyEncoding)
 {
     sendHeaderIfNotSent(bodyEncoding);
@@ -43,6 +47,7 @@ std::ostream& ThorGet::data(BodyEncoding bodyEncoding)
     return output;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 ThorGet& ThorGet::addHeader(std::string_view header, std::string_view value)
 {
     if (!sent) {
@@ -52,6 +57,7 @@ ThorGet& ThorGet::addHeader(std::string_view header, std::string_view value)
     throw std::runtime_error("Headers are already sent");
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void ThorGet::readFirstLine()
 {
     std::string     firstLine;
@@ -86,6 +92,7 @@ void ThorGet::readFirstLine()
     message = messageField;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void ThorGet::readHeaders()
 {
     std::string     headerLine;
@@ -124,6 +131,7 @@ void ThorGet::readHeaders()
     }
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 std::istream& ThorGet::body()
 {
     sendHeaderIfNotSent(0L);
@@ -137,6 +145,7 @@ std::istream& ThorGet::body()
     return input;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void ThorGet::sendHeaderIfNotSent(BodyEncoding bodyEncoding)
 {
     if (!sent) {

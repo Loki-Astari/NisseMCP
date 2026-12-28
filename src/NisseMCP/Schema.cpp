@@ -2,19 +2,24 @@
 
 using namespace ThorsAnvil::Nisse::MCP;
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Schema::Schema(std::string s)
     : schemaUrl(std::move(s))
 {}
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 Schema::Schema()
     : schemaUrl("https://json-schema.org/draft/2020-12/schema")
 {}
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Schema&& Schema::allowAdditionalProperties(bool v) &&
 {
     additionalProperties=v;
     return std::move(*this);
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Schema&& Schema::addProperty(Zod&& z) &&
 {
     auto insert = properties.emplace_back(std::move(z.name), std::move(z.prop));
@@ -25,12 +30,14 @@ Schema&& Schema::addProperty(Zod&& z) &&
     return std::move(*this);
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Schema&& Schema::setOutputType(Data::PODType outputType) &&
 {
     type = outputType;
     return std::move(*this);
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Schema::operator Data::InputSchema() const
 {
     return {
@@ -42,6 +49,7 @@ Schema::operator Data::InputSchema() const
            };
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Schema::operator Data::OutputSchema() const
 {
     return {
@@ -53,6 +61,7 @@ Schema::operator Data::OutputSchema() const
            };
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Schema::operator Data::RequestSchema() const
 {
     return {

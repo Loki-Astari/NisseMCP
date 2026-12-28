@@ -83,4 +83,5 @@ class Tool: public Data::Tool
         bool validateDateTime(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
 };
 }
+
 #endif

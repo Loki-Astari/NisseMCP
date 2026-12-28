@@ -144,13 +144,13 @@ class Reactor
         template<typename Action>
         void addAction(std::function<void(typename Action::Request&&, ActionTransport<Action>&)>&& func)
         {
-            actionMap[Action::method] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
+            actionMap[Action::method()] = [&, func = std::move(func)](OptSerializableId const& id, std::string_view param)
             {
                 using Request  = typename Action::Request;
                 //using Response = typename Action::Response;
 
                 Request    request;
-                if (!(param >> ThorsAnvil::Serialize::jsonImporter(request, Transport::inputConfig))) {
+                if (!(param >> ThorsAnvil::Serialize::jsonImporter(request, Transport::inputConfig()))) {
                     transport.sendError(id, MCPInvalidParam{LogInfoInternal{"me", param}}, "ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Result shape is not the same as expected");
                     return;
                 }
@@ -183,5 +183,9 @@ class Reactor
 };
 
 }
+
+#if defined(NISSEMCP_HEADER_ONLY) && NISSEMCP_HEADER_ONLY == 1
+#include "Reactor.source"
+#endif
 
 #endif

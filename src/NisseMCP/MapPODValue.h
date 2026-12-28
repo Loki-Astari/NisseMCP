@@ -19,8 +19,6 @@ using MapPODValueSerializer = ThorsAnvil::Serialize::SerializeSimpleCast<MapPODV
 class MapPODValue: private MapPODValueStorage
 {
     friend MapPODValueSerializer;
-    private:
-        static PODValue const  missedIndex;
     public:
         using MapPODValueStorage::MapPODValueStorage;
         using MapPODValueStorage::insert_or_assign;
@@ -35,5 +33,9 @@ using OptMapPODValue = std::optional<MapPODValue>;
 }
 
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::MapPODValue, ThorsAnvil::Nisse::MCP::Data::MapPODValueSerializer);
+
+#if defined(NISSEMCP_HEADER_ONLY) && NISSEMCP_HEADER_ONLY == 1
+#include "MapPODValue.source"
+#endif
 
 #endif

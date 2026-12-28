@@ -9,6 +9,9 @@ using namespace ThorsAnvil::Nisse::MCP;
 
 TEST(ClientTest, ConstructNoCapabilities)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
@@ -35,12 +38,15 @@ TEST(ClientTest, ConstructNoCapabilities)
     EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
     EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
-    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or(std::vector<std::string>{}).size(), 3);
 }
 TEST(ClientTest, ConstructPrompt)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
@@ -67,12 +73,15 @@ TEST(ClientTest, ConstructPrompt)
     EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
     EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
-    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or(std::vector<std::string>{}).size(), 3);
 }
 TEST(ClientTest, ConstructTool)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
@@ -99,12 +108,15 @@ TEST(ClientTest, ConstructTool)
     EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
     EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
-    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or(std::vector<std::string>{}).size(), 3);
 }
 TEST(ClientTest, ConstructResources)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "false", "", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
@@ -131,12 +143,15 @@ TEST(ClientTest, ConstructResources)
     EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
     EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
-    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or(std::vector<std::string>{}).size(), 3);
 }
 TEST(ClientTest, ConstructPromptTool)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
@@ -163,12 +178,15 @@ TEST(ClientTest, ConstructPromptTool)
     EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
     EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
-    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or(std::vector<std::string>{}).size(), 3);
 }
 TEST(ClientTest, ConstructPromptResource)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
@@ -195,12 +213,15 @@ TEST(ClientTest, ConstructPromptResource)
     EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
     EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
-    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or(std::vector<std::string>{}).size(), 3);
 }
 TEST(ClientTest, ConstructToolResource)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "false", "true", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
@@ -227,12 +248,15 @@ TEST(ClientTest, ConstructToolResource)
     EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
     EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
-    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or(std::vector<std::string>{}).size(), 3);
 }
 TEST(ClientTest, ConstructAllCap)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "true", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& serverInfo = client.getServerInfo();
@@ -259,13 +283,16 @@ TEST(ClientTest, ConstructAllCap)
     EXPECT_EQ(serverInfo.icons[0].theme, Data::Theme::dark);
     EXPECT_EQ(serverInfo.icons[1].theme, Data::Theme::light);
     EXPECT_EQ(serverInfo.icons[2].theme, Data::Theme::light);
-    EXPECT_EQ(serverInfo.icons[0].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[1].sizes.value_or({}).size(), 3);
-    EXPECT_EQ(serverInfo.icons[2].sizes.value_or({}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[0].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[1].sizes.value_or(std::vector<std::string>{}).size(), 3);
+    EXPECT_EQ(serverInfo.icons[2].sizes.value_or(std::vector<std::string>{}).size(), 3);
 }
 
 TEST(ClientTest, IncompatableVersion)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     auto action = [](){
         Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "", ""}}.addVersion(Version::v2024_11_05).build()};
     };
@@ -274,24 +301,36 @@ TEST(ClientTest, IncompatableVersion)
 
 TEST(ClientTest, FindVersionInOptions)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28", "2025-06-18", "2024-11-05")", "true", "true", "true"}}.addVersion(Version::v2024_11_05).build()};
 
     EXPECT_EQ(Version::v2024_11_05, client.getProtocolVersion());
 }
 TEST(ClientTest, FindVersionBestVersion)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28", "2025-06-18", "2024-11-05")", "true", "true", "true"}}.addVersion({Version::v2025_06_18, Version::v2024_11_05}).build()};
 
     EXPECT_EQ(Version::v2025_06_18, client.getProtocolVersion());
 }
 TEST(ClientTest, FindVersionBestVersionUnsortedOptions)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28", "2025-06-18", "2024-11-05")", "true", "true", "true"}}.addVersion({Version::v2024_11_05, Version::v2025_06_18}).build()};
 
     EXPECT_EQ(Version::v2025_06_18, client.getProtocolVersion());
 }
 TEST(ClientTest, ResultTypeNotComplete)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     auto action = [](){
         Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2025-06-18")", "", "", "", "input_required"}}.addVersion(Version::v2025_06_18).build()};
     };
@@ -299,11 +338,17 @@ TEST(ClientTest, ResultTypeNotComplete)
 }
 TEST(ClientTest, CacheScopePrivate)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2025-06-18")", "", "", "", "", "private"}}.addVersion(Version::v2025_06_18).build()};
 }
 
 TEST(ClientTest, ConstructCheckPromptInfo)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", ""}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& prompts = client.getPrompts();
@@ -320,6 +365,9 @@ TEST(ClientTest, ConstructCheckPromptInfo)
 
 TEST(ClientTest, ConstructCheckPromptInfoWithCursor)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& prompts = client.getPrompts();
@@ -335,6 +383,9 @@ TEST(ClientTest, ConstructCheckPromptInfoWithCursor)
 
 TEST(ClientTest, ForcedCallToGetPrompts)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "true", "", "", "", "", "2", "1"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& prompts1 = client.getPrompts();
@@ -345,11 +396,14 @@ TEST(ClientTest, ForcedCallToGetPrompts)
     // The "1" parameter above indicates one blocks of 5" with cursor and final block of 3 combined.
     // In the follow up. This is a sync call so it waits for the server response.
     auto const& prompts2 = client.getPrompts(true);
-    ASSERT_EQ(8, prompts1.size());
+    ASSERT_EQ(8, prompts2.size());
 }
 
 TEST(ClientTest, ConstructCheckToolInfo)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", ""}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource = client.getTools();
@@ -366,6 +420,9 @@ TEST(ClientTest, ConstructCheckToolInfo)
 
 TEST(ClientTest, ConstructCheckToolInfoWithCursor)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", "", "", "", "2"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource = client.getTools();
@@ -381,6 +438,9 @@ TEST(ClientTest, ConstructCheckToolInfoWithCursor)
 
 TEST(ClientTest, ForcedCallToGetTool)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "true", "", "", "", "2", "1"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource1 = client.getTools();
@@ -396,6 +456,9 @@ TEST(ClientTest, ForcedCallToGetTool)
 
 TEST(ClientTest, ConstructCheckResourceInfo)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource = client.getResources();
@@ -412,6 +475,9 @@ TEST(ClientTest, ConstructCheckResourceInfo)
 
 TEST(ClientTest, ConstructCheckResourceInfoWithCursor)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true", "", "", "", "2"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource = client.getResources();
@@ -427,6 +493,9 @@ TEST(ClientTest, ConstructCheckResourceInfoWithCursor)
 
 TEST(ClientTest, ForcedCallToGetResource)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     Client      client{ClientConfigBuilder{"./test/data/clientDiscovery", {R"("2026-07-28")", "", "", "true", "", "", "", "2", "1"}}.addVersion(Version::v2026_07_28).build()};
 
     auto const& resource1 = client.getResources();

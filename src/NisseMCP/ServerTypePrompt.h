@@ -60,4 +60,5 @@ class Prompt: public Data::Prompt
         virtual void complete(Data::PromptReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport&) {}
 };
 }
+
 #endif

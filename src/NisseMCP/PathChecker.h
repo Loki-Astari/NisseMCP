@@ -24,4 +24,8 @@ class PathChecker
 
 }
 
+#if defined(NISSEMCP_HEADER_ONLY) && NISSEMCP_HEADER_ONLY == 1
+#include "PathChecker.source"
+#endif
+
 #endif

@@ -2,10 +2,20 @@
 
 using namespace ThorsAnvil::Nisse::MCP;
 
-ThorsAnvil::Serialize::PrinterConfig        Transport::outputConfig{ThorsAnvil::Serialize::OutputType::Stream};
-ThorsAnvil::Serialize::ParserConfig         Transport::inputConfig{ThorsAnvil::Serialize::ParserConfig{ThorsAnvil::Serialize::ParseType::Strict}.setValidateNoTrailingData()};
-std::atomic<long>                           Transport::count{0};
+NISSEMCP_HEADER_ONLY_INCLUDE
+ThorsAnvil::Serialize::PrinterConfig const& Transport::outputConfig()
+{
+    static const ThorsAnvil::Serialize::PrinterConfig outputConfigVal{ThorsAnvil::Serialize::OutputType::Stream};
+    return outputConfigVal;
+}
+NISSEMCP_HEADER_ONLY_INCLUDE
+ThorsAnvil::Serialize::ParserConfig const& Transport::inputConfig()
+{
+    static const ThorsAnvil::Serialize::ParserConfig inputConfigVal{ThorsAnvil::Serialize::ParserConfig{ThorsAnvil::Serialize::ParseType::Strict}.setValidateNoTrailingData()};
+    return inputConfigVal;
+}
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool Transport::isValidRequest(JsonRPCInput const& request)
 {
     if (request.jsonrpc != "2.0") {
@@ -35,6 +45,7 @@ bool Transport::isValidRequest(JsonRPCInput const& request)
     return true;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
 {
     std::string    line;
@@ -47,7 +58,7 @@ bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
         jsonRPCrequest.error.reset();
         jsonRPCrequest.result.reset();
 
-        if (!(line >> ThorsAnvil::Serialize::jsonImporter(jsonRPCrequest, inputConfig))) {
+        if (!(line >> ThorsAnvil::Serialize::jsonImporter(jsonRPCrequest, inputConfig()))) {
             sendError(0, MCPParseError{LogInfoInternal{"me", line}}, "ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "Parse Error");
             ThorsLogDebug("ThorsAnvil::Nisse::MCP::Transport", "getRequestOrNotification", "-32700: Parse Error: >", line, "<");
             continue;

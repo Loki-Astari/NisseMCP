@@ -10,6 +10,7 @@
 
 using namespace ThorsAnvil::Nisse::MCP;
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 ThorsAnvil::ThorsSocket::SocketStream Client::buildApplication(ClientConfig& args)
 {
     if (args.appPath != "") {
@@ -20,6 +21,7 @@ ThorsAnvil::ThorsSocket::SocketStream Client::buildApplication(ClientConfig& arg
     throw std::runtime_error("Only support local application");
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Client::Client(ClientConfig&& args)
     : application{buildApplication(args)}
     , transport{application, application, [&](OptSerializableId id, int code){error(id, code);}}
@@ -108,16 +110,19 @@ Client::Client(ClientConfig&& args)
     }
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Client::~Client()
 {
     reactorThread.join();
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Client::error(OptSerializableId id, int code)
 {
     std::cerr << "Error: " << (id.has_value() ? std::get<long>(id.value()) : 0) << " Code => " << code << "\n";
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Version Client::findMaximumSharedVersion(Versions const& client, Versions const& server)
 {
     std::size_t c = 0;
@@ -134,6 +139,7 @@ Version Client::findMaximumSharedVersion(Versions const& client, Versions const&
     return Version::v2026_07_28;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Client::retrieveFromServer(CachedData data)
 {
     std::mutex              lock;
@@ -159,6 +165,7 @@ void Client::retrieveFromServer(CachedData data)
     cond.wait(guard, [&](){return finished;});
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
 {
     transport.sendRequest<Action::DiscoverRequest>(Data::RequestParams{}, [&, followup = std::move(followup)](Data::DiscoverResultIn&& response)
@@ -193,14 +200,14 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
         currentVersion  = findMaximumSharedVersion(requestedVersion, serverVersions);
 
         if (response._meta.has_value()) {
-            serverInfo.icons        = response._meta.value().serverInfo.icons.value_or({});
+            serverInfo.icons        = response._meta.value().serverInfo.icons.value_or(Data::Icons{});
             serverInfo.name         = response._meta.value().serverInfo.name;
             serverInfo.version      = response._meta.value().serverInfo.version;
-            serverInfo.title        = response._meta.value().serverInfo.title.value_or({});
-            serverInfo.description  = response._meta.value().serverInfo.description.value_or({});
-            serverInfo.websiteUrl   = response._meta.value().serverInfo.websiteUrl.value_or({});
+            serverInfo.title        = response._meta.value().serverInfo.title.value_or("");
+            serverInfo.description  = response._meta.value().serverInfo.description.value_or("");
+            serverInfo.websiteUrl   = response._meta.value().serverInfo.websiteUrl.value_or("");
         }
-        serverInfo.instructions = response.instructions.value_or({});
+        serverInfo.instructions = response.instructions.value_or("");
         serverInfo.ttl          = std::chrono::milliseconds{response.ttlMs};
 
         reactor.addTimer(std::chrono::milliseconds{response.ttlMs}, [&]()
@@ -212,6 +219,7 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
     });
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Client::retrieveFromServerPromptList(std::function<void()>&& followup, OptString cursor)
 {
     transport.sendRequest<Action::PromptList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListPromptsResultIn&& response) mutable
@@ -241,6 +249,7 @@ void Client::retrieveFromServerPromptList(std::function<void()>&& followup, OptS
     });
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptString cursor)
 {
     transport.sendRequest<Action::ToolList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListToolsResultIn&& response) mutable
@@ -270,6 +279,7 @@ void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptStr
     });
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Client::retrieveFromServerResourceList(std::function<void()>&& followup, OptString cursor)
 {
     transport.sendRequest<Action::ResourceList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListResourcesResultIn&& response) mutable
@@ -299,6 +309,7 @@ void Client::retrieveFromServerResourceList(std::function<void()>&& followup, Op
     });
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Client::retrieveFromServerResTemplateList(std::function<void()>&& followup, OptString cursor)
 {
     transport.sendRequest<Action::ResourceTemplatesList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListResourceTemplatesResultIn&& response) mutable

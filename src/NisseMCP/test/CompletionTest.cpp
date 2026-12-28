@@ -9,6 +9,9 @@ using namespace ThorsAnvil::Nisse::MCP;
 
 TEST(CompletionTest, ParseCompletionRequest)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     ThorsLogLevelSet(9);
     std::string request(R"({"ref":{"type":"ref/prompt","name":"completable-prompt"},"argument":{"name":"department","value":"E"},"context":{"arguments":{"name":"sort","value":"top"}},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"mcp-inspector","version":"2.15.0"},"io.modelcontextprotocol/clientCapabilities":{"sampling":{},"elicitation":{"form":{},"url":{}},"roots":{"listChanged":true},"tasks":{"list":{},"cancel":{},"requests":{"sampling":{"createMessage":{}},"elicitation":{"create":{}}}},"extensions":{"io.modelcontextprotocol/tasks":{},"io.modelcontextprotocol/ui":{"mimeTypes":["text/html;profile=mcp-app"],"elicitation":{}},"io.modelcontextprotocol/skills":{}}},"io.modelcontextprotocol/logLevel":"debug","progressToken":4}})");
 

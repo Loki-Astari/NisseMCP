@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_ACTION_TOOL_H
 
 #include "NisseMCPConfig.h"
+#include "Action.h"
 #include "DataTool.h"
 
 #include <string>
@@ -12,7 +13,7 @@ namespace ThorsAnvil::Nisse::MCP::Action
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listtoolsrequest
 struct ToolList
 {
-    static std::string const method;
+    ACTION_METHOD(tools/list)
     static bool constexpr    inputRequestValid{false};
     using Request           = Data::PaginatedRequestParams;
     using Response          = Data::ListToolsResultOut;
@@ -22,7 +23,7 @@ struct ToolList
 
 struct ToolCall
 {
-    static std::string const method;
+    ACTION_METHOD(tools/call)
     static bool constexpr    inputRequestValid{true};
     using Request           = Data::CallToolRequestParams;
     // see: https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresultresponse

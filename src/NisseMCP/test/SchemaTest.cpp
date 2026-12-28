@@ -173,7 +173,7 @@ TEST(SchemaTest, ToolGetHeaderParamsInputOriginal)
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
     EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
     EXPECT_EQ(false, inputSchema.additionalProperties.value_or(true));
-    EXPECT_EQ(MCP::Strings{"region"}, inputSchema.required.value_or({}));
+    EXPECT_EQ(MCP::Strings{"region"}, inputSchema.required.value_or(std::vector<std::string>{}));
     EXPECT_TRUE(inputSchema.properties.size() == 2);
 
 
@@ -236,7 +236,7 @@ TEST(SchemaTest, ToolGetHeaderParamsInputSchema)
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", inputSchema.schema);
     EXPECT_EQ(MCP::Data::PODType::Object, inputSchema.type);
     EXPECT_EQ(false, inputSchema.additionalProperties.value_or(true));
-    EXPECT_EQ(MCP::Strings{"region"}, inputSchema.required.value_or({}));
+    EXPECT_EQ(MCP::Strings{"region"}, inputSchema.required.value_or(std::vector<std::string>{}));
     EXPECT_TRUE(inputSchema.properties.size() == 2);
 
 
@@ -310,9 +310,9 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputOriginal)
     EXPECT_EQ("https://json-schema.org/draft/2020-12/schema", outputSchema.schema);
     EXPECT_EQ(MCP::Data::PODType::Object, outputSchema.type);
     EXPECT_EQ(false, outputSchema.additionalProperties.value_or(true));
-    EXPECT_EQ("region", outputSchema.required.value_or({})[0]);
-    EXPECT_EQ("regionHeader", outputSchema.required.value_or({})[1]);
-    EXPECT_EQ("repeated", outputSchema.required.value_or({})[2]);
+    EXPECT_EQ("region", outputSchema.required.value_or(std::vector<std::string>{})[0]);
+    EXPECT_EQ("regionHeader", outputSchema.required.value_or(std::vector<std::string>{})[1]);
+    EXPECT_EQ("repeated", outputSchema.required.value_or(std::vector<std::string>{})[2]);
     EXPECT_TRUE(outputSchema.properties.size() == 3);
 
 
@@ -369,7 +369,7 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputOriginal)
     MCP::Data::Property& repeated = find->second;
     EXPECT_EQ(MCP::Data::PODType::Array, repeated.type);
     MCP::Data::SubProperty  subProperty{MCP::Data::PODType::String, {}, {}};
-    EXPECT_EQ(subProperty, repeated.items.value_or({}));
+    EXPECT_EQ(subProperty, repeated.items.value_or(MCP::Data::SubProperty{}));
 
     EXPECT_FALSE(repeated.anyOf.has_value());
     EXPECT_FALSE(repeated.defaultValue.has_value());
@@ -406,8 +406,8 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputScheam)
     EXPECT_EQ(MCP::Data::PODType::Object, outputSchema.type);
     EXPECT_EQ(false, outputSchema.additionalProperties.value_or(true));
     EXPECT_EQ("region", outputSchema.required.value_or(MCP::Strings{{"No"}})[0]);
-    EXPECT_EQ("regionHeader", outputSchema.required.value_or({})[1]);
-    EXPECT_EQ("repeated", outputSchema.required.value_or({})[2]);
+    EXPECT_EQ("regionHeader", outputSchema.required.value_or(std::vector<std::string>{})[1]);
+    EXPECT_EQ("repeated", outputSchema.required.value_or(std::vector<std::string>{})[2]);
     EXPECT_TRUE(outputSchema.properties.size() == 3);
 
 
@@ -464,7 +464,7 @@ TEST(SchemaTest, ToolGetHeaderParamsOutputScheam)
     MCP::Data::Property& repeated = find->second;
     EXPECT_EQ(MCP::Data::PODType::Array, repeated.type);
     MCP::Data::SubProperty  subProperty{MCP::Data::PODType::String, {}, {}};
-    EXPECT_EQ(subProperty, repeated.items.value_or({}));
+    EXPECT_EQ(subProperty, repeated.items.value_or(MCP::Data::SubProperty{}));
 
     EXPECT_FALSE(repeated.anyOf.has_value());
     EXPECT_FALSE(repeated.defaultValue.has_value());

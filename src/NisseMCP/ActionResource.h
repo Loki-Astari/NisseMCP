@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_ACTION_RESOURCE_H
 
 #include "NisseMCPConfig.h"
+#include "Action.h"
 #include "DataResource.h"
 
 #include <string>
@@ -12,7 +13,7 @@ namespace ThorsAnvil::Nisse::MCP::Action
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Flist
 struct ResourceList
 {
-    static std::string const method;
+    ACTION_METHOD(resources/list)
     static bool constexpr    inputRequestValid{false};
     using Request           = Data::PaginatedRequestParams;
     using Response          = Data::ListResourcesResultOut;
@@ -23,7 +24,7 @@ struct ResourceList
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Fread
 struct ResourceRead
 {
-    static std::string const method;
+    ACTION_METHOD(resources/read)
     static bool constexpr    inputRequestValid{true};
     using Request           = Data::ReadResourceRequestParams;
     using Response          = Data::ReadResourceResultOut;  // Data::InputRequiredResult
@@ -33,7 +34,7 @@ struct ResourceRead
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resources%2Ftemplates%2Flist
 struct ResourceTemplatesList
 {
-    static std::string const method;
+    ACTION_METHOD(resources/templates/list)
     static bool constexpr    inputRequestValid{false};
     using Request           = Data::PaginatedRequestParams;
     using Response          = Data::ListResourceTemplatesResultOut;
@@ -44,7 +45,7 @@ struct ResourceTemplatesList
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#notifications%2Fresources%2Flist_changed
 struct ResourceListChangedNotification
 {
-    static std::string const method;
+    ACTION_METHOD(notifications/resources/list_changed)
     static bool constexpr    inputRequestValid{false};
     using Request           = Data::NotificationParams;
 };
@@ -52,7 +53,7 @@ struct ResourceListChangedNotification
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#subscriptionslistenrequest
 struct SubscriptionsListen
 {
-    static std::string const method;
+    ACTION_METHOD(subscriptions/listen)
     static bool constexpr    inputRequestValid{false};
     using Request           = Data::SubscriptionsListenRequestParams;
     using Response          = Data::SubscriptionsListenResult;

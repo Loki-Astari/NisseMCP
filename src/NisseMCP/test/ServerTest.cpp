@@ -46,7 +46,7 @@ TEST(ServerTest, DiscoverySimpleInput)
     using Response = Test::ClientResponse;
 
     std::stringstream   in;
-    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, Request{}}, streamConfig) << "\n";
+    in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method(), Request{}}, streamConfig) << "\n";
 
     std::stringstream   out;
     Transport           transport{in, out};
@@ -122,7 +122,7 @@ class ServerTester
         void getServerResponseDo(Request const& request, Response& response)
         {
             std::stringstream   in;
-            in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, request}, streamConfig) << "\n";
+            in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method(), request}, streamConfig) << "\n";
 
             std::stringstream   out;
             Transport           transport{in, out};
@@ -159,7 +159,7 @@ class ServerTester
         void getServerErrorDo(Request const& request, Response& response)
         {
             std::stringstream   in;
-            in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method, request}, streamConfig) << "\n";
+            in << ThorsAnvil::Serialize::jsonExporter(JsonRPCRequest<Request>{1, Test::method(), request}, streamConfig) << "\n";
 
             std::stringstream   out;
             Transport           transport{in, out};
@@ -220,7 +220,7 @@ struct TestPrompt: ServerType::Prompt
         {
             name = "TestPrompt";
         }
-        virtual void execute(ServerType::PromptActionTransport& transport, Data::ArgumentValues const& arguments) const override
+        virtual void execute(ServerType::PromptActionTransport& transport, Data::ArgumentValues const& /*arguments*/) const override
         {
             transport.sendResponse(std::initializer_list<Data::PromptMessage>{{Data::Role::user, {}}, {Data::Role::user, {}}});
         }
@@ -245,7 +245,7 @@ struct TestResource: ServerType::Resource
 {
     public:
         TestResource(): ServerType::Resource{"test://resource"} {}
-        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val) const override
+        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& /*val*/) const override
         {
             resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{
                     Data::TextBlobResourceContentRange{Data::ResourceContentType::Text, "test://resource", "R1"},
@@ -455,7 +455,6 @@ TEST(ServerTest, PromptGetNoSuchPrompt)
 {
     using Test     = Action::PromptGet;
     using Request  = Test::Request;
-    using Response = Test::Response;
 
     TestPrompt          prompt;
     ServerTester<Test, ErrorIn<>>  server([&](Server& server)
@@ -524,7 +523,6 @@ TEST(ServerTest, ResourceReadNoSuchResource)
 {
     using Test     = Action::ResourceRead;
     using Request  = Test::Request;
-    using Response = Test::Response;
 
     TestPrompt          prompt;
     ServerTester<Test, ErrorIn<>>  server([&](Server& server)
@@ -591,7 +589,6 @@ TEST(ServerTest, ToolCallNoSuchTool)
 {
     using Test     = Action::ToolCall;
     using Request  = Test::Request;
-    using Response = Test::Response;
 
     TestPrompt          prompt;
     ServerTester<Test, ErrorIn<>>  server([&](Server& server)
@@ -929,7 +926,7 @@ class ToolInputFromRequest: public ServerType::Tool
         {
             name = "trigger-elicitation-request";
         }
-        virtual void call(ServerType::ServerToolTransport& toolTransport, Data::MapPODValue const& values, Data::InputResponses const& /*input*/) override
+        virtual void call(ServerType::ServerToolTransport& /*toolTransport*/, Data::MapPODValue const& /*values*/, Data::InputResponses const& /*input*/) override
         {
             std::cerr << "Calling Tool\n";
         }

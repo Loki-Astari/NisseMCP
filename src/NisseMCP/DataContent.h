@@ -190,11 +190,11 @@ struct InputResponseRequestSerialize: public ThorsAnvil::Serialize::SerializeVar
             std::streampos                     pos    = parser.tellg();
             ThorsAnvil::Serialize::ParserToken token1 = parser.getToken();
             ThorsAnvil::Serialize::ParserToken token2 = parser.getToken();
-            std::string_view                   key    = parser.getKey();
+            std::string                        key    = std::string{parser.getKey()};
 
             if (key == "content") {
                 parser.ignoreValue(true);
-                ThorsAnvil::Serialize::ParserToken token3 = parser.getToken();
+                token2 = parser.getToken();
                 key = parser.getKey();
             }
 

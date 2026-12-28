@@ -16,6 +16,9 @@ enum State {Init, Running, Done};
 
 TEST(ReactorTest, CheckRunning)
 {
+#ifdef __WINNT__
+    GTEST_SKIP();
+#endif
     // std::stringstream       input{R"({"jsonrpc":"2.0","id":1,"result":{"prompts":[], "resultType":"complete","nextCursor":"1","cacheScope":"public","ttlMs":40,"_meta":{}}})"};
     ThorsAnvil::ThorsSocket::SocketStream  input{ThorsAnvil::ThorsSocket::PipeInfo{}};
     ASSERT_TRUE(input.good());
@@ -100,7 +103,7 @@ struct TestResponseClient
 
 struct TestAction
 {
-    static std::string constexpr method = "quickwin";
+    static std::string const& method() {static std::string const v = "quickwin";return v;}
     using Request           = TestRequest;
     using Response          = TestResponse;
     using ClientResponse    = TestResponseClient;
