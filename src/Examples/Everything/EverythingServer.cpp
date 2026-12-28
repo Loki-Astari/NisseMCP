@@ -60,4 +60,5 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addTool(toolPrintEnviroment);
     addTool(toolGetHeaderPrams);
     addTool(toolTriggerElicitationRequest);
+    addTool(toolTriggerSamplingRequest);
 }

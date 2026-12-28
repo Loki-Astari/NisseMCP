@@ -21,6 +21,7 @@
 #include "ToolPrintEnvironment.h"
 #include "ToolGetHeaderParams.h"
 #include "ToolTriggerElicitRequest.h"
+#include "ToolTriggerSamplingRequest.h"
 
 #include "NisseMCP/Server.h"
 
@@ -64,6 +65,7 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ToolPrintEnvironment                toolPrintEnviroment;
     ToolGetHeaderParams                 toolGetHeaderPrams;
     ToolTriggerElicitationRequest       toolTriggerElicitationRequest;
+    ToolTriggerSamplingRequest          toolTriggerSamplingRequest;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);
