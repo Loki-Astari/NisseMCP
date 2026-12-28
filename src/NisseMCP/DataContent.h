@@ -154,8 +154,23 @@ struct CreateMessageResult
 // ---------------------------------------------------------------------------------------------------------
 // =========================================================================================================
 // ---------------------------------------------------------------------------------------------------------
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#root
+struct Root
+{
+    std::string                         uri;
+    OptString                           name;
+    OptMetaObject                       _meta;
+};
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#listrootsresult
+struct ListRootsResult
+{
+    Roots                               roots;
+};
+// ---------------------------------------------------------------------------------------------------------
+// =========================================================================================================
+// ---------------------------------------------------------------------------------------------------------
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#inputresponses
-using InputResponseRequestVariant = std::variant<ElicitResult, CreateMessageResult>;
+using InputResponseRequestVariant = std::variant<ElicitResult, CreateMessageResult, ListRootsResult>;
 struct InputResponseRequest: public InputResponseRequestVariant
 {
     public:
@@ -187,6 +202,9 @@ struct InputResponseRequestSerialize: public ThorsAnvil::Serialize::SerializeVar
             else if (key == "model" || key == "stopReason" || key == "role" || key == "_meta") {
                 readCustomObject<CreateMessageResult>(parent, parser, object);
             }
+            else if (key == "roots") {
+                readCustomObject<ListRootsResult>(parent, parser, object);
+            }
             else {
                 throw std::runtime_error("Unknown Field: Can't detect what the underlying object is");
             }
@@ -203,18 +221,28 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::AudioContent,                
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ResourceLink,                icons, name, title, uri, description, mimeType, annotations, size, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::EmbeddedResource,            resource, annotations, _meta);
 
+// Elicit
 // ---------------------------------------------------------------------------------------------------------
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ElicitResult,                action, content);
 
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::ElicitResultAction,        "accept", "decline", "cancel");
+
+// CreateMessage
 // ---------------------------------------------------------------------------------------------------------
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ToolUseContent,              id, name, input, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ToolResultContent,           toolUseId, content, structuredContent, isError, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CreateMessageResult,         model, stopReason, role, content, _meta);
 
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::CreateMessageResultContent, ThorsAnvil::Nisse::MCP::Data::CreateMessageResultContentSerialize);
+
+// ListRoot
+// ---------------------------------------------------------------------------------------------------------
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Root,                        uri, name, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListRootsResult,             roots);
+
+// Input
 // ---------------------------------------------------------------------------------------------------------
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::InputResponseRequest, ThorsAnvil::Nisse::MCP::Data::InputResponseRequestSerialize);
 
-ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::ElicitResultAction,        "accept", "decline", "cancel");
 
 #endif
