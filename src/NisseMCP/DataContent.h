@@ -80,6 +80,9 @@ struct EmbeddedResource
 using ContentBlock = std::variant<TextContent, ImageContent, AudioContent, ResourceLink, EmbeddedResource>;
 using ContentBlocks = std::vector<ContentBlock>;
 
+// ---------------------------------------------------------------------------------------------------------
+// =========================================================================================================
+// ---------------------------------------------------------------------------------------------------------
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#elicitresult
 enum ElicitResultAction {Accept, Decline, Cancel};
 struct ElicitResult
@@ -87,6 +90,16 @@ struct ElicitResult
     ElicitResultAction      action;
     OptMapPODValue          content;
 };
+
+// ---------------------------------------------------------------------------------------------------------
+// =========================================================================================================
+// ---------------------------------------------------------------------------------------------------------
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#createmessageresult
+struct CreateMessageResult {};
+
+// ---------------------------------------------------------------------------------------------------------
+// =========================================================================================================
+// ---------------------------------------------------------------------------------------------------------
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#inputresponses
 struct InputResponseRequest: public std::variant<ElicitResult>
 {
@@ -98,7 +111,7 @@ struct InputResponseRequest: public std::variant<ElicitResult>
 struct InputResponseRequestSerialize: public ThorsAnvil::Serialize::SerializeVariant<InputResponseRequest>
 {
     public:
-        static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, InputResponseRequest& object)
+        static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& parser, InputResponseRequest& /*object*/)
         {
             std::streampos                     pos    = parser.tellg();
             ThorsAnvil::Serialize::ParserToken token1 = parser.getToken();
@@ -114,10 +127,10 @@ struct InputResponseRequestSerialize: public ThorsAnvil::Serialize::SerializeVar
             }
 
             if (key == "action") {
-                readCustomObject<ElicitResult>(parent, parser, object);
+                //readCustomObject<ElicitResult>(parent, parser, object);
             }
             else if (key == "model" || key == "stopReason" || key == "role" || key == "_meta") {
-                readCustomObject<CreateMessageResult>(parent, parser, object);
+                //readCustomObject<CreateMessageResult>(parent, parser, object);
             }
             else {
                 throw std::runtime_error("Unknown Field: Can't detect what the underlying object is");
@@ -134,8 +147,14 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ImageContent,                
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::AudioContent,                data, mimeType, annotations, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ResourceLink,                icons, name, title, uri, description, mimeType, annotations, size, _meta);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::EmbeddedResource,            resource, annotations, _meta);
+
+// ---------------------------------------------------------------------------------------------------------
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ElicitResult,                action, content);
 
+// ---------------------------------------------------------------------------------------------------------
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CreateMessageResult);
+
+// ---------------------------------------------------------------------------------------------------------
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::InputResponseRequest, ThorsAnvil::Nisse::MCP::Data::InputResponseRequestSerialize);
 
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::ElicitResultAction,        "accept", "decline", "cancel");

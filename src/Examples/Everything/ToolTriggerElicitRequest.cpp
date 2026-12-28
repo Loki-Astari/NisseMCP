@@ -138,7 +138,7 @@ void ToolTriggerElicitationRequest::call(MCP::ServerType::ServerToolTransport& t
 {
     using namespace std::string_literals;
     if (input.empty()) {
-        toolTransport.sendInputRequest("form"s, MCP::Data::ElicitParams{"Please provide inputs for the following fields:", schema});
+        toolTransport.sendInputRequest("form"s, MCP::Data::ElicitRequestParams{"Please provide inputs for the following fields:", schema});
         return;
     }
 
@@ -149,7 +149,7 @@ void ToolTriggerElicitationRequest::call(MCP::ServerType::ServerToolTransport& t
 
     MCP::Data::InputResponseRequest const& inputRequest = find->second;
     if (!std::holds_alternative<MCP::Data::ElicitResult>(inputRequest)) {
-        toolTransport.sendInputRequest("form"s, MCP::Data::ElicitParams{"Please provide inputs for the following fields:", schema});
+        toolTransport.sendInputRequest("form"s, MCP::Data::ElicitRequestParams{"Please provide inputs for the following fields:", schema});
         return;
     }
     MCP::Data::ElicitResult const& formAnswer = std::get<MCP::Data::ElicitResult>(inputRequest);

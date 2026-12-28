@@ -3,6 +3,8 @@
 
 #include "NisseMCPConfig.h"
 #include "DataCommon.h"
+#include "DataContent.h"
+#include "DataTool.h"
 
 #include "ThorSerialize/Traits.h"
 
@@ -16,23 +18,26 @@ namespace ThorsAnvil::Nisse::MCP::Data
 enum ElicitMode {Form, Url};
 using OptElicitMode = std::optional<ElicitMode>;
 
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#elicitrequest
-struct ElicitParams
+// ---------------------------------------------------------------------------------------------------------
+// =========================================================================================================
+// ---------------------------------------------------------------------------------------------------------
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#elicitrequestparams
+struct ElicitRequestParams
 {
     // For a Form   => mode is optional if it exists the value is "Form"
     //              => requestedSchema is required.
     // For a URL:   => mode is required and is Url
     //              => url is required.
-    ElicitParams(bool addMode, std::string message, RequestSchema schema)
+    ElicitRequestParams(bool addMode, std::string message, RequestSchema schema)
         : mode{addMode ? ElicitMode::Form : OptElicitMode{}}
         , message{std:: move(message)}
         , requestedSchema{std::move(schema)}
         , url{}
     {}
-    ElicitParams(std::string message, RequestSchema schema)
-        : ElicitParams(false, std::move(message), std::move(schema))
+    ElicitRequestParams(std::string message, RequestSchema schema)
+        : ElicitRequestParams(false, std::move(message), std::move(schema))
     {}
-    ElicitParams(std::string message, std::string url)
+    ElicitRequestParams(std::string message, std::string url)
         : mode{ElicitMode::Url}
         , message{std::move(message)}
         , requestedSchema{}
@@ -43,10 +48,20 @@ struct ElicitParams
     OptRequestSchema            requestedSchema;
     OptString                   url;
 };
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#createmessagerequest
-struct CreateMessageParams  {};
+
+// ---------------------------------------------------------------------------------------------------------
+// =========================================================================================================
+// ---------------------------------------------------------------------------------------------------------
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#createmessagerequestparams
+struct CreateMessageRequestParams
+{};
+
+// ---------------------------------------------------------------------------------------------------------
+// =========================================================================================================
+// ---------------------------------------------------------------------------------------------------------
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#listrootsrequest
-struct ListRootsParams      {};
+struct ListRootsRequestParams
+{};
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#inputrequests
 template<typename Param>
@@ -76,6 +91,14 @@ struct InputRequiredResult
 
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Data::InputRequiredResult,             _meta, resultType, inputRequests, requestState);
 ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Data::InputRequest,                    method, params);
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ElicitParams,                                mode, message, requestedSchema, url);
+// ==============
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ElicitRequestParams,             mode, message, requestedSchema, url);
+// ==============
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CreateMessageRequestParams);
+
+// ==============
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ListRootsRequestParams);
+// ==============
+
 
 #endif

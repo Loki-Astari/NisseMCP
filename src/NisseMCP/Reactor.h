@@ -80,9 +80,9 @@ class ActionTransport
         requires
               (Action::inputRequestValid) &&
               (
-                   std::is_same_v<Param, Data::ElicitParams>
-                || std::is_same_v<Param, Data::CreateMessageParams>
-                || std::is_same_v<Param, Data::ListRootsParams>
+                   std::is_same_v<Param, Data::ElicitRequestParams>
+                || std::is_same_v<Param, Data::CreateMessageRequestParams>
+                || std::is_same_v<Param, Data::ListRootsRequestParams>
               )
         {
             if (replied) {
@@ -95,13 +95,13 @@ class ActionTransport
             }
             using namespace std::string_literals;
             std::string method;
-            if constexpr (std::is_same_v<Param, Data::ElicitParams>) {
+            if constexpr (std::is_same_v<Param, Data::ElicitRequestParams>) {
                 method = "elicitation/create"s;
             }
-            if constexpr (std::is_same_v<Param, Data::CreateMessageParams>) {
+            if constexpr (std::is_same_v<Param, Data::CreateMessageRequestParams>) {
                 method = "sampling/createMessage"s;
             }
-            if constexpr (std::is_same_v<Param, Data::ListRootsParams>) {
+            if constexpr (std::is_same_v<Param, Data::ListRootsRequestParams>) {
                 method = "roots/list"s;
             }
 

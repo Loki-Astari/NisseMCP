@@ -50,9 +50,9 @@ class ResourceActionTransport
         void sendResponse()                                                             {sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{});}
 
         template<typename Param>
-        requires std::is_same_v<Param, Data::ElicitParams>
-              || std::is_same_v<Param, Data::CreateMessageParams>
-              || std::is_same_v<Param, Data::ListRootsParams>
+        requires std::is_same_v<Param, Data::ElicitRequestParams>
+              || std::is_same_v<Param, Data::CreateMessageRequestParams>
+              || std::is_same_v<Param, Data::ListRootsRequestParams>
         void sendInputRequest(std::string name, Param param)
         {
             transport.sendInputRequest(responseMeta, {}, std::move(name), std::move(param));
