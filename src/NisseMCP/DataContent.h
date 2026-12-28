@@ -100,10 +100,28 @@ struct InputResponseRequestSerialize: public ThorsAnvil::Serialize::SerializeVar
     public:
         static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, InputResponseRequest& object)
         {
-            ThorsAnvil::Serialize::DeSerializationForBlock<ThorsAnvil::Serialize::TraitType::Map, ElicitResult>     block{parent, parser};
+            std::streampos                     pos    = parser.tellg();
+            ThorsAnvil::Serialize::ParserToken token1 = parser.getToken();
+            ThorsAnvil::Serialize::ParserToken token2 = parser.getToken();
+            std::string_view                   key    = parser.getKey();
 
-            object.emplace<ElicitResult>(ElicitResult{});
-            block.scanObject(std::get<ElicitResult>(object));
+            parser.pushBackToken(token2);
+            parser.pushBackToken(token1);
+            parser.seekg(pos);
+
+            if (token1 != ThorsAnvil::Serialize::ParserToken::MapStart || token2 != ThorsAnvil::Serialize::ParserToken::Key) {
+                throw std::runtime_error("Not MAP: Can't detect what the underlying object is");
+            }
+
+            if (key == "action") {
+                readCustomObject<ElicitResult>(parent, parser, object);
+            }
+            else if (key == "model" || key == "stopReason" || key == "role" || key == "_meta") {
+                readCustomObject<CreateMessageResult>(parent, parser, object);
+            }
+            else {
+                throw std::runtime_error("Unknown Field: Can't detect what the underlying object is");
+            }
         }
 };
 

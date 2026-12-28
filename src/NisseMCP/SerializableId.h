@@ -38,7 +38,7 @@ using OptSerializableId             = std::optional<SerializableId>;
 class IdSerializer: public ThorsAnvil::Serialize::SerializeVariant<SerializableId>
 {
     public:
-        static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& parser, SerializableId& object)
+        static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, SerializableId& object)
         {
             auto token = parser.getToken();
             if (token != ThorsAnvil::Serialize::ParserToken::Value) {
@@ -46,8 +46,8 @@ class IdSerializer: public ThorsAnvil::Serialize::SerializeVariant<SerializableI
             }
             switch (parser.peekType())
             {
-                case ThorsAnvil::Serialize::ValueType::Number:  {long value;        parser.getValue(value);object = value;break;}
-                case ThorsAnvil::Serialize::ValueType::String:  {std::string value; parser.getValue(value);object = value;break;}
+                case ThorsAnvil::Serialize::ValueType::Number:  readCustomValue<long>(parent, parser, object);          break;
+                case ThorsAnvil::Serialize::ValueType::String:  readCustomValue<std::string>(parent, parser, object);   break;
                 default:
                     ThorsLogAndThrowDebug(std::runtime_error, "ThorsAnvil::Nisse::MCP::IdSerializer", "readCustom", "Expected integer or string for id");
             }
