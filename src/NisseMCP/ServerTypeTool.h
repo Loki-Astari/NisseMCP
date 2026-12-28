@@ -83,4 +83,9 @@ class Tool: public Data::Tool
         bool validateDateTime(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
 };
 }
+
+#if defined(NISSEMCP_HEADER_ONLY) && NISSEMCP_HEADER_ONLY == 1
+#include "ServerTypeTool.source"
+#endif
+
 #endif

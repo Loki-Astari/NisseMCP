@@ -2,6 +2,7 @@
 
 using namespace ThorsAnvil::Nisse::MCP;
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Reactor::Reactor(Transport& transport)
     : transport{transport}
     , running{false}
@@ -22,6 +23,7 @@ class Active
         }
 };
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Reactor::run()
 {
     Active                      active{running};

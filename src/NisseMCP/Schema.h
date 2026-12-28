@@ -82,4 +82,8 @@ class Schema
 
 }
 
+#if defined(NISSEMCP_HEADER_ONLY) && NISSEMCP_HEADER_ONLY == 1
+#include "Schema.source"
+#endif
+
 #endif

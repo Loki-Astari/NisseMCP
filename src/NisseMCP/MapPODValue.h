@@ -36,4 +36,8 @@ using OptMapPODValue = std::optional<MapPODValue>;
 
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::MapPODValue, ThorsAnvil::Nisse::MCP::Data::MapPODValueSerializer);
 
+#if defined(NISSEMCP_HEADER_ONLY) && NISSEMCP_HEADER_ONLY == 1
+#include "MapPODValue.source"
+#endif
+
 #endif

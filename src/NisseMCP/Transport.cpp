@@ -6,6 +6,7 @@ ThorsAnvil::Serialize::PrinterConfig        Transport::outputConfig{ThorsAnvil::
 ThorsAnvil::Serialize::ParserConfig         Transport::inputConfig{ThorsAnvil::Serialize::ParserConfig{ThorsAnvil::Serialize::ParseType::Strict}.setValidateNoTrailingData()};
 std::atomic<long>                           Transport::count{0};
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool Transport::isValidRequest(JsonRPCInput const& request)
 {
     if (request.jsonrpc != "2.0") {
@@ -35,6 +36,7 @@ bool Transport::isValidRequest(JsonRPCInput const& request)
     return true;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool Transport::getRequestOrNotification(JsonRPCInput& jsonRPCrequest)
 {
     std::string    line;

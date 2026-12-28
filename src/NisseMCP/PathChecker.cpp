@@ -2,6 +2,7 @@
 
 using namespace ThorsAnvil::Nisse::MCP;
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 PathChecker::PathChecker(std::string_view uriIn)
 {
     auto find = uriIn.find_first_of("?&#");
@@ -35,11 +36,13 @@ PathChecker::PathChecker(std::string_view uriIn)
     }
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool PathChecker::isTemplate() const
 {
     return prefix.size() > 1;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool PathChecker::match(std::string_view uri, MapString& valueMap) const
 {
     if (!isTemplate()) {

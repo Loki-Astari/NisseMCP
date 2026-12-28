@@ -3,11 +3,13 @@
 
 using namespace ThorsAnvil::Nisse::MCP::Data;
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 PODValue::PODValue()
     : type{PODType::Null}
     , value{nullptr}
 {}
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 PODValue::PODValue(PODValue&& c) noexcept
     : type{PODType::Null}
     , value{nullptr}
@@ -15,12 +17,14 @@ PODValue::PODValue(PODValue&& c) noexcept
     swap(c);
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 PODValue& PODValue::operator=(PODValue v) noexcept
 {
     swap(v);
     return *this;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void PODValue::swap(PODValue& other) noexcept
 {
     using std::swap;
@@ -28,6 +32,7 @@ void PODValue::swap(PODValue& other) noexcept
     swap(value, other.value);
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 PODValue PODValue::scanJSON(std::string_view json)
 {
     PODValue result;
@@ -35,6 +40,7 @@ PODValue PODValue::scanJSON(std::string_view json)
     return result;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void PODValueSerializer::readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, PODValue& object)
 {
     auto token = parser.getToken();

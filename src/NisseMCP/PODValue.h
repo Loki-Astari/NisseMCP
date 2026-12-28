@@ -151,4 +151,8 @@ struct /**/ std::formatter<ThorsAnvil::Nisse::MCP::Data::PODValue, char>
     }
 };
 
+#if defined(NISSEMCP_HEADER_ONLY) && NISSEMCP_HEADER_ONLY == 1
+#include "PODValue.source"
+#endif
+
 #endif

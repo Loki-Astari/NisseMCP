@@ -28,6 +28,7 @@ std::optional<R> Server::buildCapability(std::vector<T1*> const& resources, std:
     return buildCapability<R>(templateResources, updateNotify);
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 Server::Server(ServerConfig&& inArgs, Transport& transport)
     : Reactor{transport}
     , args{std::move(inArgs)}
@@ -84,6 +85,7 @@ Server::Server(ServerConfig&& inArgs, Transport& transport)
 
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::discoverRequest(Data::RequestParams&& /*param*/, ActionTransport<Action::DiscoverRequest>& transport)
 {
     Data::DiscoverResultOut    result
@@ -114,22 +116,32 @@ void Server::discoverRequest(Data::RequestParams&& /*param*/, ActionTransport<Ac
     };
     transport.sendResponse(result);
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::promptList(Data::PaginatedRequestParams&& param, ActionTransport<Action::PromptList>& transport)
 {
     transport.sendResponse(getList<Action::PromptList, ServerType::Prompt>(param, prompts));
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::toolList(Data::PaginatedRequestParams&& param, ActionTransport<Action::ToolList>& transport)
 {
     transport.sendResponse(getList<Action::ToolList, ServerType::Tool>(param, tools));
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::resourceList(Data::PaginatedRequestParams&& param, ActionTransport<Action::ResourceList>& transport)
 {
     transport.sendResponse(getList<Action::ResourceList, ServerType::Resource>(param, resources));
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::resourceTemplateList(Data::PaginatedRequestParams&& param, ActionTransport<Action::ResourceTemplatesList>& transport)
 {
     transport.sendResponse(getList<Action::ResourceTemplatesList, ServerType::Resource>(param, resTemplates));
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::promptGet(Data::GetPromptRequestParams&& param, ActionTransport<Action::PromptGet>& transport)
 {
     auto find = std::find_if(std::begin(prompts), std::end(prompts), [&](ServerType::Prompt const* prompt){return prompt->name == param.name;});
@@ -140,6 +152,8 @@ void Server::promptGet(Data::GetPromptRequestParams&& param, ActionTransport<Act
     ServerType::PromptActionTransport   promptGetTransport(meta, transport);
     prompt.execute(promptGetTransport, param.arguments.value_or(Data::ArgumentValues{}));
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTransport<Action::ResourceRead>& transport)
 {
     // TODO: Add session info to values.
@@ -158,6 +172,8 @@ void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTranspor
     ServerType::ResourceActionTransport     resourceTransport{meta, transport};
     resource.getResource(resourceTransport, values);
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Action::ToolCall>& transport)
 {
     auto find = std::find_if(std::begin(tools), std::end(tools), [&param](auto const& tool){return param.name == tool->name;});
@@ -181,6 +197,8 @@ void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Actio
     catch (std::exception const& e) {toolTransport.isError(true);toolTransport.sendResponse(Data::TextContent{.text = std::format("Tool Exception: {}", e.what())});}
     catch (...)                     {toolTransport.isError(true);toolTransport.sendResponse(Data::TextContent{.text = "Tool Exception: Unknown"});}
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport)
 {
     ServerType::CompletionActionTransport   completionTransport{meta, transport};
@@ -207,6 +225,8 @@ void Server::completionCompletePrompt(Data::PromptReference const& promptRef, Da
         transport.sendError(ErrorOut{-32603, "Internal Error", LogInfoInternal{"me", promptRef.name}});
     }
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::completionCompleteRefTemp(Data::ResourceTemplateReference const& resTempRef, Data::CompleteRequestParams& param, ActionTransport<Action::CompletionComplete>& transport)
 {
     using namespace std::string_view_literals;
@@ -238,6 +258,7 @@ void Server::completionCompleteRefTemp(Data::ResourceTemplateReference const& re
     }
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::addPrompt(ServerType::Prompt& prompt)
 {
     prompts.emplace_back(&prompt);
@@ -249,6 +270,7 @@ void Server::addPrompt(ServerType::Prompt& prompt)
     }
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::addTool(ServerType::Tool& tool)
 {
     tools.emplace_back(&tool);
@@ -257,6 +279,7 @@ void Server::addTool(ServerType::Tool& tool)
     }
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::addResource(ServerType::Resource& resource)
 {
     std::vector<ServerType::Resource*>& dst = !resource.isTemplate() ? resources : resTemplates;
@@ -270,6 +293,7 @@ void Server::addResource(ServerType::Resource& resource)
     }
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateType(ServerToolTransport& toolTransport, std::string const& argumentName, Data::PODValue const& argumentValue, Data::Property const& property) const
 {
     Data::PODType   argumentType  = argumentValue.getType();
@@ -315,16 +339,20 @@ bool ServerType::Tool::validateType(ServerToolTransport& toolTransport, std::str
     }
     return true;
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateNull(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, Data::Property const& /*property*/) const
 {
     return true;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateBool(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, bool const& /*value*/, Data::Property const& /*property*/) const
 {
     return true;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateString(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value, Data::Property const& property) const
 {
     if (property.enumValue.has_value()) {
@@ -372,6 +400,7 @@ bool ServerType::Tool::validateString(ServerToolTransport& toolTransport, std::s
 #endif
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateURI(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, std::string const& /*value*/) const
 {
 #if 0
@@ -386,19 +415,26 @@ bool ServerType::Tool::validateURI(ServerToolTransport& /*toolTransport*/, std::
 #endif
     return true;
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateEMail(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, std::string const& /*value*/) const
 {
     return true;
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateDate(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, std::string const& /*value*/) const
 {
     return true;
 }
+
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateDateTime(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, std::string const& /*value*/) const
 {
     return true;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateInteger(ServerToolTransport& toolTransport, std::string const& argumentName, long const& value, Data::Property const& property) const
 {
     bool ok = true;
@@ -419,6 +455,7 @@ bool ServerType::Tool::validateInteger(ServerToolTransport& toolTransport, std::
     return ok;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateNumber(ServerToolTransport& toolTransport, std::string const& argumentName, double const& value, Data::Property const& property) const
 {
     bool ok = true;
@@ -439,12 +476,14 @@ bool ServerType::Tool::validateNumber(ServerToolTransport& toolTransport, std::s
     return ok;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateObject(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, JSONObject const& /*value*/, Data::Property const& /*property*/) const
 {
     // TODO
     return true;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateArray(ServerToolTransport& /*toolTransport*/, std::string const& /*argumentName*/, JSONObject const& /*value*/, Data::Property const& /*property*/) const
 {
 #if 0
@@ -454,6 +493,7 @@ bool ServerType::Tool::validateArray(ServerToolTransport& /*toolTransport*/, std
     return true;
 }
 
+NISSEMCP_HEADER_ONLY_INCLUDE
 bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Data::MapPODValue& values) const
 {
     bool ok = true;

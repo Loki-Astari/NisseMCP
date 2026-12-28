@@ -62,4 +62,8 @@ class ThorGet
 
 }
 
+#if defined(NISSEMCP_HEADER_ONLY) && NISSEMCP_HEADER_ONLY == 1
+#include "ThorGet.source"
+#endif
+
 #endif

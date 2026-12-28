@@ -60,4 +60,9 @@ class Prompt: public Data::Prompt
         virtual void complete(Data::PromptReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport&) {}
 };
 }
+
+#if defined(NISSEMCP_HEADER_ONLY) && NISSEMCP_HEADER_ONLY == 1
+#include "ServerTypePrompt.source"
+#endif
+
 #endif
