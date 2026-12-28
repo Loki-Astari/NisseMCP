@@ -7,6 +7,10 @@
 
 #include "ThorSerialize/Traits.h"
 
+#include <string>
+#include <variant>
+#include <optional>
+
 namespace ThorsAnvil::Nisse::MCP::Data
 {
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#promptreference
@@ -70,7 +74,7 @@ struct CompletionOut
 // Used for output by the server. (Pass output by reference so we don't copy it)
 struct CompleteResultOut
 {
-    OptResultMetaObject     _meta;
+    OptCRefResultMetaObject _meta;
     ResultType              resultType      = ResultType::complete;
     CompletionOut           completion;
     // TODO [key: string]: unknown;

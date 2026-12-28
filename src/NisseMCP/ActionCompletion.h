@@ -12,6 +12,7 @@ namespace ThorsAnvil::Nisse::MCP::Action
 struct CompletionComplete
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{false};
     using Request           = Data::CompleteRequestParams;
     using Response          = Data::CompleteResultOut;
     using ClientResponse    = Data::CompleteResultIn;

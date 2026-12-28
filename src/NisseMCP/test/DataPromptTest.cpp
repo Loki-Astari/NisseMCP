@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 #include "DataCommon.h"
+#include "DataContent.h"   // nvim-auto-include
 #include "DataPrompt.h"
+#include "MapPODValue.h"   // nvim-auto-include
 #include "ThorSerialize/JsonThor.h"
 #include "ThorSerialize/PrinterConfig.h"
 #include <sstream>
@@ -124,21 +126,39 @@ TEST(DataPrompTest, PromptGetRequest)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::GetPromptRequestParams{
                                         ._meta = buildRequestMeta(),
-                                        .inputResponses = {{{"in1", "val1"}}},
+                                        .inputResponses = Data::InputResponses
+                                        {
+                                            {"form", Data::ElicitResult
+                                                     {
+                                                        .action = Data::ElicitResultAction::Accept,
+                                                        .content = Data::MapPODValue
+                                                                   {
+                                                                        {"test", "A value"}
+                                                                   }
+                                                     }
+                                            }
+                                        },
+                                        // {{{"in1", "val1"}}},
                                         .requestState = "State1",
                                         .name = "prompt1",
                                         .arguments = {{{"arg1", "argVal1"}, {"arg2", "argVal2"}}}
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";
-    EXPECT_EQ(R"({"_meta":{"progressToken":101,"io.modelcontextprotocol/protocolVersion":"2024-11-05","io.modelcontextprotocol/clientInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2"],"theme":"dark"}],"name":"client1","title":"The main client","version":"1.2.3.4","description":"A client","websiteUrl":"A web"},"io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/logLevel":"critical"},"inputResponses":{"in1":"val1"},"requestState":"State1","name":"prompt1","arguments":{"arg1":"argVal1","arg2":"argVal2"}})", output.str());
+    EXPECT_EQ(R"({"_meta":{"progressToken":101,"io.modelcontextprotocol/protocolVersion":"2024-11-05","io.modelcontextprotocol/clientInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2"],"theme":"dark"}],"name":"client1","title":"The main client","version":"1.2.3.4","description":"A client","websiteUrl":"A web"},"io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/logLevel":"critical"},"inputResponses":{"form":{"action":"accept","content":{"test":"A value"}}},"requestState":"State1","name":"prompt1","arguments":{"arg1":"argVal1","arg2":"argVal2"}})", output.str());
 
     Data::GetPromptRequestParams    result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
     EXPECT_EQ(Version::v2024_11_05, result._meta.protocolVersion);
     ASSERT_TRUE(result.inputResponses.has_value());
-    EXPECT_EQ("val1", result.inputResponses.value()["in1"]);
+    Data::InputResponses&       response = result.inputResponses.value();
+    ASSERT_NE(response.end(), result.inputResponses.value().find("form"));
+    Data::InputResponseRequest& resp = result.inputResponses.value()["form"];
+    Data::ElicitResult& form = std::get<Data::ElicitResult>(resp);
+    EXPECT_EQ(Data::ElicitResultAction::Accept, form.action);
+    //ASSERT_NE(form.content.end(), form.content.find("test"));
+    EXPECT_EQ("A value", form.content.value()["test"]);
     ASSERT_TRUE(result.requestState.has_value());
     EXPECT_EQ("State1", result.requestState.value());
     EXPECT_EQ("prompt1", result.name);

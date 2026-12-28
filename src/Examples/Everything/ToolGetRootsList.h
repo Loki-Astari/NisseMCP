@@ -8,9 +8,10 @@ namespace MCP = ThorsAnvil::Nisse::MCP;
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/get-roots-list.ts
 class ToolGetRootsList: public MCP::ServerType::Tool
 {
+    bool handleRootList(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::ListRootResultRoots const& roots);
     public:
         ToolGetRootsList();
-        virtual void call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values) override;
+        virtual void call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values, MCP::Data::InputResponses const& input) override;
 };
 
 #endif

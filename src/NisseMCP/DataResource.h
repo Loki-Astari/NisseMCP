@@ -3,13 +3,14 @@
 
 #include "NisseMCPConfig.h"
 #include "DataCommon.h"
+#include "DataContent.h"
 #include "RangeLink.h"
 
 #include "ThorSerialize/Traits.h"
 
 #include <string>
 #include <vector>
-#include <functional>
+#include <type_traits>
 
 namespace ThorsAnvil::Nisse::MCP::Data
 {
@@ -105,7 +106,7 @@ struct ListResourceTemplatesResultOut
     OptString                   nextCursor;
     CacheScope                  cacheScope      = CacheScope::Public;
     long                        ttlMs           = 60'000;
-    OptResultMetaObject         _meta;
+    OptCRefResultMetaObject     _meta;
     // TODO [key: string]: unknown;
 };
 struct ListResourceTemplatesResultIn

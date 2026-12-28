@@ -5,6 +5,10 @@
 #include "Common.h"
 
 #include <string>
+#include <string_view>
+#include <algorithm>
+#include <iterator>
+#include <utility>
 
 namespace ThorsAnvil::Nisse::MCP
 {

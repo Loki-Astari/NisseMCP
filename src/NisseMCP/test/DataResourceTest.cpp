@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include "DataCommon.h"
 #include "DataResource.h"
+#include "MapPODValue.h"   // nvim-auto-include
 #include "ThorSerialize/JsonThor.h"
 #include "ThorSerialize/PrinterConfig.h"
 #include <sstream>
@@ -101,20 +102,39 @@ TEST(DataResourceTest, ReadResourceRequest)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ReadResourceRequestParams{
                                         ._meta = buildRequestMeta(),
-                                        .inputResponses = {{{"in1", "val1"}}},
+                                        .inputResponses = Data::InputResponses
+                                        {
+                                            {"form", Data::ElicitResult
+                                                     {
+                                                        .action = Data::ElicitResultAction::Accept,
+                                                        .content = Data::MapPODValue
+                                                                   {
+                                                                        {"test", "A value"}
+                                                                   }
+                                                     }
+                                            }
+                                        },
+                                        // {{{"in1", "val1"}}},
                                         .requestState = "State1",
                                         .uri = "file://resource1"
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";
-    EXPECT_EQ(R"({"_meta":{"progressToken":101,"io.modelcontextprotocol/protocolVersion":"2024-11-05","io.modelcontextprotocol/clientInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2"],"theme":"dark"}],"name":"client1","title":"The main client","version":"1.2.3.4","description":"A client","websiteUrl":"A web"},"io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/logLevel":"critical"},"inputResponses":{"in1":"val1"},"requestState":"State1","uri":"file://resource1"})", output.str());
+    EXPECT_EQ(R"({"_meta":{"progressToken":101,"io.modelcontextprotocol/protocolVersion":"2024-11-05","io.modelcontextprotocol/clientInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2"],"theme":"dark"}],"name":"client1","title":"The main client","version":"1.2.3.4","description":"A client","websiteUrl":"A web"},"io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/logLevel":"critical"},"inputResponses":{"form":{"action":"accept","content":{"test":"A value"}}},"requestState":"State1","uri":"file://resource1"})", output.str());
 
     Data::ReadResourceRequestParams result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
     EXPECT_EQ(Version::v2024_11_05, result._meta.protocolVersion);
     ASSERT_TRUE(result.inputResponses.has_value());
-    EXPECT_EQ("val1", result.inputResponses.value()["in1"]);
+    Data::InputResponses&   input = result.inputResponses.value();
+    ASSERT_NE(input.end(), input.find("form"));
+    Data::InputResponseRequest& request = input["form"];
+    Data::ElicitResult& form = std::get<Data::ElicitResult>(request);
+    EXPECT_EQ(Data::ElicitResultAction::Accept, form.action);
+    Data::MapPODValue& content = form.content.value();
+    ASSERT_NE(content.end(), content.find("test"));
+    ASSERT_EQ("A value", content["test"]);
     ASSERT_TRUE(result.requestState.has_value());
     EXPECT_EQ("State1", result.requestState.value());
     EXPECT_EQ("file://resource1", result.uri);
@@ -234,6 +254,10 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
     templateHolder.emplace_back(templates[0]);
     templateHolder.emplace_back(templates[1]);
 
+    Data::ResultMetaObject    meta = {
+                                          .serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"}
+                                     };
+
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ListResourceTemplatesResultOut{
                                         .resourceTemplates = templateHolder,
@@ -241,9 +265,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
                                         .nextCursor = "Next1",
                                         .cacheScope = Data::CacheScope::Private,
                                         .ttlMs = 30000,
-                                        ._meta = {{
-                                            .serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"}
-                                        }},
+                                        ._meta = meta,
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
     //std::cerr << ">" << output.str() << "<\n";

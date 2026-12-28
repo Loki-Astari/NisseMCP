@@ -3,11 +3,16 @@
 
 #include "NisseMCPConfig.h"
 #include "Transport.h"
+#include "DataInput.h"
+#include "SerializableId.h"
 
+#include <string>
 #include <string_view>
 #include <chrono>
 #include <functional>
 #include <exception>
+#include <utility>
+#include <type_traits>
 
 namespace ThorsAnvil::Nisse::MCP
 {
@@ -49,10 +54,11 @@ class ActionTransport
                 return;
             }
             using namespace std::string_view_literals;
-            if (checkValue("error"sv)) {
-                transport.sendError(id.value(), error, className, method, message);
-                replied = true;
+            if (!checkValue("error"sv)) {
+                return;
             }
+            transport.sendError(id.value(), error, className, method, message);
+            replied = true;
         }
         template<typename Response>
         void sendResponse(Response const& response)
@@ -62,10 +68,47 @@ class ActionTransport
                 return;
             }
             using namespace std::string_view_literals;
-            if (checkValue("response"sv)) {
-                transport.sendResponse(id.value(), response);
-                replied = true;
+            if (!checkValue("response"sv)) {
+                return;
             }
+            transport.sendResponse(id.value(), response);
+            replied = true;
+        }
+
+        template<typename Param>
+        void sendInputRequest(Data::OptCRefResultMetaObject meta, OptString requestState, std::string name, Param params)
+        requires
+              (Action::inputRequestValid) &&
+              (
+                   std::is_same_v<Param, Data::ElicitRequestParams>
+                || std::is_same_v<Param, Data::CreateMessageRequestParams>
+                || std::is_same_v<Param, Data::ListRootsRequestParams>
+              )
+        {
+            if (replied) {
+                ThorsLogError("ThorsAnvil::Nisse::MCP::ActionTransport", "sendInputRequest", "Reply has already been sent to client");
+                return;
+            }
+                using namespace std::string_view_literals;
+            if (!checkValue("InputRequest"sv)) {
+                return;
+            }
+
+            transport.sendResponse(id.value(), Data::InputRequiredResult
+            {
+                ._meta = meta,
+                .resultType = Data::ResultType::input_required,
+                .inputRequests =
+                {
+                    {std::move(name), typename Param::Request
+                        {
+                            .params = std::move(params)
+                        }
+                    }
+                },
+                .requestState = std::move(requestState)
+            });
+            replied = true;
         }
     private:
         bool checkValue(std::string_view action)

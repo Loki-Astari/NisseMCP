@@ -6,6 +6,11 @@
 #include "Reactor.h"
 
 #include <string>
+#include <sstream>
+#include <initializer_list>
+#include <ranges>
+#include <utility>
+#include <type_traits>
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {
@@ -45,13 +50,22 @@ class ServerToolTransport
 
             transport.sendResponse(Data::CallToolStructuredResultOut<T>{responseMeta, responseResultType, std::initializer_list<Data::ContentBlock>{Data::TextContent{.text = std::move(content).str()}}, data, responseIsError});
         }
+
+        template<typename Param>
+        requires std::is_same_v<Param, Data::ElicitRequestParams>
+              || std::is_same_v<Param, Data::CreateMessageRequestParams>
+              || std::is_same_v<Param, Data::ListRootsRequestParams>
+        void sendInputRequest(std::string name, Param param)
+        {
+            transport.sendInputRequest(responseMeta, {}, std::move(name), std::move(param));
+        }
 };
 class Tool: public Data::Tool
 {
-        static const Data::MapJSONObject    defaultArguments;
+        static const MapJSONObject    defaultArguments;
     public:
         virtual ~Tool()     {}
-        virtual void call(ServerToolTransport& toolTransport, Data::MapPODValue const& values) = 0;
+        virtual void call(ServerToolTransport& toolTransport, Data::MapPODValue const& values, Data::InputResponses const& input) = 0;
         bool validateArguments(ServerToolTransport& toolTransport, Data::MapPODValue& values) const;
     private:
         bool validateType(ServerToolTransport& toolTransport, std::string const& argumentName, Data::PODValue const& argumentValue, Data::Property const& property) const;
@@ -60,10 +74,13 @@ class Tool: public Data::Tool
         bool validateString(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value, Data::Property const& property) const;
         bool validateInteger(ServerToolTransport& toolTransport, std::string const& argumentName, long const& value, Data::Property const& property) const;
         bool validateNumber(ServerToolTransport& toolTransport, std::string const& argumentName, double const& value, Data::Property const& property) const;
-        bool validateObject(ServerToolTransport& toolTransport, std::string const& argumentName, Data::JSONObject const& value, Data::Property const& property) const;
-        bool validateArray(ServerToolTransport& toolTransport, std::string const& argumentName, Data::JSONObject const& value, Data::Property const& property) const;
+        bool validateObject(ServerToolTransport& toolTransport, std::string const& argumentName, JSONObject const& value, Data::Property const& property) const;
+        bool validateArray(ServerToolTransport& toolTransport, std::string const& argumentName, JSONObject const& value, Data::Property const& property) const;
 
         bool validateURI(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
+        bool validateEMail(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
+        bool validateDate(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
+        bool validateDateTime(ServerToolTransport& toolTransport, std::string const& argumentName, std::string const& value) const;
 };
 }
 #endif

@@ -1,0 +1,173 @@
+#include "ToolTriggerElicitRequest.h"
+#include "NisseMCP/DataCommon.h"   // nvim-auto-include
+#include "NisseMCP/DataContent.h"   // nvim-auto-include
+#include "NisseMCP/DataInput.h"
+#include "ServerIcons.h"
+
+#include "NisseMCP/MapPODValue.h"   // nvim-auto-include
+#include "NisseMCP/PODValue.h"   // nvim-auto-include
+#include "ThorSerialize/JsonThor.h"   // nvim-auto-include
+
+#include <string>
+
+namespace MCP = ThorsAnvil::Nisse::MCP;
+using namespace std::string_literals;
+
+// Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/tools/trigger-elicitation-request.ts
+ToolTriggerElicitationRequest::ToolTriggerElicitationRequest()
+    : schema(buildSchema())
+{
+    name = "trigger-elicitation-request";
+    title = "Trigger Elicitation Request Tool";
+    description = "Trigger a Request from the Server for User Elicitation";
+    inputSchema = MCP::Schema{};
+    icons = toolIcons;
+    annotations =
+    {
+        .readOnlyHint       = false,
+        .destructiveHint    = false,
+        .idempotentHint     = false,
+        .openWorldHint      = false,
+    };
+}
+
+MCP::Schema ToolTriggerElicitationRequest::buildSchema()
+{
+    return MCP::Schema("")
+                .addProperty(MCP::Zod{"name", MCP::Data::PODType::String}
+                                .title("String")
+                                .description("Your full, legal name")
+                                .isRequired())
+                .addProperty(MCP::Zod{"check", MCP::Data::PODType::Boolean}
+                                .title("Boolean")
+                                .description("Agree to the terms and conditions"))
+                .addProperty(MCP::Zod{"firstLine", MCP::Data::PODType::String}
+                                .title("String with default")
+                                .description("Favorite first line of a story")
+                                .defaultValue("It was a dark and stormy night."))
+                .addProperty(MCP::Zod{"email", MCP::Data::PODType::String}
+                                .title("String with email format")
+                                .description("Your email address (will be verified, and never shared with anyone else)")
+                                .format(MCP::Data::StringFormat::EMail))
+                .addProperty(MCP::Zod{"homepage", MCP::Data::PODType::String}
+                                .format(MCP::Data::StringFormat::Uri)
+                                .title("String with uri format")
+                                .description("Portfolio / personal website"))
+                .addProperty(MCP::Zod{"birthdate", MCP::Data::PODType::String}
+                                .title("String with date format")
+                                .format(MCP::Data::StringFormat::Date)
+                                .description("Your date of birth"))
+                .addProperty(MCP::Zod{"integer", MCP::Data::PODType::Integer}
+                                .title("Integer")
+                                .description("Your favorite integer (do not give us your phone number, pin, or other sensitive info)")
+                                .minimum(1)
+                                .maximum(100)
+                                .defaultValue(42L))
+                .addProperty(MCP::Zod{"number", MCP::Data::PODType::Number}
+                                .title("Number in range 1-1000")
+                                .description("Favorite number (there are no wrong answers)")
+                                .minimum(0)
+                                .maximum(1000)
+                                .defaultValue(3.14))
+                .addProperty(MCP::Zod{"untitledSingleSelectEnum", MCP::Data::PODType::String}
+                                .title("Untitled Single Select Enum")
+                                .description("Choose your favorite friend")
+                                .enumValue({"Monica", "Rachel", "Joey", "Chandler", "Ross", "Phoebe"})
+                                .defaultValue("Monica"))
+                .addProperty(MCP::Zod{"untitledMultipleSelectEnum", MCP::Data::PODType::Array}
+                                .title("Untitled Multiple Select Enum")
+                                .description("Choose your favorite instruments")
+                                .minItems(1)
+                                .maxItems(3)
+                                .items(MCP::Data::PODType::String, MCP::Strings{"Guitar", "Piano", "Violin", "Drums", "Bass"})
+                                .defaultArray({"Guitar"}))
+                .addProperty(MCP::Zod{"titledSingleSelectEnum", MCP::Data::PODType::String}
+                                .title("Titled Single Select Enum")
+                                .description("Choose your favorite hero")
+                                .oneOf({{"hero-1", "Superman"}, {"hero-2", "Green Lantern"}, {"hero-3", "Wonder Woman"}})
+                                .defaultValue("hero-1"))
+                .addProperty(MCP::Zod{"titledMultipleSelectEnum", MCP::Data::PODType::Array}
+                                .title("Titled Multiple Select Enum")
+                                .description("Choose your favorite types of fish")
+                                .minItems(1)
+                                .maxItems(3)
+                                .items(MCP::Data::PODType::String, {}, MCP::Data::ValueOptions{{"fish-1", "Tuna"}, {"fish-2", "Salmon"}, {"fish-3", "Trout"}})
+                                .defaultArray({"fish-1"}))
+                .addProperty(MCP::Zod{"legacyTitledEnum", MCP::Data::PODType::String}
+                                .title("Legacy Titled Single Select Enum")
+                                .description("Choose your favorite type of pet")
+                                .enumValue({"pet-1", "pet-2", "pet-3", "pet-4", "pet-5"})
+                                .enumName({"Cats", "Dogs", "Birds", "Fish", "Reptiles"})
+                                .defaultValue("pet-1"));
+}
+
+std::vector<std::string> ToolTriggerElicitationRequest::summarize(MCP::Data::MapPODValue const& content)
+{
+    static std::vector<std::pair<std::string, std::string>> const summaryLabels
+    {
+        {"name", "Name"},
+        {"check", "Agreed to terms"},
+        {"firstLine", "Favorite first line"},
+        {"email", "Email"},
+        {"homepage", "Homepage"},
+        {"birthdate", "Birthdate"},
+        {"integer", "Favorite integer"},
+        {"number", "Favorite number"},
+        {"untitledSingleSelectEnum", "Favorite friend"},
+        {"untitledMultipleSelectEnum", "Favorite instruments"},
+        {"titledSingleSelectEnum", "Favorite hero"},
+        {"titledMultipleSelectEnum", "Favorite fish"},
+        {"legacyTitledEnum", "Favorite pet"},
+    };
+
+    std::vector<std::string> result;
+    for (auto const& item: summaryLabels) {
+        auto const& index = item.first;
+        auto const& name  = item.second;
+
+        auto find = content.find(index);
+        if (find == std::end(content)) {
+            continue;
+        }
+        result.emplace_back(std::format("- {}: {}", name, find->second));
+    }
+    return result;
+}
+
+bool ToolTriggerElicitationRequest::handleForm(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::ElicitResult const& form)
+{
+    std::vector<MCP::Data::ContentBlock>    content;
+    if (form.action == MCP::Data::ElicitResultAction::Accept) {
+
+        content.push_back(MCP::Data::TextContent{"✅ User provided the requested information!"s, {}, {}});
+
+        std::vector<std::string> lines = summarize(form.content.value_or({}));
+        std::stringstream  output;
+        output << "User inputs:\n";
+        for (auto const& line: lines) {
+            output << line << "\n";
+        }
+        content.push_back(MCP::Data::TextContent{output.str(), {}, {}});
+    }
+    else if (form.action == MCP::Data::ElicitResultAction::Decline) {
+        content.push_back(MCP::Data::TextContent{"❌ User declined to provide the requested information.", {}, {}});
+    }
+    else if (form.action == MCP::Data::ElicitResultAction::Cancel) {
+        content.push_back(MCP::Data::TextContent{"⚠️ User cancelled the elicitation dialog.", {}, {}});
+    }
+
+    std::stringstream json;
+    json << "\nRaw result: " << ThorsAnvil::Serialize::jsonExporter(form);
+
+    content.push_back(MCP::Data::TextContent{json.str(), {}, {}});
+
+    toolTransport.sendResponse(content);
+    return true;
+}
+
+void ToolTriggerElicitationRequest::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/, MCP::Data::InputResponses const& input)
+{
+    if (!input.get<MCP::Data::ElicitResult>("form", [&](MCP::Data::ElicitResult const& form){return handleForm(toolTransport, form);})) {
+        toolTransport.sendInputRequest("form", MCP::Data::ElicitRequestParams{"Please provide inputs for the following fields:", schema});
+    }
+}

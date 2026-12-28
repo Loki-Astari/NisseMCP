@@ -13,6 +13,7 @@ namespace ThorsAnvil::Nisse::MCP::Action
 struct PromptList
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{false};
     using Request           = Data::PaginatedRequestParams;
     using Response          = Data::ListPromptsResultOut;
     using ClientResponse    = Data::ListPromptsResultIn;
@@ -23,15 +24,17 @@ struct PromptList
 struct PromptGet
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{true};
     using Request           = Data::GetPromptRequestParams;
-    using Response          = Data::GetPromptResultOut;   // or InputRequiredResult
-    using ClientResponse    = Data::GetPromptResultIn;
+    using Response          = Data::GetPromptResultOut;     // Data::InputRequiredResult
+    using ClientResponse    = Data::GetPromptResultIn;      // Data::InputRequiredResult
 };
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#notifications%2Fprompts%2Flist_changed
 struct PromptListChangedNotification
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{false};
     using Request           = Data::NotificationParams;
     // Notification no response
 };

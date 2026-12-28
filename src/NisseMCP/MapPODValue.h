@@ -2,11 +2,8 @@
 #define THORSANVIL_NISSE_MCP_MAP_POD_VALUE_H
 
 #include "NisseMCPConfig.h"
-
 #include "PODValue.h"
 
-#include "ThorSerialize/Traits.h"
-#include "ThorSerialize/SerUtil.h"
 #include <ThorSerialize/CustomSerializer.h>
 
 #include <string>
@@ -25,6 +22,7 @@ class MapPODValue: private MapPODValueStorage
     private:
         static PODValue const  missedIndex;
     public:
+        using MapPODValueStorage::MapPODValueStorage;
         using MapPODValueStorage::insert_or_assign;
         using MapPODValueStorage::find;
         using MapPODValueStorage::begin;

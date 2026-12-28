@@ -8,12 +8,12 @@
 #include "PathChecker.h"
 #include "ServerTypeCompletion.h"
 
-#include <ostream>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <type_traits>
-#include <map>
+#include <initializer_list>
+#include <utility>
+#include <ranges>
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {
@@ -48,6 +48,15 @@ class ResourceActionTransport
         void sendResponse(Data::TextBlobResourceContentRange const& contentResource)    {sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{contentResource});}
         void sendResponse(Data::TextBlobResourceContent const& contentResource)         {sendResponse(std::initializer_list<Data::TextBlobResourceContent>{contentResource});}
         void sendResponse()                                                             {sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{});}
+
+        template<typename Param>
+        requires std::is_same_v<Param, Data::ElicitRequestParams>
+              || std::is_same_v<Param, Data::CreateMessageRequestParams>
+              || std::is_same_v<Param, Data::ListRootsRequestParams>
+        void sendInputRequest(std::string name, Param param)
+        {
+            transport.sendInputRequest(responseMeta, {}, std::move(name), std::move(param));
+        }
 };
 
 class Resource: public Data::Resource

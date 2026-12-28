@@ -13,6 +13,7 @@ namespace ThorsAnvil::Nisse::MCP::Action
 struct ToolList
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{false};
     using Request           = Data::PaginatedRequestParams;
     using Response          = Data::ListToolsResultOut;
     using ClientResponse    = Data::ListToolsResultIn;
@@ -22,12 +23,13 @@ struct ToolList
 struct ToolCall
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{true};
     using Request           = Data::CallToolRequestParams;
     // see: https://modelcontextprotocol.io/specification/2026-07-28/schema#calltoolresultresponse
     // Note: The void here will cause anything that tries to use it to fail to compile.
     //       This will be needed when we start defining the Client to get responses from the Tool-Call.
-    using Response          = Data::CallToolResultOut;  // or InputRequiredResult | CallToolResult;
-    using ClientResponse    = Data::CallToolResultIn;
+    using Response          = Data::CallToolResultOut;  // Data::InputRequiredResult
+    using ClientResponse    = Data::CallToolResultIn;   // Data::InputRequiredResult
 };
 
 }

@@ -2,18 +2,17 @@
 #define THORSANVIL_NISSE_MCP_SERVER_TYPE_PROMPT_H
 
 #include "NisseMCPConfig.h"
-#include "DataDiscovery.h"
 #include "DataCommon.h"
+#include "DataCompletion.h"
 #include "ActionPrompt.h"
-#include "DataResource.h"
-#include "DataTool.h"
-#include "ActionCompletion.h"
-#include "PathChecker.h"
 #include "Reactor.h"
 #include "ServerTypeCompletion.h"
 
 #include <string>
 #include <string_view>
+#include <initializer_list>
+#include <utility>
+#include <ranges>
 #include <type_traits>
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
@@ -43,6 +42,14 @@ class PromptActionTransport
         void sendResponse(Data::PromptMessage const& promptMessage) {sendResponse(std::initializer_list<Data::PromptMessage>{promptMessage});}
         void sendResponse()                                         {sendResponse(std::initializer_list<Data::PromptMessage>{});}
 
+        template<typename Param>
+        requires std::is_same_v<Param, Data::ElicitRequestParams>
+              || std::is_same_v<Param, Data::CreateMessageRequestParams>
+              || std::is_same_v<Param, Data::ListRootsRequestParams>
+        void sendInputRequest(std::string name, Param param)
+        {
+            transport.sendInputRequest(responseMeta, {}, std::move(name), std::move(param));
+        }
 };
 class Prompt: public Data::Prompt
 {

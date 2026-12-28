@@ -18,8 +18,6 @@ std::string_view const resourceTypeText = "Text"sv;
 std::string_view const resourceTypeBlob = "Blob"sv;
 
 // Based on: https://github.com/modelcontextprotocol/servers/blob/main/src/everything/prompts/resource.ts
-//   TODO: This Prompt is supposed to support completions.
-//         This is not implemented yet so need to comeback to finish that bit off.
 PromptResource::PromptResource()
 {
     name = "resource-prompt";

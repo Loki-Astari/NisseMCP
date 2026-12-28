@@ -3,7 +3,6 @@
 
 #include "NisseMCPConfig.h"
 #include "SerializableId.h"
-#include "Common.h"
 #include "JsonRPC.h"
 #include "DataCommon.h"
 
@@ -15,6 +14,7 @@
 #include <map>
 #include <iostream>
 #include <functional>
+#include <utility>
 #include <chrono>
 #include <atomic>
 #include <mutex>

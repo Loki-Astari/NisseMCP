@@ -31,7 +31,7 @@ ToolGetSum::ToolGetSum()
                     .addProperty(MCP::Zod{"b", MCP::Data::PODType::Number}.description("Second number").isRequired());
 }
 
-void ToolGetSum::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
+void ToolGetSum::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values, MCP::Data::InputResponses const& /*input*/)
 {
     const double a   = values["a"];
     const double b   = values["b"];

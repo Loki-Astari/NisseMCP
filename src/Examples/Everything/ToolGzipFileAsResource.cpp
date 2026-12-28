@@ -111,7 +111,7 @@ ToolGzipFileAsResource::ToolGzipFileAsResource(MintedData& mintedData)
                                 );
 }
 
-void ToolGzipFileAsResource::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values)
+void ToolGzipFileAsResource::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& values, MCP::Data::InputResponses const& /*input*/)
 {
     std::string const& name         = values["name"];
     std::string const& data         = values["data"];

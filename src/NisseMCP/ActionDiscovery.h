@@ -13,6 +13,7 @@ namespace ThorsAnvil::Nisse::MCP::Action
 struct DiscoverRequest
 {
     static std::string const method;
+    static bool constexpr    inputRequestValid{false};
     using Request           = Data::RequestParams;
     using Response          = Data::DiscoverResultOut;
     using ClientResponse    = Data::DiscoverResultIn;

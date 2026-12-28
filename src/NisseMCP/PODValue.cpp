@@ -1,4 +1,5 @@
 #include "PODValue.h"
+#include "ThorSerialize/JsonThor.h"
 
 using namespace ThorsAnvil::Nisse::MCP::Data;
 
@@ -52,9 +53,9 @@ void PODValueSerializer::readCustom(ThorsAnvil::Serialize::DeSerializer& parent,
 
         switch (parser.peekType())
         {
-            case ThorsAnvil::Serialize::ValueType::Bool:    {bool value;        parser.getValue(value);object.type = PODType::Boolean;   object.value = value;  break;}
-            case ThorsAnvil::Serialize::ValueType::String:  {std::string value; parser.getValue(value);object.type = PODType::String;    object.value = value;  break;}
-            case ThorsAnvil::Serialize::ValueType::Null:    {                 parser.ignoreDataValue();object.type = PODType::Null;      object.value = nullptr;break;}
+            case ThorsAnvil::Serialize::ValueType::Bool:    readCustomValue<bool>(parent, parser, object);          break;
+            case ThorsAnvil::Serialize::ValueType::String:  readCustomValue<std::string>(parent, parser, object);   break;
+            case ThorsAnvil::Serialize::ValueType::Null:    {parser.ignoreDataValue();object.type = PODType::Null;      object.value = nullptr;break;}
             case ThorsAnvil::Serialize::ValueType::Number:
             {
                 double value;
