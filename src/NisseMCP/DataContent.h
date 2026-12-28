@@ -4,7 +4,9 @@
 #include "NisseMCPConfig.h"
 #include "DataCommon.h"
 
+#include "ThorSerialize/JsonThor.h"
 #include "ThorSerialize/Traits.h"
+#include "ThorSerialize/SerUtil.h"
 #include "ThorSerialize/CustomSerializer.h"
 
 #include <string>
@@ -94,24 +96,77 @@ struct ElicitResult
 // ---------------------------------------------------------------------------------------------------------
 // =========================================================================================================
 // ---------------------------------------------------------------------------------------------------------
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#toolusecontent
+struct ToolUseContent
+{
+    // Content                          type: “tool_use”;
+    std::string                         id;
+    std::string                         name;
+    std::map<std::string, JSONObject>   input;
+    OptMetaObject                       _meta;
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Data::ToolUseContent, tool_use);
+    ThorsAnvil_TypeFieldName(type);
+};
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#toolresultcontent
+struct ToolResultContent
+{
+    // Content                          type: “tool_result”;
+    std::string                         toolUseId;
+    ContentBlocks                       content;
+    OptJSONObject                       structuredContent;
+    OptBool                             isError;
+    OptMetaObject                       _meta;
+    ThorsAnvil_VariantSerializerWithName(ThorsAnvil::Nisse::MCP::Data::ToolUseContent, tool_result);
+    ThorsAnvil_TypeFieldName(type);
+};
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#samplingmessagecontentblock
+using SamplingMessageContentBlock  = std::variant<TextContent, ImageContent, AudioContent, ToolUseContent, ToolResultContent>;
+using SamplingMessageContentBlocks = std::vector<SamplingMessageContentBlock>;
+
+using CreateMessageResultContent = std::variant<SamplingMessageContentBlock, SamplingMessageContentBlocks>;
+struct CreateMessageResultContentSerialize: public ThorsAnvil::Serialize::SerializeVariant<CreateMessageResultContent>
+{
+    public:
+        static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, CreateMessageResultContent& object)
+        {
+            ThorsAnvil::Serialize::ParserToken token = parser.getToken();
+            parser.pushBackToken(token);
+
+            if (token == ThorsAnvil::Serialize::ParserToken::ArrayStart) {
+                readCustomObject<SamplingMessageContentBlocks, ThorsAnvil::Serialize::TraitType::Array>(parent, parser, object);
+            }
+            else {
+                readCustomObject<SamplingMessageContentBlock, ThorsAnvil::Serialize::TraitType::Variant>(parent, parser, object);
+            }
+        }
+};
+
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#createmessageresult
-struct CreateMessageResult {};
+struct CreateMessageResult
+{
+    std::string                         model;
+    OptString                           stopReason;
+    Role                                role;
+    CreateMessageResultContent          content;
+    OptMetaObject                       _meta;
+};
 
 // ---------------------------------------------------------------------------------------------------------
 // =========================================================================================================
 // ---------------------------------------------------------------------------------------------------------
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#inputresponses
-struct InputResponseRequest: public std::variant<ElicitResult>
+using InputResponseRequestVariant = std::variant<ElicitResult, CreateMessageResult>;
+struct InputResponseRequest: public InputResponseRequestVariant
 {
     public:
-        using std::variant<ElicitResult>::variant;
-        using std::variant<ElicitResult>::emplace;
-        using std::variant<ElicitResult>::operator=;
+        using InputResponseRequestVariant::variant;
+        using InputResponseRequestVariant::emplace;
+        using InputResponseRequestVariant::operator=;
 };
 struct InputResponseRequestSerialize: public ThorsAnvil::Serialize::SerializeVariant<InputResponseRequest>
 {
     public:
-        static void readCustom(ThorsAnvil::Serialize::DeSerializer& /*parent*/, ThorsAnvil::Serialize::ParserInterface& parser, InputResponseRequest& /*object*/)
+        static void readCustom(ThorsAnvil::Serialize::DeSerializer& parent, ThorsAnvil::Serialize::ParserInterface& parser, InputResponseRequest& object)
         {
             std::streampos                     pos    = parser.tellg();
             ThorsAnvil::Serialize::ParserToken token1 = parser.getToken();
@@ -127,10 +182,10 @@ struct InputResponseRequestSerialize: public ThorsAnvil::Serialize::SerializeVar
             }
 
             if (key == "action") {
-                //readCustomObject<ElicitResult>(parent, parser, object);
+                readCustomObject<ElicitResult>(parent, parser, object);
             }
             else if (key == "model" || key == "stopReason" || key == "role" || key == "_meta") {
-                //readCustomObject<CreateMessageResult>(parent, parser, object);
+                readCustomObject<CreateMessageResult>(parent, parser, object);
             }
             else {
                 throw std::runtime_error("Unknown Field: Can't detect what the underlying object is");
@@ -152,8 +207,11 @@ ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::EmbeddedResource,            
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ElicitResult,                action, content);
 
 // ---------------------------------------------------------------------------------------------------------
-ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CreateMessageResult);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ToolUseContent,              id, name, input, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ToolResultContent,           toolUseId, content, structuredContent, isError, _meta);
+ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::CreateMessageResult,         model, stopReason, role, content, _meta);
 
+ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::CreateMessageResultContent, ThorsAnvil::Nisse::MCP::Data::CreateMessageResultContentSerialize);
 // ---------------------------------------------------------------------------------------------------------
 ThorsAnvil_MakeTraitCustomSerialize(ThorsAnvil::Nisse::MCP::Data::InputResponseRequest, ThorsAnvil::Nisse::MCP::Data::InputResponseRequestSerialize);
 

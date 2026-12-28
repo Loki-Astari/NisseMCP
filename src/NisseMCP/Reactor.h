@@ -93,27 +93,15 @@ class ActionTransport
             if (!checkValue("InputRequest"sv)) {
                 return;
             }
-            using namespace std::string_literals;
-            std::string method;
-            if constexpr (std::is_same_v<Param, Data::ElicitRequestParams>) {
-                method = "elicitation/create"s;
-            }
-            if constexpr (std::is_same_v<Param, Data::CreateMessageRequestParams>) {
-                method = "sampling/createMessage"s;
-            }
-            if constexpr (std::is_same_v<Param, Data::ListRootsRequestParams>) {
-                method = "roots/list"s;
-            }
 
-            transport.sendResponse(id.value(), Data::InputRequiredResult<Param>
+            transport.sendResponse(id.value(), Data::InputRequiredResult
             {
                 ._meta = meta,
                 .resultType = Data::ResultType::input_required,
                 .inputRequests =
                 {
-                    {std::move(name), Data::InputRequest<Param>
+                    {std::move(name), typename Param::Request
                         {
-                            .method = std::move(method),
                             .params = std::move(params)
                         }
                     }

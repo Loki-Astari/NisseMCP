@@ -54,6 +54,7 @@ namespace ThorsAnvil::Nisse::MCP
     // POD Value vaiants.
     using OptBool           = std::optional<bool>;
     using OptLong           = std::optional<long>;
+    using OptDouble         = std::optional<double>;
 
     using MapString         = std::map<std::string, std::string>;
     using OptMapString      = std::optional<MapString>;
