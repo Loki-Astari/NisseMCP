@@ -39,14 +39,12 @@ ToolTriggerSamplingRequest::ToolTriggerSamplingRequest()
                                     .description("Maximum number of tokens to generate"));
 }
 
-bool ToolTriggerSamplingRequest::handleSample(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::ElicitResult const& sample) const
+bool ToolTriggerSamplingRequest::handleSample(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::CreateMessageResult const& sample) const
 {
-    MCP::Data::MapPODValue const&  answer = sample.content.value_or({});
-
     std::stringstream   json;
-    json << ThorsAnvil::Serialize::jsonExporter(answer);
+    json << ThorsAnvil::Serialize::jsonExporter(sample);
 
-    toolTransport.sendResponse(MCP::Data::TextContent{.text = std::format("LLM sampling result: \n{}", json.str())});
+    toolTransport.sendResponse(MCP::Data::TextContent{.text = std::format("LLM sampling result:{}", json.str())});
     return true;
 }
 
@@ -55,7 +53,7 @@ void ToolTriggerSamplingRequest::call(MCP::ServerType::ServerToolTransport& tool
     MCP::Data::PODValue const& maxTokens = values["maxTokens"];
     MCP::Data::PODValue const& prompt    = values["prompt"];
 
-    if (!input.get<MCP::Data::ElicitResult>("sampling", [&](MCP::Data::ElicitResult const& sample){return handleSample(toolTransport, sample);})) {
+    if (!input.get<MCP::Data::CreateMessageResult>("sampling", [&](MCP::Data::CreateMessageResult const& sample){return handleSample(toolTransport, sample);})) {
         toolTransport.sendInputRequest("sampling", MCP::Data::CreateMessageRequestParams
                                                    {
                                                         .messages =

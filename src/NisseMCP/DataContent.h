@@ -192,6 +192,12 @@ struct InputResponseRequestSerialize: public ThorsAnvil::Serialize::SerializeVar
             ThorsAnvil::Serialize::ParserToken token2 = parser.getToken();
             std::string_view                   key    = parser.getKey();
 
+            if (key == "content") {
+                parser.ignoreValue(true);
+                ThorsAnvil::Serialize::ParserToken token3 = parser.getToken();
+                key = parser.getKey();
+            }
+
             parser.pushBackToken(token2);
             parser.pushBackToken(token1);
             parser.seekg(pos);
