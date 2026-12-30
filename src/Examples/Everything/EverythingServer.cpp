@@ -62,6 +62,7 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addTool(toolTriggerElicitationRequest);
     addTool(toolTriggerSamplingRequest);
     addTool(toolSimulateResearchQuery);
+    addTool(toolTriggerElicitAsync);
 
     // These two are only for 2025-era clients.
     //      ToolToggleSimulatedLogging, ToolToggleSubscriberUpdates

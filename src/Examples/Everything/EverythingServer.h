@@ -23,6 +23,7 @@
 #include "ToolTriggerElicitRequest.h"
 #include "ToolTriggerSamplingRequest.h"
 #include "ToolSimulateResearchQuery.h"
+#include "ToolTriggerElicitAsync.h"
 
 #include "NisseMCP/Server.h"
 
@@ -68,6 +69,7 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ToolTriggerElicitationRequest       toolTriggerElicitationRequest;
     ToolTriggerSamplingRequest          toolTriggerSamplingRequest;
     ToolSimulateResearchQuery           toolSimulateResearchQuery;
+    ToolTriggerElicitAsync              toolTriggerElicitAsync;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);
