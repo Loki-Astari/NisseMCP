@@ -21,7 +21,7 @@ namespace
                     .clientInfo = Data::Implementation
                     {
                         .icons = {{
-                            Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2"}}, .theme = Data::Theme::dark},
+                            Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2"}}, .theme = Data::Theme::Dark},
                         }},
                         .name = "client1",
                         .title = "The main client",
@@ -61,7 +61,7 @@ TEST(DataResourceTest, ListResourcesResponse)
 {
     Data::Resource          resource1{
                                 .icons = {{
-                                    Data::Icon{.src = "R", .mimeType = "r/r1", .sizes = {{"1"}}, .theme = Data::Theme::light}
+                                    Data::Icon{.src = "R", .mimeType = "r/r1", .sizes = {{"1"}}, .theme = Data::Theme::Light}
                                 }},
                                 .name = "resource1",
                                 .title = "Resource One",

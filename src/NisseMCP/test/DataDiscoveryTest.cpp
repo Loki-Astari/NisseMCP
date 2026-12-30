@@ -20,9 +20,9 @@ TEST(DataDiscoveryTest, DiscoverRequest)
                                             {
                                                 .icons =
                                                 {{
-                                                    Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2", "3"}}, .theme = Data::Theme::dark},
-                                                    Data::Icon{.src = "B", .mimeType = "b/b2", .sizes = {{"4", "5", "6"}}, .theme = Data::Theme::light},
-                                                    Data::Icon{.src = "C", .mimeType = "c/c3", .sizes = {{"7", "8", "9"}}, .theme = Data::Theme::light}
+                                                    Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2", "3"}}, .theme = Data::Theme::Dark},
+                                                    Data::Icon{.src = "B", .mimeType = "b/b2", .sizes = {{"4", "5", "6"}}, .theme = Data::Theme::Light},
+                                                    Data::Icon{.src = "C", .mimeType = "c/c3", .sizes = {{"7", "8", "9"}}, .theme = Data::Theme::Light}
                                                 }},
                                                 .name = "client1",
                                                 .title = "The main client",
@@ -58,9 +58,9 @@ TEST(DataDiscoveryTest, DiscoverResponse)
                                             {
                                                 .icons =
                                                 {{
-                                                    Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2", "3"}}, .theme = Data::Theme::dark},
-                                                    Data::Icon{.src = "B", .mimeType = "b/b2", .sizes = {{"4", "5", "6"}}, .theme = Data::Theme::light},
-                                                    Data::Icon{.src = "C", .mimeType = "c/c3", .sizes = {{"7", "8", "9"}}, .theme = Data::Theme::light}
+                                                    Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2", "3"}}, .theme = Data::Theme::Dark},
+                                                    Data::Icon{.src = "B", .mimeType = "b/b2", .sizes = {{"4", "5", "6"}}, .theme = Data::Theme::Light},
+                                                    Data::Icon{.src = "C", .mimeType = "c/c3", .sizes = {{"7", "8", "9"}}, .theme = Data::Theme::Light}
                                                 }},
                                                 .name = "client1",
                                                 .title = "The main client",
@@ -105,7 +105,7 @@ TEST(DataDiscoveryTest, DiscoverResponceClient)
     ASSERT_EQ(3, result._meta.value().serverInfo.icons.value().size());
     EXPECT_EQ("A", result._meta.value().serverInfo.icons.value()[0].src);
     EXPECT_EQ("a/a1", result._meta.value().serverInfo.icons.value()[0].mimeType);
-    EXPECT_EQ(Data::Theme::dark, result._meta.value().serverInfo.icons.value()[0].theme);
+    EXPECT_EQ(Data::Theme::Dark, result._meta.value().serverInfo.icons.value()[0].theme);
     ASSERT_TRUE(result._meta.value().serverInfo.icons.value()[0].sizes.has_value());
     ASSERT_EQ(3, result._meta.value().serverInfo.icons.value()[0].sizes.value().size());
     EXPECT_EQ("1", result._meta.value().serverInfo.icons.value()[0].sizes.value()[0]);
@@ -113,7 +113,7 @@ TEST(DataDiscoveryTest, DiscoverResponceClient)
     EXPECT_EQ("3", result._meta.value().serverInfo.icons.value()[0].sizes.value()[2]);
     EXPECT_EQ("B", result._meta.value().serverInfo.icons.value()[1].src);
     EXPECT_EQ("b/b2", result._meta.value().serverInfo.icons.value()[1].mimeType);
-    EXPECT_EQ(Data::Theme::light, result._meta.value().serverInfo.icons.value()[1].theme);
+    EXPECT_EQ(Data::Theme::Light, result._meta.value().serverInfo.icons.value()[1].theme);
     ASSERT_TRUE(result._meta.value().serverInfo.icons.value()[1].sizes.has_value());
     ASSERT_EQ(3, result._meta.value().serverInfo.icons.value()[1].sizes.value().size());
     EXPECT_EQ("4", result._meta.value().serverInfo.icons.value()[1].sizes.value()[0]);
@@ -121,7 +121,7 @@ TEST(DataDiscoveryTest, DiscoverResponceClient)
     EXPECT_EQ("6", result._meta.value().serverInfo.icons.value()[1].sizes.value()[2]);
     EXPECT_EQ("C", result._meta.value().serverInfo.icons.value()[2].src);
     EXPECT_EQ("c/c3", result._meta.value().serverInfo.icons.value()[2].mimeType);
-    EXPECT_EQ(Data::Theme::light, result._meta.value().serverInfo.icons.value()[2].theme);
+    EXPECT_EQ(Data::Theme::Light, result._meta.value().serverInfo.icons.value()[2].theme);
     ASSERT_TRUE(result._meta.value().serverInfo.icons.value()[2].sizes.has_value());
     ASSERT_EQ(3, result._meta.value().serverInfo.icons.value()[2].sizes.value().size());
     EXPECT_EQ("7", result._meta.value().serverInfo.icons.value()[2].sizes.value()[0]);

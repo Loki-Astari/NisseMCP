@@ -48,12 +48,23 @@ TEST(DataCommonTest, RoleAssistant)
     EXPECT_EQ(R"("assistant")", out);
 }
 
+TEST(DataCommonTest, ThemeLight)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::Theme::Light);
+
+    EXPECT_EQ(R"("light")", out);
+}
+TEST(DataCommonTest, ThemeDark)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::Theme::Dark);
+
+    EXPECT_EQ(R"("dark")", out);
+}
+
 #if 0
 {
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#icon-theme
-enum class Theme {light, dark};
-using OptTheme = std::optional<Theme>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#logginglevel
 enum class LoggingLevel {debug, info, notice, warning, error, critical, alert, emergency};

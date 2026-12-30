@@ -35,7 +35,7 @@ using Roles = std::vector<Role>;
 using OptRoles = std::optional<Roles>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#icon-theme
-enum class Theme {light, dark};
+enum class Theme {Light, Dark};
 using OptTheme = std::optional<Theme>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#logginglevel
@@ -414,6 +414,7 @@ using OptRequestSchema = std::optional<RequestSchema>;
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::ResultType,                "complete", "input_required");
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::CacheScope,                "public", "private");
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Role,                      "user", "assistant");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Theme,                     "light", "dark");
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Icon,                        src, mimeType, sizes, theme);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Implementation,              icons, name, title, version, description, websiteUrl);

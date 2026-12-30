@@ -20,7 +20,7 @@ namespace
                     .clientInfo = Data::Implementation
                     {
                         .icons = {{
-                            Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2"}}, .theme = Data::Theme::dark},
+                            Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2"}}, .theme = Data::Theme::Dark},
                         }},
                         .name = "client1",
                         .title = "The main client",
@@ -66,7 +66,7 @@ TEST(DataPrompTest, PromptListResponse)
                                 .title = "Prompt One",
                                 .description = "The first prompt",
                                 .icons = {{
-                                    Data::Icon{.src = "P", .mimeType = "p/p1", .sizes = {{"1"}}, .theme = Data::Theme::light}
+                                    Data::Icon{.src = "P", .mimeType = "p/p1", .sizes = {{"1"}}, .theme = Data::Theme::Light}
                                 }},
                                 .arguments = {{
                                     Data::PromptArgument{.name = "arg1", .title = "Arg One", .description = "First arg", .required = true},
