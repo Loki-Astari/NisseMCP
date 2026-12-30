@@ -175,8 +175,10 @@ enum ResourceContentType {Text, Blob};
  */
 template<std::ranges::input_range R>
 requires std::ranges::common_range<R const>
+// TODO Check if this can be a const reference.
 class Base64EncodeView
 {
+    // TODO Here
     R       data;
     public:
         Base64EncodeView(R data)
