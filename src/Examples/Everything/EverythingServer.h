@@ -22,6 +22,12 @@
 #include "ToolGetHeaderParams.h"
 #include "ToolTriggerElicitRequest.h"
 #include "ToolTriggerSamplingRequest.h"
+#include "ToolSimulateResearchQuery.h"
+#include "ToolTriggerElicitAsync.h"
+#include "ToolTriggerLongRunning.h"
+#include "ToolTriggerMultiStepElicit.h"
+#include "ToolTriggerSamplingAsync.h"
+#include "ToolTriggerUrlElicitation.h"
 
 #include "NisseMCP/Server.h"
 
@@ -66,6 +72,12 @@ class EverythingServer: public ThorsAnvil::Nisse::MCP::Server
     ToolGetHeaderParams                 toolGetHeaderPrams;
     ToolTriggerElicitationRequest       toolTriggerElicitationRequest;
     ToolTriggerSamplingRequest          toolTriggerSamplingRequest;
+    ToolSimulateResearchQuery           toolSimulateResearchQuery;
+    ToolTriggerElicitAsync              toolTriggerElicitAsync;
+    ToolTriggerLongRunning              toolTriggerLongRunning;
+    ToolTriggerMultiStepElicit          toolTriggerMultiStepElicit;
+    ToolTriggerSamplingAsync            toolTriggerSamplingAsync;
+    ToolTriggerUrlElicitation           toolTriggerUrlElicitation;
 
     public:
         EverythingServer(ThorsAnvil::Nisse::MCP::Transport& transport);

@@ -61,4 +61,15 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addTool(toolGetHeaderPrams);
     addTool(toolTriggerElicitationRequest);
     addTool(toolTriggerSamplingRequest);
+    addTool(toolSimulateResearchQuery);
+    addTool(toolTriggerElicitAsync);
+    addTool(toolTriggerLongRunning);
+    addTool(toolTriggerMultiStepElicit);
+    addTool(toolTriggerSamplingAsync);
+    addTool(toolTriggerUrlElicitation);
+
+    // Written but not added, because NisseMCP does not support all needed features yet.
+    //      ToolTriggerEvent, ToolTriggerListChanged, ToolTriggerLogMessages, ToolTriggerResourceUpdate
+    // These two are only for 2025-era clients.
+    //      ToolToggleSimulatedLogging, ToolToggleSubscriberUpdates
 }
