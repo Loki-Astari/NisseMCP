@@ -30,7 +30,7 @@ namespace
                         .websiteUrl = "A web"
                     },
                     .clientCapabilities = {},
-                    .logLevel = Data::LoggingLevel::critical
+                    .logLevel = Data::LoggingLevel::Critical
                };
     }
 }

@@ -63,12 +63,57 @@ TEST(DataCommonTest, ThemeDark)
     EXPECT_EQ(R"("dark")", out);
 }
 
+TEST(DataCommonTest, LoggingLevelDebug)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::LoggingLevel::Debug);
+
+    EXPECT_EQ(R"("debug")", out);
+}
+TEST(DataCommonTest, LoggingLevelInfo)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::LoggingLevel::Info);
+
+    EXPECT_EQ(R"("info")", out);
+}
+TEST(DataCommonTest, LoggingLevelNotice)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::LoggingLevel::Notice);
+
+    EXPECT_EQ(R"("notice")", out);
+}
+TEST(DataCommonTest, LoggingLevelWarning)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::LoggingLevel::Warning);
+
+    EXPECT_EQ(R"("warning")", out);
+}
+TEST(DataCommonTest, LoggingLevelError)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::LoggingLevel::Error);
+
+    EXPECT_EQ(R"("error")", out);
+}
+TEST(DataCommonTest, LoggingLevelAlert)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::LoggingLevel::Alert);
+
+    EXPECT_EQ(R"("alert")", out);
+}
+TEST(DataCommonTest, LoggingLevelEmergency)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::LoggingLevel::Emergency);
+
+    EXPECT_EQ(R"("emergency")", out);
+}
 #if 0
 {
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#logginglevel
-enum class LoggingLevel {debug, info, notice, warning, error, critical, alert, emergency};
-using OptLoggingLevel = std::optional<LoggingLevel>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#progresstoken
 using ProgressToken = SerializableId;

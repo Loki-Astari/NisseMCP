@@ -29,7 +29,7 @@ namespace
                         .websiteUrl = "A web"
                     },
                     .clientCapabilities = {},
-                    .logLevel = Data::LoggingLevel::critical
+                    .logLevel = Data::LoggingLevel::Critical
                };
     }
 }
@@ -54,7 +54,7 @@ TEST(DataPrompTest, PromptListRequest)
     ASSERT_TRUE(result._meta.clientInfo.has_value());
     EXPECT_EQ("client1", result._meta.clientInfo.value().name);
     ASSERT_TRUE(result._meta.logLevel.has_value());
-    EXPECT_EQ(Data::LoggingLevel::critical, result._meta.logLevel.value());
+    EXPECT_EQ(Data::LoggingLevel::Critical, result._meta.logLevel.value());
     ASSERT_TRUE(result.cursor.has_value());
     EXPECT_EQ("Cursor1", result.cursor.value());
 }

@@ -31,7 +31,7 @@ TEST(DataDiscoveryTest, DiscoverRequest)
                                                 .websiteUrl = "A web"
                                             },
                                             .clientCapabilities = {},
-                                            .logLevel = Data::LoggingLevel::critical
+                                            .logLevel = Data::LoggingLevel::Critical
                                         }
                                    },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});

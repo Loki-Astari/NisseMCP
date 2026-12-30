@@ -39,7 +39,7 @@ enum class Theme {Light, Dark};
 using OptTheme = std::optional<Theme>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#logginglevel
-enum class LoggingLevel {debug, info, notice, warning, error, critical, alert, emergency};
+enum class LoggingLevel {Debug, Info, Notice, Warning, Error, Critical, Alert, Emergency};
 using OptLoggingLevel = std::optional<LoggingLevel>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#progresstoken
@@ -415,6 +415,7 @@ ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::ResultType,                
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::CacheScope,                "public", "private");
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Role,                      "user", "assistant");
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Theme,                     "light", "dark");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::LoggingLevel,              "debug", "info", "notice", "warning", "error", "critical", "alert", "emergency");
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Icon,                        src, mimeType, sizes, theme);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Implementation,              icons, name, title, version, description, websiteUrl);
