@@ -18,7 +18,7 @@ namespace ThorsAnvil::Nisse::MCP::Data
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#promptmessage
 struct PromptMessage
 {
-    Role                        role            = Role::user;
+    Role                        role            = Role::User;
     ContentBlock                content;
 };
 using PromptMessages  = std::vector<PromptMessage>;

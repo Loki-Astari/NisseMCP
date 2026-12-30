@@ -68,7 +68,7 @@ TEST(DataResourceTest, ListResourcesResponse)
                                 .uri = "file://resource1",
                                 .description = "The first resource",
                                 .mimeType = "text/plain",
-                                .annotations = {{.audience = {{Data::Role::user}}, .priority = 5, .lastModified = "2026-01-01"}},
+                                .annotations = {{.audience = {{Data::Role::User}}, .priority = 5, .lastModified = "2026-01-01"}},
                                 .size = 1024,
                                 ._meta = {}
                             };
@@ -242,7 +242,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
                                             .uriTemplate = "file://{path}",
                                             .description = "The first template",
                                             .mimeType = "text/plain",
-                                            .annotations = {{.audience = {{Data::Role::assistant}}, .priority = 3, .lastModified = {}}},
+                                            .annotations = {{.audience = {{Data::Role::Assistant}}, .priority = 3, .lastModified = {}}},
                                             ._meta = {}
                                         },
                                         {
@@ -287,7 +287,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
     ASSERT_TRUE(result.resourceTemplates[0].annotations.has_value());
     ASSERT_TRUE(result.resourceTemplates[0].annotations.value().audience.has_value());
     ASSERT_EQ(1, result.resourceTemplates[0].annotations.value().audience.value().size());
-    EXPECT_EQ(Data::Role::assistant, result.resourceTemplates[0].annotations.value().audience.value()[0]);
+    EXPECT_EQ(Data::Role::Assistant, result.resourceTemplates[0].annotations.value().audience.value()[0]);
     EXPECT_EQ("template2", result.resourceTemplates[1].name);
     EXPECT_EQ("http://{host}/{path}", result.resourceTemplates[1].uriTemplate);
     EXPECT_FALSE(result.resourceTemplates[1].annotations.has_value());

@@ -222,7 +222,7 @@ struct TestPrompt: ServerType::Prompt
         }
         virtual void execute(ServerType::PromptActionTransport& transport, Data::ArgumentValues const& /*arguments*/) const override
         {
-            transport.sendResponse(std::initializer_list<Data::PromptMessage>{{Data::Role::user, {}}, {Data::Role::user, {}}});
+            transport.sendResponse(std::initializer_list<Data::PromptMessage>{{Data::Role::User, {}}, {Data::Role::User, {}}});
         }
 };
 TEST(ServerTest, DiscoveryWithPrompt)

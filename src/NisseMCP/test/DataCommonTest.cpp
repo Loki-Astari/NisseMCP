@@ -10,7 +10,6 @@ TEST(DataCommonTest, ResultTypeComplete)
 
     EXPECT_EQ(R"("complete")", out);
 }
-
 TEST(DataCommonTest, ResultTypeInputRequired)
 {
     std::string  out;
@@ -34,12 +33,23 @@ TEST(DataCommonTest, CacheScopePrivate)
     EXPECT_EQ(R"("private")", out);
 }
 
+TEST(DataCommonTest, RoleUser)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::Role::User);
+
+    EXPECT_EQ(R"("user")", out);
+}
+TEST(DataCommonTest, RoleAssistant)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::Role::Assistant);
+
+    EXPECT_EQ(R"("assistant")", out);
+}
+
 #if 0
 {
-
-enum class Role {User, assistant};
-using Roles = std::vector<Role>;
-using OptRoles = std::optional<Roles>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#icon-theme
 enum class Theme {light, dark};

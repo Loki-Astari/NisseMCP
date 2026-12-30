@@ -179,11 +179,11 @@ TEST(DataPrompTest, PromptGetResponse)
                                         .resultType = Data::ResultType::Complete,
                                         .description = "A prompt result",
                                         .messages = std::initializer_list<Data::PromptMessage>{
-                                            Data::PromptMessage{.role = Data::Role::user,      .content = Data::TextContent{.text = "Hello"}},
-                                            Data::PromptMessage{.role = Data::Role::assistant, .content = Data::ImageContent{.data = "ImgData", .mimeType = "image/png"}},
-                                            Data::PromptMessage{.role = Data::Role::user,      .content = Data::AudioContent{.data = "AudData", .mimeType = "audio/wav"}},
-                                            Data::PromptMessage{.role = Data::Role::assistant, .content = Data::ResourceLink{.name = "link1", .uri = "file://link1"}},
-                                            Data::PromptMessage{.role = Data::Role::user,      .content = Data::EmbeddedResource{.resource = {Data::ResourceContentType::Text, "file://res1", "Resource Text"}}}
+                                            Data::PromptMessage{.role = Data::Role::User,      .content = Data::TextContent{.text = "Hello"}},
+                                            Data::PromptMessage{.role = Data::Role::Assistant, .content = Data::ImageContent{.data = "ImgData", .mimeType = "image/png"}},
+                                            Data::PromptMessage{.role = Data::Role::User,      .content = Data::AudioContent{.data = "AudData", .mimeType = "audio/wav"}},
+                                            Data::PromptMessage{.role = Data::Role::Assistant, .content = Data::ResourceLink{.name = "link1", .uri = "file://link1"}},
+                                            Data::PromptMessage{.role = Data::Role::User,      .content = Data::EmbeddedResource{.resource = {Data::ResourceContentType::Text, "file://res1", "Resource Text"}}}
                                         }
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
@@ -200,11 +200,11 @@ TEST(DataPrompTest, PromptGetResponse)
     EXPECT_EQ("A prompt result", result.description.value());
     ASSERT_EQ(5, result.messages.size());
 
-    EXPECT_EQ(Data::Role::user, result.messages[0].role);
+    EXPECT_EQ(Data::Role::User, result.messages[0].role);
     ASSERT_TRUE(std::holds_alternative<Data::TextContent>(result.messages[0].content));
     EXPECT_EQ("Hello", std::get<Data::TextContent>(result.messages[0].content).text);
 
-    EXPECT_EQ(Data::Role::assistant, result.messages[1].role);
+    EXPECT_EQ(Data::Role::Assistant, result.messages[1].role);
     ASSERT_TRUE(std::holds_alternative<Data::ImageContent>(result.messages[1].content));
     EXPECT_EQ("ImgData", std::get<Data::ImageContent>(result.messages[1].content).data);
     EXPECT_EQ("image/png", std::get<Data::ImageContent>(result.messages[1].content).mimeType);

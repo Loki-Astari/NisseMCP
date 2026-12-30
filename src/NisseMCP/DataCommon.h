@@ -30,7 +30,7 @@ enum class ResultType {Complete, Input_required}; // TODO Any other string
 enum class CacheScope {Public, Private};
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#role
-enum class Role {user, assistant};
+enum class Role {User, Assistant};
 using Roles = std::vector<Role>;
 using OptRoles = std::optional<Roles>;
 
@@ -413,6 +413,7 @@ using OptRequestSchema = std::optional<RequestSchema>;
 
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::ResultType,                "complete", "input_required");
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::CacheScope,                "public", "private");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Role,                      "user", "assistant");
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Icon,                        src, mimeType, sizes, theme);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Implementation,              icons, name, title, version, description, websiteUrl);
