@@ -66,6 +66,7 @@ EverythingServer::EverythingServer(MCP::Transport& transport)
     addTool(toolTriggerLongRunning);
     addTool(toolTriggerMultiStepElicit);
     addTool(toolTriggerSamplingAsync);
+    addTool(toolTriggerUrlElicitation);
 
     // Written but not added, because NisseMCP does not support all needed features yet.
     //      ToolTriggerEvent, ToolTriggerListChanged, ToolTriggerLogMessages, ToolTriggerResourceUpdate
