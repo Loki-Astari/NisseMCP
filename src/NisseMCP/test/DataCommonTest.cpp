@@ -112,26 +112,17 @@ TEST(DataCommonTest, LoggingLevelEmergency)
 
     EXPECT_EQ(R"("emergency")", out);
 }
+
+TEST(DataCommonTest, Icon)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::Icon{"1", "2", std::vector<std::string>{"A", "B"}, Data::Theme::Dark}, ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
+
+    EXPECT_EQ(R"({"src":"1","mimeType":"2","sizes":["A","B"],"theme":"dark"})", out);
+}
 #if 0
 {
 
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#progresstoken
-using ProgressToken = SerializableId;
-using OptProgressToken = OptSerializableId;
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#requestid
-using RequestId = SerializableId;
-using OptRequestId = OptSerializableId;
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#metaobject
-// TODO: Not really a map
-using MetaObject = std::map<std::string, std::string>;
-using OptMetaObject = std::optional<MetaObject>;
-
-using ArgumentValues = std::map<std::string, std::string>;
-using OptArgumentValues = std::optional<ArgumentValues>;
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#icon
 struct Icon
 {
     std::string                 src;
