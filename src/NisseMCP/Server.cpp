@@ -90,7 +90,7 @@ void Server::discoverRequest(Data::RequestParams&& /*param*/, ActionTransport<Ac
 {
     Data::DiscoverResultOut    result
     {
-        .resultType         = Data::ResultType::complete,
+        .resultType         = Data::ResultType::Complete,
         .supportedVersions  = args.supported,
         .capabilities       =
         {

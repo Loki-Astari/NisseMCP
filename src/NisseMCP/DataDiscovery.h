@@ -52,7 +52,7 @@ struct ServerCapabilities
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#discoverresult
 struct DiscoverResultOut
 {
-    ResultType                  resultType          = ResultType::complete;
+    ResultType                  resultType          = ResultType::Complete;
     CRefVersions                supportedVersions;
     ServerCapabilities          capabilities;
     OptResultMetaObject         _meta;
@@ -64,7 +64,7 @@ struct DiscoverResultOut
 struct DiscoverResultIn
 {
     // Variant used on the client end to decode the result.
-    ResultType                  resultType          = ResultType::complete;
+    ResultType                  resultType          = ResultType::Complete;
     Versions                    supportedVersions;
     ServerCapabilities          capabilities;
     OptResultMetaObject         _meta;

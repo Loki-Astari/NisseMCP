@@ -24,7 +24,7 @@ class CompletionActionTransport
         CompletionActionTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::CompletionComplete>& transport)
             : transport{transport}
             , responseMeta{meta}
-            , responseResultType{Data::ResultType::complete}
+            , responseResultType{Data::ResultType::Complete}
         {}
         ~CompletionActionTransport()
         {

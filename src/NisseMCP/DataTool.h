@@ -56,7 +56,7 @@ using RefTools = std::vector<Ref<Tool>>;
 struct ListToolsResultOut
 {
     RefTools                tools;
-    ResultType              resultType      = ResultType::complete;
+    ResultType              resultType      = ResultType::Complete;
     OptString               nextCursor;
     CacheScope              cacheScope      = CacheScope::Public;
     long                    ttlMs           = 60'0000;
@@ -66,7 +66,7 @@ struct ListToolsResultOut
 struct ListToolsResultIn
 {
     Tools                   tools;
-    ResultType              resultType      = ResultType::complete;
+    ResultType              resultType      = ResultType::Complete;
     OptString               nextCursor;
     CacheScope              cacheScope      = CacheScope::Public;
     long                    ttlMs           = 60'000;
@@ -89,7 +89,7 @@ struct CallToolRequestParams
 struct CallToolResultOut
 {
     OptCRefResultMetaObject _meta;
-    ResultType              resultType      = ResultType::complete;
+    ResultType              resultType      = ResultType::Complete;
     RangeContentBlock       content;
     OptBool                 isError;
     // TODO [key: string]: unknown;
@@ -99,7 +99,7 @@ template<typename T>
 struct CallToolStructuredResultOut
 {
     OptCRefResultMetaObject _meta;
-    ResultType              resultType      = ResultType::complete;
+    ResultType              resultType      = ResultType::Complete;
     RangeContentBlock       content;
     CRef<T>                 structuredContent;
     OptBool                 isError;
@@ -109,7 +109,7 @@ struct CallToolStructuredResultOut
 struct CallToolResultIn
 {
     OptResultMetaObject     _meta;
-    ResultType              resultType      = ResultType::complete;
+    ResultType              resultType      = ResultType::Complete;
     ContentBlocks           content;
     OptBool                 isError;
     // TODO [key: string]: unknown;
@@ -118,7 +118,7 @@ template<typename T>
 struct CallToolStructuredResultIn
 {
     OptResultMetaObject     _meta;
-    ResultType              resultType      = ResultType::complete;
+    ResultType              resultType      = ResultType::Complete;
     ContentBlocks           content;
     T                       structuredContent;
     OptBool                 isError;

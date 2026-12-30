@@ -80,7 +80,7 @@ TEST(DataResourceTest, ListResourcesResponse)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ListResourcesResultOut{
                                         .resources = {std::ref(resource1), std::ref(resource2)},
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .nextCursor = "Next1",
                                         .cacheScope = Data::CacheScope::Private,
                                         .ttlMs = 30000,
@@ -149,7 +149,7 @@ TEST(DataResourceTest, ReadResourceResponse)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ReadResourceResultOut{
                                         ._meta = meta,
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .ttlMs = 30000,
                                         .cacheScope = Data::CacheScope::Public,
                                         .contents = std::initializer_list<Data::TextBlobResourceContentRange>{
@@ -166,7 +166,7 @@ TEST(DataResourceTest, ReadResourceResponse)
 
     ASSERT_TRUE(result._meta.has_value());
     EXPECT_EQ("server1", result._meta.value().serverInfo.name);
-    EXPECT_EQ(Data::ResultType::complete, result.resultType);
+    EXPECT_EQ(Data::ResultType::Complete, result.resultType);
     EXPECT_EQ(30000, result.ttlMs);
     EXPECT_EQ(Data::CacheScope::Public, result.cacheScope);
     ASSERT_EQ(2, result.contents.size());
@@ -199,7 +199,7 @@ TEST(DataResourceTest, ReadResourceResponseBlobFromStream)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ReadResourceResultOut{
                                         ._meta = meta,
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .ttlMs = 30000,
                                         .cacheScope = Data::CacheScope::Public,
                                         .contents = std::initializer_list<Data::TextBlobResourceContentRange>{
@@ -261,7 +261,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ListResourceTemplatesResultOut{
                                         .resourceTemplates = templateHolder,
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .nextCursor = "Next1",
                                         .cacheScope = Data::CacheScope::Private,
                                         .ttlMs = 30000,
@@ -276,7 +276,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
 
     ASSERT_TRUE(result._meta.has_value());
     EXPECT_EQ("server1", result._meta.value().serverInfo.name);
-    EXPECT_EQ(Data::ResultType::complete, result.resultType);
+    EXPECT_EQ(Data::ResultType::Complete, result.resultType);
     ASSERT_TRUE(result.nextCursor.has_value());
     EXPECT_EQ("Next1", result.nextCursor.value());
     EXPECT_EQ(30000, result.ttlMs);
@@ -349,7 +349,7 @@ TEST(DataResourceTest, SubscriptionsListenResponse)
     std::stringstream       output;
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::SubscriptionsListenResult{
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         ._meta = {
                                             .serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"},
                                             .subscriptionId = 303
@@ -362,7 +362,7 @@ TEST(DataResourceTest, SubscriptionsListenResponse)
     Data::SubscriptionsListenResult result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
-    EXPECT_EQ(Data::ResultType::complete, result.resultType);
+    EXPECT_EQ(Data::ResultType::Complete, result.resultType);
     EXPECT_EQ("server1", result._meta.serverInfo.name);
     EXPECT_EQ("4.5.6", result._meta.serverInfo.version);
 }

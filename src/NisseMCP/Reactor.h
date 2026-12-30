@@ -97,7 +97,7 @@ class ActionTransport
             transport.sendResponse(id.value(), Data::InputRequiredResult
             {
                 ._meta = meta,
-                .resultType = Data::ResultType::input_required,
+                .resultType = Data::ResultType::Input_required,
                 .inputRequests =
                 {
                     {std::move(name), typename Param::Request

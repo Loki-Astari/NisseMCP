@@ -29,7 +29,7 @@ class ResourceActionTransport
         ResourceActionTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::ResourceRead>& transport)
             : transport{transport}
             , responseMeta{meta}
-            , responseResultType{Data::ResultType::complete}
+            , responseResultType{Data::ResultType::Complete}
             , responseTtlMs{60'000}
             , responseCacheScope{Data::CacheScope::Public}
         {}

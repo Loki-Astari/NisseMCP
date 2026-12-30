@@ -80,7 +80,7 @@ TEST(DataPrompTest, PromptListResponse)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ListPromptsResultOut{
                                         .prompts = {std::ref(prompt1), std::ref(prompt2)},
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .nextCursor = "Next1",
                                         .cacheScope = Data::CacheScope::Private,
                                         .ttlMs = 30000,
@@ -110,7 +110,7 @@ TEST(DataPrompTest, PromptListResponse)
     EXPECT_EQ("arg2", result.prompts[0].arguments.value()[1].name);
     EXPECT_EQ("prompt2", result.prompts[1].name);
     EXPECT_FALSE(result.prompts[1].title.has_value());
-    EXPECT_EQ(Data::ResultType::complete, result.resultType);
+    EXPECT_EQ(Data::ResultType::Complete, result.resultType);
     ASSERT_TRUE(result.nextCursor.has_value());
     EXPECT_EQ("Next1", result.nextCursor.value());
     EXPECT_EQ(Data::CacheScope::Private, result.cacheScope);
@@ -176,7 +176,7 @@ TEST(DataPrompTest, PromptGetResponse)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::GetPromptResultOut{
                                         ._meta =  metaOptRef,
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .description = "A prompt result",
                                         .messages = std::initializer_list<Data::PromptMessage>{
                                             Data::PromptMessage{.role = Data::Role::user,      .content = Data::TextContent{.text = "Hello"}},
@@ -195,7 +195,7 @@ TEST(DataPrompTest, PromptGetResponse)
 
     ASSERT_TRUE(result._meta.has_value());
     EXPECT_EQ("server1", result._meta.value().serverInfo.name);
-    EXPECT_EQ(Data::ResultType::complete, result.resultType);
+    EXPECT_EQ(Data::ResultType::Complete, result.resultType);
     ASSERT_TRUE(result.description.has_value());
     EXPECT_EQ("A prompt result", result.description.value());
     ASSERT_EQ(5, result.messages.size());

@@ -170,7 +170,7 @@ void Client::retrieveFromServerDiscovery(std::function<void()>&& followup)
 {
     transport.sendRequest<Action::DiscoverRequest>(Data::RequestParams{}, [&, followup = std::move(followup)](Data::DiscoverResultIn&& response)
     {
-        if (response.resultType != Data::ResultType::complete) {
+        if (response.resultType != Data::ResultType::Complete) {
             // Error
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.
@@ -224,7 +224,7 @@ void Client::retrieveFromServerPromptList(std::function<void()>&& followup, OptS
 {
     transport.sendRequest<Action::PromptList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListPromptsResultIn&& response) mutable
     {
-        if (response.resultType != Data::ResultType::complete) {
+        if (response.resultType != Data::ResultType::Complete) {
             // Error
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.
@@ -254,7 +254,7 @@ void Client::retrieveFromServerToolList(std::function<void()>&& followup, OptStr
 {
     transport.sendRequest<Action::ToolList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListToolsResultIn&& response) mutable
     {
-        if (response.resultType != Data::ResultType::complete) {
+        if (response.resultType != Data::ResultType::Complete) {
             // Error
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.
@@ -284,7 +284,7 @@ void Client::retrieveFromServerResourceList(std::function<void()>&& followup, Op
 {
     transport.sendRequest<Action::ResourceList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListResourcesResultIn&& response) mutable
     {
-        if (response.resultType != Data::ResultType::complete) {
+        if (response.resultType != Data::ResultType::Complete) {
             // Error
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.
@@ -314,7 +314,7 @@ void Client::retrieveFromServerResTemplateList(std::function<void()>&& followup,
 {
     transport.sendRequest<Action::ResourceTemplatesList>(Data::PaginatedRequestParams{.cursor=cursor}, [&, followup = std::move(followup)](Data::ListResourceTemplatesResultIn&& response) mutable
     {
-        if (response.resultType != Data::ResultType::complete) {
+        if (response.resultType != Data::ResultType::Complete) {
             // Error
             // TODO: If the resultType is asking for user Input then we need to get info from the user
             //       and call again providing the inputs required.

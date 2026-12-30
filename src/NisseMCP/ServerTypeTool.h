@@ -24,7 +24,7 @@ class ServerToolTransport
         ServerToolTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::ToolCall>& transport)
             : transport{transport}
             , responseMeta{meta}
-            , responseResultType{Data::ResultType::complete}
+            , responseResultType{Data::ResultType::Complete}
         {}
 
         void meta(Data::ResultMetaObject const& meta)   {responseMeta = meta;}

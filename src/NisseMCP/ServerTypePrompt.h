@@ -27,7 +27,7 @@ class PromptActionTransport
         PromptActionTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::PromptGet>& transport)
             : transport{transport}
             , responseMeta{meta}
-            , responseResultType{Data::ResultType::complete}
+            , responseResultType{Data::ResultType::Complete}
         {}
         void meta(Data::ResultMetaObject const& meta)   {responseMeta = meta;}
         void resultType(Data::ResultType type)          {responseResultType = type;}

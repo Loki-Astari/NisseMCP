@@ -46,7 +46,7 @@ TEST(DataDiscoveryTest, DiscoverResponse)
     std::vector<Version>    versions{Version::v2024_11_05, Version::v2025_03_26};
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::DiscoverResultOut{
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .supportedVersions = versions,
                                         .capabilities = {
                                             .prompts = {{true}},
@@ -85,7 +85,7 @@ TEST(DataDiscoveryTest, DiscoverResponceClient)
     Data::DiscoverResultIn  result;
     stream >> ThorsAnvil::Serialize::jsonImporter(result);
 
-    EXPECT_EQ(Data::ResultType::complete, result.resultType);
+    EXPECT_EQ(Data::ResultType::Complete, result.resultType);
     ASSERT_EQ(2, result.supportedVersions.size());
     EXPECT_EQ(Version::v2024_11_05, result.supportedVersions[0]);
     EXPECT_EQ(Version::v2025_03_26, result.supportedVersions[1]);
