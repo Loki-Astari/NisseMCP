@@ -19,16 +19,25 @@ TEST(DataCommonTest, ResultTypeInputRequired)
     EXPECT_EQ(R"("input_required")", out);
 }
 
+TEST(DataCommonTest, CacheScopePublic)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::CacheScope::Public);
+
+    EXPECT_EQ(R"("public")", out);
+}
+TEST(DataCommonTest, CacheScopePrivate)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::CacheScope::Private);
+
+    EXPECT_EQ(R"("private")", out);
+}
+
 #if 0
 {
 
-enum class ResultType {complete, input_required}; // TODO Any other string
-// https://modelcontextprotocol.io/specification/
-// There is no specific definition of CacheScope. But I have only seen public/private as the values accepted.
-enum class CacheScope {Public, Private};
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#role
-enum class Role {user, assistant};
+enum class Role {User, assistant};
 using Roles = std::vector<Role>;
 using OptRoles = std::optional<Roles>;
 
