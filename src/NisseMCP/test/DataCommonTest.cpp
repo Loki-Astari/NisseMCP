@@ -113,27 +113,25 @@ TEST(DataCommonTest, LoggingLevelEmergency)
     EXPECT_EQ(R"("emergency")", out);
 }
 
+extern ThorsAnvil::Serialize::PrinterConfig    streamConfig;//{ThorsAnvil::Serialize::OutputType::Stream};
 TEST(DataCommonTest, Icon)
 {
     std::string  out;
-    out << ThorsAnvil::Serialize::jsonExporter(Data::Icon{"1", "2", std::vector<std::string>{"A", "B"}, Data::Theme::Dark}, ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
+    out << ThorsAnvil::Serialize::jsonExporter(Data::Icon{"1", "2", Strings{"A", "B"}, Data::Theme::Dark}, streamConfig);
 
     EXPECT_EQ(R"({"src":"1","mimeType":"2","sizes":["A","B"],"theme":"dark"})", out);
+}
+
+TEST(DataCommonTest, Implementation)
+{
+    std::string  out;
+    out << ThorsAnvil::Serialize::jsonExporter(Data::Implementation{Data::Icons{{"1", "2", Strings{"A", "B"}, Data::Theme::Light}}, "N", "T", "V", "D", "U"}, streamConfig);
+
+    EXPECT_EQ(R"({"icons":[{"src":"1","mimeType":"2","sizes":["A","B"],"theme":"light"}],"name":"N","title":"T","version":"V","description":"D","websiteUrl":"U"})", out);
 }
 #if 0
 {
 
-struct Icon
-{
-    std::string                 src;
-    OptString                   mimeType;
-    OptStrings                  sizes;
-    OptTheme                    theme;
-};
-using Icons = std::vector<Icon>;
-using OptIcons = std::optional<Icons>;
-
-// https://modelcontextprotocol.io/specification/2026-07-28/schema#implementation
 struct Implementation
 {
     OptIcons                    icons;
