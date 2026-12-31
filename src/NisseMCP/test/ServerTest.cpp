@@ -378,6 +378,8 @@ struct TestTool: ServerType::Tool
             name = "TestTool";
             inputSchema = Schema{"schema://A"}
                             .allowAdditionalProperties(false)
+                            .addProperty(Zod{"ThrowServer" , Data::PODType::Integer})
+                            .addProperty(Zod{"Throw" , Data::PODType::Integer})
                             .addProperty(Zod{"PropString", Data::PODType::String}.isRequired())
                             .addProperty(Zod{"PropInteger", Data::PODType::Integer}.defaultValue(42L).minimum(4).maximum(100))
                             .addProperty(Zod{"PropNumber", Data::PODType::Number}.minimum(5).maximum(255))
@@ -391,6 +393,14 @@ struct TestTool: ServerType::Tool
         }
         virtual void call(ServerType::ServerToolTransport& toolTransport, Data::MapPODValue const& values, Data::InputResponses const& /*input*/) override
         {
+            auto find1 = values.find("ThrowServer");
+            if (find1 != values.end()) {
+                throw ErrorOut<LogInfoInternal>{-32, "Bob", LogInfoInternal{"tim", "bad work"}};
+            }
+            auto find2 = values.find("Throw");
+            if (find2 != values.end()) {
+                throw std::runtime_error("Exception from Call");
+            }
             std::vector<Data::ContentBlock> content;
             for (auto const& v: values) {
                 switch (v.second.getType())
@@ -689,6 +699,72 @@ TEST(ServerTest, ToolCall)
     EXPECT_EQ("Prop: Small  Type: String   Value: A", std::get<Data::TextContent>(response.content[7]).text);
     EXPECT_EQ("Prop: Traffic  Type: String   Value: Red", std::get<Data::TextContent>(response.content[8]).text);
     EXPECT_EQ("Prop: URI  Type: String   Value: http://stuff", std::get<Data::TextContent>(response.content[9]).text);
+}
+
+TEST(ServerTest, ToolCallThrows)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = ErrorIn<LogInfoRead>;
+
+    Data::MapPODValue   arguments;
+
+    arguments.insert_or_assign("ThrowServer", 1L);
+    arguments.insert_or_assign("PropString", "DataString");
+
+    TestTool            tool;
+    ServerTester<Test, Response>  server([&](Server& server)
+    {
+        server.addTool(tool);
+    });
+    Response response = server.getServerError(Request{.name = "TestTool", .arguments = std::move(arguments)});
+    ASSERT_TRUE(server.isValid());
+    EXPECT_EQ(-32, response.code);
+    EXPECT_EQ("Bob", response.message);
+}
+
+TEST(ServerTest, ToolCallThrowsStandardException)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::ClientResponse;
+
+    Data::MapPODValue   arguments;
+
+    arguments.insert_or_assign("Throw", 1L);
+    arguments.insert_or_assign("PropString", "DataString");
+
+    TestTool            tool;
+    ServerTester<Test, Response>  server([&](Server& server)
+    {
+        server.addTool(tool);
+    });
+    Response response = server.getServerResponse(Request{.name = "TestTool", .arguments = std::move(arguments)});
+    ASSERT_TRUE(server.isValid());
+    EXPECT_TRUE(response.isError);
+
+#if 0
+}
+
+TEST(ServerTest, ResourceReadThrows)
+{
+    using Test     = Action::ResourceRead;
+    using Request  = Test::Request;
+    using Response = ErrorIn<LogInfoRead>;
+    //using Response = Test::ClientResponse;
+
+    TestResource        resource;
+    ServerTester<Test, Response>  server([&](Server& server)
+    {
+        server.addResource(resource);
+    });
+    Response response = server.getServerError(Request{.inputResponses = Data::InputResponses{{"Throw",{}}}, .uri = "test://resource",});
+
+    ASSERT_TRUE(server.isValid());
+
+    EXPECT_EQ(-32603, response.code);
+    EXPECT_EQ("Internal error", response.message);
+#endif
 }
 
 TEST(ServerTest, ToolCallNoSuchTool)

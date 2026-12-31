@@ -185,10 +185,10 @@ void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Actio
         throw MCP::MCPInvalidParam{"Tool not found"sv, LogInfoInternal{"me", param.name}};
     }
 
-    ServerType::Tool&           tool = *(*find);
-    ServerType::ServerToolTransport         toolTransport{meta, transport};
-    Data::MapPODValue           alternativeValues;
-    Data::MapPODValue&          values = param.arguments.has_value() ? param.arguments.value() : alternativeValues;
+    ServerType::Tool&               tool = *(*find);
+    ServerType::ServerToolTransport toolTransport{meta, transport};
+    Data::MapPODValue               alternativeValues;
+    Data::MapPODValue&              values = param.arguments.has_value() ? param.arguments.value() : alternativeValues;
     try
     {
         if (tool.validateArguments(toolTransport, values)) {
