@@ -9,7 +9,14 @@ constexpr char    mintedUriFormatter[]  = "demo://resource/minted/{}/{}";
 
 void MintedData::sweep(Time now)
 {
-    std::erase_if(minted, [&now](auto const& item) {return item.second.expiresAt < now;});
+    std::erase_if(oldestFirst, [&](auto const& item)
+    {
+        bool remove = item->second.expiresAt < now;
+        if (remove) {
+            minted.erase(item);
+        }
+        return remove;
+    });
 }
 
 std::size_t MintedData::sizeOf(std::string_view uri, MintedResource const& resource)
@@ -20,6 +27,7 @@ std::size_t MintedData::sizeOf(std::string_view uri, MintedResource const& resou
 void MintedData::clearMintedResources()
 {
     minted.clear();
+    oldestFirst.clear();
 }
 
 void MintedData::makeRoom(std::size_t bytes)
@@ -33,6 +41,9 @@ void MintedData::makeRoom(std::size_t bytes)
         }
         total -= sizeOf((*iter)->first, (*iter)->second);
         minted.erase(*iter);
+    }
+    if (minted.empty()) {
+        oldestFirst.clear();
     }
 }
 
