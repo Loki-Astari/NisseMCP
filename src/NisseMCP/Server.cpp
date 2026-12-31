@@ -523,6 +523,7 @@ bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Dat
                 toolTransport.sendResponse(
                     Data::TextContent{.text = std::format("Error: Extra parameter were not allowed {}", value.first)}
                 );
+                ok = false;
             }
         }
     }
