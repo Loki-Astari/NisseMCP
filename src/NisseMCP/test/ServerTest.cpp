@@ -224,6 +224,12 @@ struct TestPrompt: ServerType::Prompt
         {
             transport.sendResponse(std::initializer_list<Data::PromptMessage>{{Data::Role::User, {}}, {Data::Role::User, {}}});
         }
+        virtual bool hasCompletion() const override {return true;}
+        virtual void complete(Data::PromptReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport& transport) override
+        {
+            using namespace std::string_literals;
+            transport.sendResponse({"Prompt-Value1"s, "Prompt-Value2"s, "Prompt-Value3"s});
+        }
 };
 TEST(ServerTest, DiscoveryWithPrompt)
 {
@@ -267,6 +273,12 @@ struct TestResourceTemplate: ServerType::Resource
                     Data::TextBlobResourceContentRange{Data::ResourceContentType::Blob, "test://template#blob", std::format("B1 >{}<", bob)},
             });
         }
+        virtual bool hasCompletion() const override {return true;}
+        virtual void complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport& transport) override
+        {
+            using namespace std::string_literals;
+            transport.sendResponse({"Resource-Value1"s, "Resource-Value2"s, "Resource-Value3"s});
+        }
 };
 TEST(ServerTest, DiscoveryWithResource)
 {
@@ -300,6 +312,51 @@ TEST(ServerTest, DiscoveryWithResourceTemplate)
     ASSERT_TRUE(server.isValid());
 
     EXPECT_TRUE(response.capabilities.resources.has_value());
+}
+
+TEST(ServerTest, CompletionFromResource)
+{
+    using Test     = Action::CompletionComplete;
+    using Request  = Test::Request;
+    using Response = Test::ClientResponse;
+
+    TestResourceTemplate        resource;
+    ServerTester<Test>  server([&](Server& server)
+    {
+        server.addResource(resource);
+    });
+    Response response = server.getServerResponse(Request{{}, Data::ResourceTemplateReference{.uri = "test://template/{Bob}/fork"}, {}, {}});
+    ASSERT_TRUE(server.isValid());
+
+    using namespace std::string_literals;
+    EXPECT_EQ(Data::ResultType::Complete, response.resultType);
+    ASSERT_EQ(3, response.completion.values.size());
+    EXPECT_EQ("Resource-Value1"s, response.completion.values[0]);
+    EXPECT_EQ("Resource-Value2"s, response.completion.values[1]);
+    EXPECT_EQ("Resource-Value3"s, response.completion.values[2]);
+    EXPECT_EQ(false, response.completion.hasMore.has_value());
+}
+TEST(ServerTest, CompletionFromPrompt)
+{
+    using Test     = Action::CompletionComplete;
+    using Request  = Test::Request;
+    using Response = Test::ClientResponse;
+
+    TestPrompt        prompt;
+    ServerTester<Test>  server([&](Server& server)
+    {
+        server.addPrompt(prompt);
+    });
+    Response response = server.getServerResponse(Request{{}, Data::PromptReference{.name = "TestPrompt"}, {}, {}});
+    ASSERT_TRUE(server.isValid());
+
+    using namespace std::string_literals;
+    EXPECT_EQ(Data::ResultType::Complete, response.resultType);
+    ASSERT_EQ(3, response.completion.values.size());
+    EXPECT_EQ("Prompt-Value1"s, response.completion.values[0]);
+    EXPECT_EQ("Prompt-Value2"s, response.completion.values[1]);
+    EXPECT_EQ("Prompt-Value3"s, response.completion.values[2]);
+    EXPECT_EQ(false, response.completion.hasMore.has_value());
 }
 
 struct TestTool: ServerType::Tool
@@ -926,17 +983,20 @@ class ToolInputFromRequest: public ServerType::Tool
         {
             name = "trigger-elicitation-request";
         }
-        virtual void call(ServerType::ServerToolTransport& /*toolTransport*/, Data::MapPODValue const& /*values*/, Data::InputResponses const& /*input*/) override
+        virtual void call(ServerType::ServerToolTransport& toolTransport, Data::MapPODValue const& values, Data::InputResponses const& input) override
         {
-            std::cerr << "Calling Tool\n";
+            toolTransport.sendInputRequest("form", Data::ElicitRequestParams{true, "form", Schema{}.addProperty(Zod{"name", Data::PODType::String})});
+            EXPECT_EQ(1, values.size());
+            EXPECT_EQ(0, input.size());
         }
 };
 
-TEST(ServerTest, ToolInputRequestProvided)
+    // std::stringstream       input{R"({"jsonrpc":"2.0", "id": 1, "method": "tools/call", "params": {"name":"trigger-elicitation-request","arguments":{"a":1},"inputResponses":{"form":{"action":"accept","content":{"firstLine":"It was a dark and stormy night.C","integer":100,"number":3.1415,"untitledSingleSelectEnum":"Rachel","untitledMultipleSelectEnum":["Guitar","Piano"],"titledSingleSelectEnum":"hero-2","titledMultipleSelectEnum":["fish-1","fish-2"],"legacyTitledEnum":"pet-2","name":"A","check":true,"email":"D","homepage":"E","birthdate":"F"}}}}})"};
+TEST(ServerTest, ToolAsksForInput)
 {
     ThorsLogLevelSet(9);
 
-    std::stringstream       input{R"({"jsonrpc":"2.0", "id": 1, "method": "tools/call", "params": {"name":"trigger-elicitation-request","arguments":{},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"mcp-inspector","version":"2.15.0"},"io.modelcontextprotocol/clientCapabilities":{"sampling":{},"elicitation":{"form":{},"url":{}},"roots":{"listChanged":true},"tasks":{"list":{},"cancel":{},"requests":{"sampling":{"createMessage":{}},"elicitation":{"create":{}}}},"extensions":{"io.modelcontextprotocol/tasks":{},"io.modelcontextprotocol/ui":{"mimeTypes":["text/html;profile=mcp-app"],"elicitation":{}},"io.modelcontextprotocol/skills":{}}},"io.modelcontextprotocol/logLevel":"debug","progressToken":"403dcd59-be3b-40fe-95ea-f4cea8fc57b8"},"inputResponses":{"form":{"action":"accept","content":{"firstLine":"It was a dark and stormy night.C","integer":100,"number":3.1415,"untitledSingleSelectEnum":"Rachel","untitledMultipleSelectEnum":["Guitar","Piano"],"titledSingleSelectEnum":"hero-2","titledMultipleSelectEnum":["fish-1","fish-2"],"legacyTitledEnum":"pet-2","name":"A","check":true,"email":"D","homepage":"E","birthdate":"F"}}}}})"};
+    std::stringstream       input{R"({"jsonrpc":"2.0", "id": 1, "method": "tools/call", "params": {"name":"trigger-elicitation-request","arguments":{"a":1}}})"};
     std::stringstream       output;
 
     Transport               transport{input, output};
@@ -948,6 +1008,7 @@ TEST(ServerTest, ToolInputRequestProvided)
     server.addTool(tool);
 
     server.run();
+    EXPECT_EQ(R"({"jsonrpc":"2.0","id":1,"result":{"resultType":"input_required","inputRequests":{"form":{"method":"elicitation/create","params":{"mode":"form","message":"form","requestedSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"name":{"type":"string"}}}}}}}})" "\n", output.str());
 
     std::cerr << "out: " << output.str() << "\n";
 
