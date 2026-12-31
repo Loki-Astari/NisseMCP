@@ -24,7 +24,7 @@ PromptArgs::PromptArgs()
                 };
 }
 
-void PromptArgs::execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments) const
+void PromptArgs::execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments, MCP::Data::InputResponses const&) const
 {
     std::string_view city  = getOrDefault(arguments, "city", ""sv);
     std::string_view state = getOrDefault(arguments, "state", ""sv);

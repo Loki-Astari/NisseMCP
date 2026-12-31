@@ -30,7 +30,7 @@ PlanVacationPrompt::PlanVacationPrompt()
     };
 }
 
-void PlanVacationPrompt::execute(ThorsAnvil::Nisse::MCP::ServerType::PromptActionTransport& transport, ThorsAnvil::Nisse::MCP::Data::ArgumentValues const& /*arguments*/) const
+void PlanVacationPrompt::execute(ThorsAnvil::Nisse::MCP::ServerType::PromptActionTransport& transport, ThorsAnvil::Nisse::MCP::Data::ArgumentValues const& /*arguments*/, ThorsAnvil::Nisse::MCP::Data::InputResponses const&) const
 {
     using ThorsAnvil::Nisse::MCP::Data::Role;
     using ThorsAnvil::Nisse::MCP::Data::TextContent;

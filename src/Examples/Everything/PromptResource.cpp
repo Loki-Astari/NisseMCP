@@ -31,7 +31,7 @@ PromptResource::PromptResource()
                 };
 }
 
-void PromptResource::execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments) const
+void PromptResource::execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments, MCP::Data::InputResponses const&) const
 {
     std::string_view resourceType = getOrDefault(arguments, "resourceType", ""sv);
     if (resourceType != resourceTypeText && resourceType != resourceTypeBlob) {

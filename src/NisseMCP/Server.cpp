@@ -148,9 +148,11 @@ void Server::promptGet(Data::GetPromptRequestParams&& param, ActionTransport<Act
     if (find == std::end(prompts)) {
         throw MCP::MCPInvalidParam{"Unknown Prompt: no_such_promp"sv, LogInfoInternal{"me", param.name}};
     }
-    ServerType::Prompt&                 prompt = *(*find);
-    ServerType::PromptActionTransport   promptGetTransport(meta, transport);
-    prompt.execute(promptGetTransport, param.arguments.value_or(Data::ArgumentValues{}));
+    ServerType::Prompt&                     prompt = *(*find);
+    static const Data::InputResponses       noInput;
+    Data::InputResponses const&             input = param.inputResponses.has_value() ? param.inputResponses.value() : noInput;
+    ServerType::PromptActionTransport       promptGetTransport(meta, transport);
+    prompt.execute(promptGetTransport, param.arguments.value_or(Data::ArgumentValues{}), input);
 }
 
 NISSEMCP_HEADER_ONLY_INCLUDE

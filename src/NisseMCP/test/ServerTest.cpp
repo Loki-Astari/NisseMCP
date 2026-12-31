@@ -223,7 +223,7 @@ struct TestPrompt: ServerType::Prompt
         {
             name = "TestPrompt";
         }
-        virtual void execute(ServerType::PromptActionTransport& transport, Data::ArgumentValues const& arguments) const override
+        virtual void execute(ServerType::PromptActionTransport& transport, Data::ArgumentValues const& arguments, Data::InputResponses const&) const override
         {
             auto shouldThrow = arguments.find("Throw");
             if (shouldThrow != arguments.end()) {

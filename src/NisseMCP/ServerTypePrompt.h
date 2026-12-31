@@ -55,7 +55,7 @@ class Prompt: public Data::Prompt
 {
     public:
         virtual ~Prompt()   {}
-        virtual void execute(PromptActionTransport& transport, Data::ArgumentValues const& arguments) const = 0;
+        virtual void execute(PromptActionTransport& transport, Data::ArgumentValues const& arguments, Data::InputResponses const&) const = 0;
         virtual bool hasCompletion() const {return false;}
         virtual void complete(Data::PromptReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport&) {}
 };
