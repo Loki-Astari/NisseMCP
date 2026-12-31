@@ -138,6 +138,9 @@ class ServerTester
             init(server);
             server.run();
 
+            std::size_t count = std::ranges::count(out.str(), '\n');
+            ASSERT_EQ(1, count);
+
             // Get the JsonRPC output.
             JsonRPCInput responseRPC;
             bool ok = false;
@@ -220,8 +223,12 @@ struct TestPrompt: ServerType::Prompt
         {
             name = "TestPrompt";
         }
-        virtual void execute(ServerType::PromptActionTransport& transport, Data::ArgumentValues const& /*arguments*/) const override
+        virtual void execute(ServerType::PromptActionTransport& transport, Data::ArgumentValues const& arguments) const override
         {
+            auto shouldThrow = arguments.find("Throw");
+            if (shouldThrow != arguments.end()) {
+                throw std::runtime_error("Fail");
+            }
             transport.sendResponse(std::initializer_list<Data::PromptMessage>{{Data::Role::User, {}}, {Data::Role::User, {}}});
         }
         virtual bool hasCompletion() const override {return true;}
@@ -506,6 +513,23 @@ TEST(ServerTest, PromptGet)
     ASSERT_TRUE(server.isValid());
 
     EXPECT_EQ(2, response.messages.size());
+}
+
+TEST(ServerTest, PromptGetThrows)
+{
+    using Test     = Action::PromptGet;
+    using Request  = Test::Request;
+    using Response = ErrorIn<LogInfoRead>;
+
+    TestPrompt          prompt;
+    ServerTester<Test, Response>  server([&](Server& server)
+    {
+        server.addPrompt(prompt);
+    });
+    Response response = server.getServerError(Request{.name = "TestPrompt", .arguments = Data::ArgumentValues{{"Throw","Do"}}});
+    std::cerr << ThorsAnvil::Serialize::jsonExporter(response) << "\n\n";
+    EXPECT_EQ(-32603, response.code);
+    EXPECT_EQ("Internal error", response.message);
 }
 
 TEST(ServerTest, PromptGetNoSuchPrompt)
