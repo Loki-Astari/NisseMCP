@@ -44,16 +44,16 @@ void ToolGetAnnotatedMessage::call(MCP::ServerType::ServerToolTransport& toolTra
     bool        includeImage = values["includeImage"];
 
     if (messageType == "\"error\"") {
-        toolTransport.sendResponse({MCP::Data::TextContent{.text = "Error: Operation failed", .annotations = MCP::Data::Annotations{.audience = {{MCP::Data::Role::user, MCP::Data::Role::assistant}}, .priority = 1.0}}});
+        toolTransport.sendResponse({MCP::Data::TextContent{.text = "Error: Operation failed", .annotations = MCP::Data::Annotations{.audience = {{MCP::Data::Role::User, MCP::Data::Role::Assistant}}, .priority = 1.0}}});
     }
     else if (messageType == "\"success\"") {
-        toolTransport.sendResponse({MCP::Data::TextContent{.text = "Operation completed successfully", .annotations = MCP::Data::Annotations{.audience = {{MCP::Data::Role::user}}, .priority = 0.7}}});
+        toolTransport.sendResponse({MCP::Data::TextContent{.text = "Operation completed successfully", .annotations = MCP::Data::Annotations{.audience = {{MCP::Data::Role::User}}, .priority = 0.7}}});
     }
     else if (messageType == "\"debug\"") {
-        toolTransport.sendResponse({MCP::Data::TextContent{.text = "Debug: Cache hit ratio 0.95, latency 150ms", .annotations = MCP::Data::Annotations{.audience = {{MCP::Data::Role::assistant}}, .priority = 0.3}}});
+        toolTransport.sendResponse({MCP::Data::TextContent{.text = "Debug: Cache hit ratio 0.95, latency 150ms", .annotations = MCP::Data::Annotations{.audience = {{MCP::Data::Role::Assistant}}, .priority = 0.3}}});
     }
 
     if (includeImage) {
-        toolTransport.sendResponse({MCP::Data::ImageContent{.data = mcpTinyImage, .mimeType = "image/png", .annotations = MCP::Data::Annotations{.audience = {{MCP::Data::Role::user}}, .priority = 0.5}}});
+        toolTransport.sendResponse({MCP::Data::ImageContent{.data = mcpTinyImage, .mimeType = "image/png", .annotations = MCP::Data::Annotations{.audience = {{MCP::Data::Role::User}}, .priority = 0.5}}});
     }
 }

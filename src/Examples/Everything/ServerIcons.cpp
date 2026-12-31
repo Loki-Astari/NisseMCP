@@ -17,8 +17,8 @@ MCP::Data::Icons themedIcons(std::string_view glyph)
 {
     static constexpr std::array<std::pair<MCP::Data::Theme, std::string_view>, 2> themes
     {{
-        {MCP::Data::Theme::light, lightThemeStroke},
-        {MCP::Data::Theme::dark,  darkThemeStroke},
+        {MCP::Data::Theme::Light, lightThemeStroke},
+        {MCP::Data::Theme::Dark,  darkThemeStroke},
      }
     };
 

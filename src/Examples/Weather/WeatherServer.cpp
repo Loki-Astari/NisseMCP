@@ -40,9 +40,9 @@ void PlanVacationPrompt::execute(ThorsAnvil::Nisse::MCP::ServerType::PromptActio
 
     transport.sendResponse(std::initializer_list<ThorsAnvil::Nisse::MCP::Data::PromptMessage>
              {
-                {.role = Role::user,      .content = TextContent{.text = "Some Text"}},
-                {.role = Role::assistant, .content = AudioContent{.data = "Some Data", .mimeType = "audio/hi"}},
-                {.role = Role::user,      .content = ResourceLink{.name = "fred", .uri = "http://resource.com/stuff", .description ="fred thinks", .mimeType = "text/url"}},
-                {.role = Role::assistant, .content = EmbeddedResource{.resource = {ThorsAnvil::Nisse::MCP::Data::ResourceContentType::Text, "https://resource.com/other", "text/other", "More text"}}}
+                {.role = Role::User,      .content = TextContent{.text = "Some Text"}},
+                {.role = Role::Assistant, .content = AudioContent{.data = "Some Data", .mimeType = "audio/hi"}},
+                {.role = Role::User,      .content = ResourceLink{.name = "fred", .uri = "http://resource.com/stuff", .description ="fred thinks", .mimeType = "text/url"}},
+                {.role = Role::Assistant, .content = EmbeddedResource{.resource = {ThorsAnvil::Nisse::MCP::Data::ResourceContentType::Text, "https://resource.com/other", "text/other", "More text"}}}
              });
 }

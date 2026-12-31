@@ -46,8 +46,8 @@ void PromptResource::execute(MCP::ServerType::PromptActionTransport& transport, 
     MCP::Data::TextBlobResourceContent resource = resourceType == resourceTypeText ? textResource(textResourceUri(resourceId), resourceId) : blobResource(blobResourceUri(resourceId), resourceId);
     transport.sendResponse(std::initializer_list<MCP::Data::PromptMessage>
            {
-                {MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("This prompt includes the {} resource with id: {}. Please analyze the following resource:", resourceType, resourceId)}},
-                {MCP::Data::Role::user, MCP::Data::EmbeddedResource{.resource = std::move(resource)}}
+                {MCP::Data::Role::User, MCP::Data::TextContent{.text = std::format("This prompt includes the {} resource with id: {}. Please analyze the following resource:", resourceType, resourceId)}},
+                {MCP::Data::Role::User, MCP::Data::EmbeddedResource{.resource = std::move(resource)}}
            });
 }
 
