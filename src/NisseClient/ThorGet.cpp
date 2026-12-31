@@ -11,17 +11,11 @@ ThorsAnvil::ThorsSocket::SocketInit ThorGet::getInit(URL const& url)
 {
     int port;
     if (url.protocol() == "http") {
-        port = 80;
-        if (url.port() != "") {
-            port = std::stoi(std::string{url.port()});
-        }
+        port = url.customPort(80);
         return ThorsAnvil::ThorsSocket::SocketInfo{url.host(), port};
     }
     if (url.protocol() == "https") {
-        port = 443;
-        if (url.port() != "") {
-            port = std::stoi(std::string{url.port()});
-        }
+        port = url.customPort(443);
         return ThorsAnvil::ThorsSocket::SSocketInfo{url.host(), port, ctx, ThorsAnvil::ThorsSocket::DeferAccept::No};
     }
     // Assume File.
