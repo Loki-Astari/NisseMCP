@@ -151,7 +151,7 @@ void Server::promptGet(Data::GetPromptRequestParams&& param, ActionTransport<Act
     ServerType::Prompt&                     prompt = *(*find);
     static const Data::InputResponses       noInput;
     Data::InputResponses const&             input = param.inputResponses.has_value() ? param.inputResponses.value() : noInput;
-    ServerType::PromptActionTransport       promptGetTransport(meta, param._meta.progressToken, transport);
+    ServerType::PromptActionTransport       promptGetTransport(meta, param._meta, transport);
     prompt.execute(promptGetTransport, param.arguments.value_or(Data::ArgumentValues{}), input);
 }
 
@@ -173,7 +173,7 @@ void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTranspor
     ServerType::Resource&                   resource = *(*find);
     static const Data::InputResponses       noInput;
     Data::InputResponses const&             input = param.inputResponses.has_value() ? param.inputResponses.value() : noInput;
-    ServerType::ResourceActionTransport     resourceTransport{meta, param._meta.progressToken, transport};
+    ServerType::ResourceActionTransport     resourceTransport{meta, param._meta, transport};
     resource.getResource(resourceTransport, values, input);
 }
 
@@ -186,7 +186,7 @@ void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Actio
     }
 
     ServerType::Tool&               tool = *(*find);
-    ServerType::ServerToolTransport toolTransport{meta, param._meta.progressToken, transport};
+    ServerType::ServerToolTransport toolTransport{meta, param._meta, transport};
     Data::MapPODValue               alternativeValues;
     Data::MapPODValue&              values = param.arguments.has_value() ? param.arguments.value() : alternativeValues;
     try

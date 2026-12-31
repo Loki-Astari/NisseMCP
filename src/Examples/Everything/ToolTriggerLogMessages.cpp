@@ -2,7 +2,9 @@
 #include "ServerIcons.h"
 #include "Utility.h"
 
+#include "NisseMCP/DataCommon.h"
 #include "NisseMCP/Schema.h"
+#include "ThorSerialize/JsonThor.h"
 
 namespace MCP = ThorsAnvil::Nisse::MCP;
 using namespace std::string_literals;
@@ -29,8 +31,24 @@ ToolTriggerLogMessages::ToolTriggerLogMessages()
 
 void ToolTriggerLogMessages::call(MCP::ServerType::ServerToolTransport& toolTransport, MCP::Data::MapPODValue const& /*values*/, MCP::Data::InputResponses const& /*input*/)
 {
-    // TODO: For each Data::LoggingLevel at or above the request's _meta.logLevel
-    //          send "notifications/message" {level, logger: "everything", data: "<level>-level message"}
-    //       If the request has no logLevel then nothing must be sent. A tool can't see the request's _meta.
-    sendNotSupported(toolTransport, "notifications/message", "request log level and log notifications");
+    static const MCP::Data::LoggingLevel levels[]= {MCP::Data::LoggingLevel::Debug,
+                                                    MCP::Data::LoggingLevel::Info,
+                                                    MCP::Data::LoggingLevel::Notice,
+                                                    MCP::Data::LoggingLevel::Warning,
+                                                    MCP::Data::LoggingLevel::Error,
+                                                    MCP::Data::LoggingLevel::Critical,
+                                                    MCP::Data::LoggingLevel::Alert,
+                                                    MCP::Data::LoggingLevel::Emergency
+                                                   };
+
+    std::stringstream all;
+    for (auto level: levels) {
+        all << ThorsAnvil::Serialize::jsonExporter(level) << ", ";
+        std::stringstream logger;
+        logger << ThorsAnvil::Serialize::jsonExporter(level) << "-level message";
+
+        using namespace std::string_literals;
+        toolTransport.sendLog(level, logger.str(), "everything"s);
+    }
+    toolTransport.sendResponse(MCP::Data::TextContent{.text = std::format("Sent one log message at each of {} levels ({}). The ones below this request's log level were dropped.", std::size(levels), all.str())});
 }

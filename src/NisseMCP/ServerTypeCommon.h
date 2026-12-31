@@ -3,6 +3,7 @@
 
 #include "NisseMCPConfig.h"
 #include "ActionNotification.h"
+#include "DataCommon.h"
 #include "Reactor.h"
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
@@ -12,17 +13,25 @@ class ServerTransport
 {
     protected:
         ActionTransport<A>&                     transport;
-        Data::OptProgressToken&                 progressToken;
+        Data::RequestMetaObject&                meta;
     public:
-        ServerTransport(Data::OptProgressToken& progressToken, ActionTransport<A>& transport)
+        ServerTransport(Data::RequestMetaObject& meta, ActionTransport<A>& transport)
             : transport{transport}
-            , progressToken{progressToken}
+            , meta{meta}
         {}
         void sendProgress(double current, double max = 1.0)
         {
-            if (progressToken.has_value()) {
-                using Request = typename Action::ProgressNotification::Request;
-                transport.template sendNotification<Action::ProgressNotification>(Request{.progressToken = progressToken.value(), .progress = current, .total = max});
+            if (meta.progressToken.has_value()) {
+                using Request = Action::ProgressNotification::Request;
+                transport.template sendNotification<Action::ProgressNotification>(Request{.progressToken = meta.progressToken.value(), .progress = current, .total = max});
+            }
+        }
+        template<typename T>
+        void sendLog(Data::LoggingLevel loglevel, OptString const& logger, T const& data)
+        {
+            if (loglevel >= meta.logLevel.value_or(Data::LoggingLevel::Emergency)) {
+                using Request = Action::LoggingMessageNotification<T>::Request;
+                transport.template sendNotification<Action::LoggingMessageNotification<T>>(Request{.level = loglevel, .logger = logger, .data = data});
             }
         }
 };

@@ -26,8 +26,8 @@ class ResourceActionTransport: public ServerTransport<Action::ResourceRead>
     Data::CacheScope                        responseCacheScope;
 
     public:
-        ResourceActionTransport(Data::OptResultMetaObject& meta, Data::OptProgressToken& progressToken, ActionTransport<Action::ResourceRead>& transport)
-            : ServerTransport{progressToken, transport}
+        ResourceActionTransport(Data::OptResultMetaObject& meta, Data::RequestMetaObject& requestMeta, ActionTransport<Action::ResourceRead>& transport)
+            : ServerTransport{requestMeta, transport}
             , responseMeta{meta}
             , responseResultType{Data::ResultType::Complete}
             , responseTtlMs{60'000}

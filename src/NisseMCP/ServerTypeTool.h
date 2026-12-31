@@ -21,8 +21,8 @@ class ServerToolTransport: public ServerTransport<Action::ToolCall>
     Data::ResultType                        responseResultType;
     OptBool                                 responseIsError;
     public:
-        ServerToolTransport(Data::OptResultMetaObject& meta, Data::OptProgressToken& progressToken, ActionTransport<Action::ToolCall>& transport)
-            : ServerTransport{progressToken, transport}
+        ServerToolTransport(Data::OptResultMetaObject& meta, Data::RequestMetaObject& requestMeta, ActionTransport<Action::ToolCall>& transport)
+            : ServerTransport{requestMeta, transport}
             , responseMeta{meta}
             , responseResultType{Data::ResultType::Complete}
         {}

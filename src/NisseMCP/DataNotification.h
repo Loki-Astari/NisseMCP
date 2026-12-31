@@ -3,6 +3,7 @@
 
 #include "NisseMCPConfig.h"
 #include "DataCommon.h"
+#include <functional>
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#notifications/progress
 namespace ThorsAnvil::Nisse::MCP::Data
@@ -18,9 +19,19 @@ struct ProgressNotificationParams
     OptString                       message;
 };
 
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#loggingmessagenotificationparams
+template<typename T>
+struct LoggingMessageNotificationParams
+{
+    OptNotificationMetaObject   /**/_meta;
+    Data::LoggingLevel              level;
+    OptString                       logger;
+    std::reference_wrapper<T const> data;
+};
 
 }
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ProgressNotificationParams,      _meta, progressToken, progress, total, message);
+ThorsAnvil_Template_MakeTrait(1, ThorsAnvil::Nisse::MCP::Data::LoggingMessageNotificationParams,      _meta, level, logger, data);
 
 #endif

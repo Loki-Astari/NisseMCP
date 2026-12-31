@@ -16,6 +16,15 @@ struct ProgressNotification
     using Request           = Data::ProgressNotificationParams;
 };
 
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#loggingmessagenotification
+template<typename T>
+struct LoggingMessageNotification
+{
+    ACTION_METHOD(notifications/message)
+    static bool constexpr    inputRequestValid{false};
+    using Request           = Data::LoggingMessageNotificationParams<T>;
+};
+
 }
 
 #endif

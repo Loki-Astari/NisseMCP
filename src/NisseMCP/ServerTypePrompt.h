@@ -24,8 +24,8 @@ class PromptActionTransport: public ServerTransport<Action::PromptGet>
     Data::ResultType                        responseResultType;
     OptString                               responseDescription;
     public:
-        PromptActionTransport(Data::OptResultMetaObject& meta, Data::OptProgressToken& progressToken, ActionTransport<Action::PromptGet>& transport)
-            : ServerTransport{progressToken, transport}
+        PromptActionTransport(Data::OptResultMetaObject& meta, Data::RequestMetaObject& requestMeta, ActionTransport<Action::PromptGet>& transport)
+            : ServerTransport{requestMeta, transport}
             , responseMeta{meta}
             , responseResultType{Data::ResultType::Complete}
         {}
