@@ -23,7 +23,7 @@ ResourceFile::ResourceFile(std::string_view directory, std::string_view localFil
     icons = resourceIcons;
 }
 
-void ResourceFile::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& /*values*/) const
+void ResourceFile::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& /*values*/, MCP::Data::InputResponses const&) const
 {
     std::ifstream file{fileName};
     resourceTransport.sendResponse({MCP::Data::ResourceContentType::Text, uri.value(), mimeType.value(), std::ranges::subrange{std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{}}});

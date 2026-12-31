@@ -168,9 +168,11 @@ void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTranspor
         }
     }
 
-    ServerType::Resource&           resource = *(*find);
+    ServerType::Resource&                   resource = *(*find);
+    static const Data::InputResponses       noInput;
+    Data::InputResponses const&             input = param.inputResponses.has_value() ? param.inputResponses.value() : noInput;
     ServerType::ResourceActionTransport     resourceTransport{meta, transport};
-    resource.getResource(resourceTransport, values);
+    resource.getResource(resourceTransport, values, input);
 }
 
 NISSEMCP_HEADER_ONLY_INCLUDE
@@ -189,7 +191,7 @@ void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Actio
     {
         if (tool.validateArguments(toolTransport, values)) {
             static const Data::InputResponses  noInput;
-            Data::InputResponses const&  input = param.inputResponses.value_or(noInput);
+            Data::InputResponses const&  input = param.inputResponses.has_value() ? param.inputResponses.value() : noInput;
             tool.call(toolTransport, values, input);
         }
     }

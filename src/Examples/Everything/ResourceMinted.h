@@ -21,7 +21,7 @@ class ResourceMinted: public MCP::ServerType::Resource
     MintedData&     mintedData;
     public:
         ResourceMinted(MintedData& mintedData);
-        virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&) const override;
+        virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&, MCP::Data::InputResponses const&) const override;
 };
 
 #endif

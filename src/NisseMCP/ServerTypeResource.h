@@ -74,7 +74,7 @@ class Resource: public Data::Resource
             }
         }
         virtual ~Resource()  {}
-        virtual void getResource(ResourceActionTransport& resourceTransport, MapString const& val) const = 0;
+        virtual void getResource(ResourceActionTransport& resourceTransport, MapString const& val, Data::InputResponses const& input) const = 0;
         virtual bool hasCompletion() const {return false;}
         virtual void complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport&) {}
 

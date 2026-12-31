@@ -258,7 +258,7 @@ struct TestResource: ServerType::Resource
 {
     public:
         TestResource(): ServerType::Resource{"test://resource"} {}
-        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& /*val*/) const override
+        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val, Data::InputResponses const& /*input*/) const override
         {
             resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{
                     Data::TextBlobResourceContentRange{Data::ResourceContentType::Text, "test://resource", "R1"},
@@ -270,7 +270,7 @@ struct TestResourceTemplate: ServerType::Resource
 {
     public:
         TestResourceTemplate(): ServerType::Resource{"test://template/{Bob}/fork"} {}
-        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val) const override
+        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val, Data::InputResponses const& /*input*/) const override
         {
             using namespace std::string_literals;
             auto find = val.find("Bob");
