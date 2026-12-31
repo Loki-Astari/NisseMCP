@@ -42,9 +42,10 @@ class ActionTransport
         {
             transport.sendRequest<Action>(request, std::move(action));
         }
-        void sendNotification(typename Action::Request const& request)    const
+        template<typename NotificationAction>
+        void sendNotification(typename NotificationAction::Request const& request)    const
         {
-            transport.sendNotification<Action>(request);
+            transport.sendNotification<NotificationAction>(request);
         }
         template<typename ErrorData = LogInfoInternal>
         void sendError(ErrorOut<ErrorData> const& error, std::string_view className = "", std::string_view method = "", std::string_view message = "")

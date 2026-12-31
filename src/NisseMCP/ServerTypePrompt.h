@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_SERVER_TYPE_PROMPT_H
 
 #include "NisseMCPConfig.h"
+#include "ServerTypeCommon.h"
 #include "DataCommon.h"
 #include "DataCompletion.h"
 #include "ActionPrompt.h"
@@ -17,15 +18,14 @@
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {
-class PromptActionTransport
+class PromptActionTransport: public ServerTransport<Action::PromptGet>
 {
-    ActionTransport<Action::PromptGet>&     transport;
     Data::OptCRefResultMetaObject           responseMeta;
     Data::ResultType                        responseResultType;
     OptString                               responseDescription;
     public:
-        PromptActionTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::PromptGet>& transport)
-            : transport{transport}
+        PromptActionTransport(Data::OptResultMetaObject& meta, Data::OptProgressToken& progressToken, ActionTransport<Action::PromptGet>& transport)
+            : ServerTransport{progressToken, transport}
             , responseMeta{meta}
             , responseResultType{Data::ResultType::Complete}
         {}

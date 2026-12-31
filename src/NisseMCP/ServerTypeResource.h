@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_SERVER_TYPE_RESOURCE_H
 
 #include "NisseMCPConfig.h"
+#include "ServerTypeCommon.h"
 #include "ActionResource.h"
 #include "ActionCompletion.h"
 #include "Reactor.h"
@@ -17,17 +18,16 @@
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {
-class ResourceActionTransport
+class ResourceActionTransport: public ServerTransport<Action::ResourceRead>
 {
-    ActionTransport<Action::ResourceRead>&  transport;
     Data::OptCRefResultMetaObject           responseMeta;
     Data::ResultType                        responseResultType;
     long                                    responseTtlMs;
     Data::CacheScope                        responseCacheScope;
 
     public:
-        ResourceActionTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::ResourceRead>& transport)
-            : transport{transport}
+        ResourceActionTransport(Data::OptResultMetaObject& meta, Data::OptProgressToken& progressToken, ActionTransport<Action::ResourceRead>& transport)
+            : ServerTransport{progressToken, transport}
             , responseMeta{meta}
             , responseResultType{Data::ResultType::Complete}
             , responseTtlMs{60'000}

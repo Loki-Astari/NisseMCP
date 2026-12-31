@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_SERVER_TYPE_TOOL_H
 
 #include "NisseMCPConfig.h"
+#include "ServerTypeCommon.h"
 #include "ActionTool.h"
 #include "Reactor.h"
 
@@ -14,15 +15,14 @@
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {
-class ServerToolTransport
+class ServerToolTransport: public ServerTransport<Action::ToolCall>
 {
-    ActionTransport<Action::ToolCall>&      transport;
     Data::OptCRefResultMetaObject           responseMeta;
     Data::ResultType                        responseResultType;
     OptBool                                 responseIsError;
     public:
-        ServerToolTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::ToolCall>& transport)
-            : transport{transport}
+        ServerToolTransport(Data::OptResultMetaObject& meta, Data::OptProgressToken& progressToken, ActionTransport<Action::ToolCall>& transport)
+            : ServerTransport{progressToken, transport}
             , responseMeta{meta}
             , responseResultType{Data::ResultType::Complete}
         {}
