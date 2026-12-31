@@ -278,8 +278,8 @@ NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::addTool(ServerType::Tool& tool)
 {
     tools.emplace_back(&tool);
-    if (args.promptUpdateNotify && isRunning()) {
-        transport.sendNotification<Action::PromptListChangedNotification>(Data::NotificationParams{});
+    if (args.toolUpdateNotify && isRunning()) {
+        transport.sendNotification<Action::ToolListChangedNotification>(Data::NotificationParams{});
     }
 }
 

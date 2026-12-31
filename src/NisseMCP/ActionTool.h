@@ -33,6 +33,14 @@ struct ToolCall
     using ClientResponse    = Data::CallToolResultIn;   // Data::InputRequiredResult
 };
 
+// https://modelcontextprotocol.io/specification/2026-07-28/schema#toollistchangednotification
+struct ToolListChangedNotification
+{
+    ACTION_METHOD(notifications/tools/list_changed)
+    static bool constexpr    inputRequestValid{false};
+    using Request           = Data::NotificationParams;
+};
+
 }
 
 #endif
