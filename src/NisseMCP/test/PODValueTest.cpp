@@ -53,6 +53,16 @@ TEST(PODValueTest, PODValueDouble)
     EXPECT_EQ(345.5, std::get<double>(value));
 }
 
+TEST(PODValueTest, PODValueNull)
+{
+    PODValue    valuePOD(123.5);
+    auto&       value = valuePOD.getValue();
+    EXPECT_EQ(123.5, std::get<double>(value));
+
+    valuePOD = nullptr;
+    EXPECT_EQ(PODValue{nullptr}, valuePOD);
+}
+
 TEST(PODValueTest, PODValueCOPY)
 {
     PODValue    valuePOD1(5L);
@@ -64,7 +74,7 @@ TEST(PODValueTest, PODValueCOPY)
     EXPECT_EQ("Hi There", std::get<std::string>(value));
 }
 
-TEST(PODValueTest, SerializeLong)
+TEST(PODValueTest, DeSerializeLong)
 {
     PODValue    valuePOD(123L);
 
@@ -86,7 +96,7 @@ TEST(PODValueTest, SerializeLong)
     EXPECT_EQ(456, std::get<long>(valuePOD.getValue()));
 }
 
-TEST(PODValueTest, SerializeBool)
+TEST(PODValueTest, DeSerializeBool)
 {
     PODValue    valuePOD(true);
 
@@ -113,7 +123,7 @@ TEST(PODValueTest, SerializeBool)
     EXPECT_EQ(false, std::get<bool>(valuePOD.getValue()));
 }
 
-TEST(PODValueTest, SerializeDouble)
+TEST(PODValueTest, DeSerializeDouble)
 {
     PODValue    valuePOD(123.5);
 
@@ -133,7 +143,7 @@ TEST(PODValueTest, SerializeDouble)
     EXPECT_EQ(456.5, std::get<double>(valuePOD.getValue()));
 }
 
-TEST(PODValueTest, SerializeString)
+TEST(PODValueTest, DeSerializeString)
 {
     PODValue    valuePOD("This is a time to test a string");
 
@@ -152,8 +162,27 @@ TEST(PODValueTest, SerializeString)
     EXPECT_FALSE(test);
     EXPECT_EQ("Text to read", std::get<std::string>(valuePOD.getValue()));
 }
+TEST(PODValueTest, DeSerializeNull)
+{
+    PODValue    valuePOD(nullptr);
 
-TEST(PODValueTest, SerializeStructure)
+    std::stringstream out;
+    bool test = false;
+    if (out << ThorsAnvil::Serialize::jsonExporter(valuePOD)) {
+        test = true;
+    }
+    EXPECT_TRUE(test);
+    EXPECT_EQ(R"(null)", out.str());
+
+    std::stringstream   in(R"(null)");
+    if (in >> ThorsAnvil::Serialize::jsonImporter(valuePOD)) {
+        test = false;
+    }
+    EXPECT_FALSE(test);
+    EXPECT_EQ(PODValue{nullptr}, valuePOD);
+}
+
+TEST(PODValueTest, DeSerializeStructure)
 {
     PODValue            valuePOD;
     std::stringstream   in(R"({"field1":123})");
@@ -164,4 +193,91 @@ TEST(PODValueTest, SerializeStructure)
     EXPECT_TRUE(test);
     EXPECT_EQ(PODType::Object, valuePOD.getType());
 }
+TEST(PODValueTest, SerializeLong)
+{
+    PODValue    valuePOD(123L);
 
+    std::stringstream out;
+    bool test = false;
+    if (out << valuePOD) {
+        test = true;
+    }
+    EXPECT_TRUE(test);
+
+    EXPECT_EQ("123", out.str());
+}
+
+TEST(PODValueTest, SerializeBool)
+{
+    PODValue    valuePOD(true);
+
+    std::stringstream out1;
+    bool test = false;
+    if (out1 << valuePOD) {
+        test = true;
+    }
+    EXPECT_TRUE(test);
+    EXPECT_EQ("1", out1.str());
+}
+
+TEST(PODValueTest, SerializeDouble)
+{
+    PODValue    valuePOD(123.5);
+
+    std::stringstream out;
+    bool test = false;
+    if (out << valuePOD) {
+        test = true;
+    }
+    EXPECT_TRUE(test);
+    EXPECT_EQ("123.5", out.str());
+}
+
+TEST(PODValueTest, SerializeString)
+{
+    PODValue    valuePOD("This is a time to test a string");
+
+    std::stringstream out;
+    bool test = false;
+    if (out << valuePOD) {
+        test = true;
+    }
+    EXPECT_TRUE(test);
+    EXPECT_EQ(R"(This is a time to test a string)", out.str());
+}
+TEST(PODValueTest, SerializeNull)
+{
+    PODValue    valuePOD(nullptr);
+
+    std::stringstream out;
+    bool test = false;
+    if (out << valuePOD) {
+        test = true;
+    }
+    EXPECT_TRUE(test);
+    EXPECT_EQ(R"(null)", out.str());
+}
+TEST(PODValueTest, SerializeArray)
+{
+    PODValue    valuePOD = PODValue::scanJSON("[1,2,34]");
+
+    std::stringstream out;
+    bool test = false;
+    if (out << valuePOD) {
+        test = true;
+    }
+    EXPECT_TRUE(test);
+    EXPECT_EQ(R"([1,2,34])", out.str());
+}
+TEST(PODValueTest, SerializeObject)
+{
+    PODValue    valuePOD = PODValue::scanJSON(R"({"name":"1234","value":"two"})");
+
+    std::stringstream out;
+    bool test = false;
+    if (out << valuePOD) {
+        test = true;
+    }
+    EXPECT_TRUE(test);
+    EXPECT_EQ(R"({"name":"1234","value":"two"})", out.str());
+}
