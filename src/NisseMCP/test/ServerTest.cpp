@@ -258,8 +258,12 @@ struct TestResource: ServerType::Resource
 {
     public:
         TestResource(): ServerType::Resource{"test://resource"} {}
-        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val, Data::InputResponses const& /*input*/) const override
+        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val, Data::InputResponses const& input) const override
         {
+            auto find = input.find("Throw");
+            if (find != input.end()) {
+                throw std::runtime_error("Resource Throw");
+            }
             resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{
                     Data::TextBlobResourceContentRange{Data::ResourceContentType::Text, "test://resource", "R1"},
                     Data::TextBlobResourceContentRange{Data::ResourceContentType::Blob, "test://resource#blob", "B1"},
@@ -573,6 +577,27 @@ TEST(ServerTest, ResourceRead)
     ASSERT_TRUE(response.contents[1].blob.has_value());
     EXPECT_EQ("QjE=", response.contents[1].blob.value());
 }
+
+TEST(ServerTest, ResourceReadThrows)
+{
+    using Test     = Action::ResourceRead;
+    using Request  = Test::Request;
+    using Response = ErrorIn<LogInfoRead>;
+    //using Response = Test::ClientResponse;
+
+    TestResource        resource;
+    ServerTester<Test, Response>  server([&](Server& server)
+    {
+        server.addResource(resource);
+    });
+    Response response = server.getServerError(Request{.inputResponses = Data::InputResponses{{"Throw",{}}}, .uri = "test://resource",});
+
+    ASSERT_TRUE(server.isValid());
+
+    EXPECT_EQ(-32603, response.code);
+    EXPECT_EQ("Internal error", response.message);
+}
+
 
 TEST(ServerTest, ResourceTemplateRead)
 {
@@ -1037,3 +1062,4 @@ TEST(ServerTest, ToolAsksForInput)
     std::cerr << "out: " << output.str() << "\n";
 
 }
+
