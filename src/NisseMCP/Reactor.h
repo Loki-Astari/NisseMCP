@@ -32,7 +32,7 @@ class ActionTransport
         {}
         ~ActionTransport()
         {
-            if (id.has_value() && !replied) {
+            if (std::uncaught_exceptions() == 0 && id.has_value() && !replied) {
                 transport.sendError(id.value(), MCPInternalError{LogInfoInternal{"me", "Destroying"}}, "ThorsAnvil::Nisse::MCP::ActionTransport", "~ActionTransport", "No response was sent to the client. Generating error");
             }
         }
@@ -156,9 +156,9 @@ class Reactor
                 }
 
                 ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Handling request");
-                ActionTransport<Action>     localTransport{transport, id};
                 try
                 {
+                    ActionTransport<Action>     localTransport{transport, id};
                     func(std::move(request), localTransport);
                 }
                 catch (ErrorOut<LogInfoInternal> const& e)
