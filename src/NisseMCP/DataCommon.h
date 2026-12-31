@@ -147,7 +147,7 @@ struct PaginatedRequestParams
 struct Annotations
 {
     OptRoles            audience;
-    OptLong             priority;
+    OptDouble           priority;
     OptString           lastModified;
 };
 using OptAnnotations = std::optional<Annotations>;
