@@ -178,6 +178,9 @@ class ServerTester
             init(server);
             server.run();
 
+            std::size_t count = std::ranges::count(out.str(), '\n');
+            ASSERT_EQ(1, count);
+
             // Get the JsonRPC output.
             JsonRPCInput responseRPC;
             bool ok = false;
