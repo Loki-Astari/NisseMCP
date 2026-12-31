@@ -12,11 +12,11 @@ ThorsAnvil::ThorsSocket::SocketInit ThorGet::getInit(URL const& url)
     int port;
     if (url.protocol() == "http") {
         port = url.customPort(80);
-        return ThorsAnvil::ThorsSocket::SocketInfo{url.host(), port};
+        return ThorsAnvil::ThorsSocket::SocketInfo{url.hostname(), port};
     }
     if (url.protocol() == "https") {
         port = url.customPort(443);
-        return ThorsAnvil::ThorsSocket::SSocketInfo{url.host(), port, ctx, ThorsAnvil::ThorsSocket::DeferAccept::No};
+        return ThorsAnvil::ThorsSocket::SSocketInfo{url.hostname(), port, ctx, ThorsAnvil::ThorsSocket::DeferAccept::No};
     }
     // Assume File.
     throw std::runtime_error("Invalid protocol");
