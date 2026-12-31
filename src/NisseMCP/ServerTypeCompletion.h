@@ -37,15 +37,15 @@ class CompletionActionTransport
         void total(long total)                          {responseTotal = total;}
         void hasMore(bool more)                         {responseHasMore = more;}
 
-        template<std::ranges::input_range R>
+        template<std::ranges::input_range R = std::initializer_list<std::string_view>>
         requires Data::IsStringLike<std::ranges::range_value_t<R>>::value
         void sendResponse(R promptMessages)
         {
-            transport.sendResponse(Data::CompleteResultOut{responseMeta, responseResultType, Data::CompletionOut{promptMessages, responseTotal, responseHasMore}});
+            transport.sendResponse(Data::CompleteResultOut{responseMeta, responseResultType, Data::CompletionOut{std::move(std::move(promptMessages)), responseTotal, responseHasMore}});
         }
         template<typename S>
         requires Data::IsStringLike<S>::value
-        void sendResponse(S const& promptMessage)   {sendResponse(std::initializer_list<S>{promptMessage});}
+        void sendResponse(S const& promptMessage)   {sendResponse(std::initializer_list<std::string_view>{promptMessage});}
         void sendResponse()                         {sendResponse(std::initializer_list<std::string_view>{});}
 
 };
