@@ -25,6 +25,7 @@ class MapPODValue: private MapPODValueStorage
         using MapPODValueStorage::find;
         using MapPODValueStorage::begin;
         using MapPODValueStorage::end;
+        using MapPODValueStorage::size;
         PODValue const& operator[](std::string const& index) const;
 };
 

@@ -20,7 +20,7 @@ namespace
                     .clientInfo = Data::Implementation
                     {
                         .icons = {{
-                            Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2"}}, .theme = Data::Theme::dark},
+                            Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2"}}, .theme = Data::Theme::Dark},
                         }},
                         .name = "client1",
                         .title = "The main client",
@@ -29,7 +29,7 @@ namespace
                         .websiteUrl = "A web"
                     },
                     .clientCapabilities = {},
-                    .logLevel = Data::LoggingLevel::critical
+                    .logLevel = Data::LoggingLevel::Critical
                };
     }
 }
@@ -54,7 +54,7 @@ TEST(DataPrompTest, PromptListRequest)
     ASSERT_TRUE(result._meta.clientInfo.has_value());
     EXPECT_EQ("client1", result._meta.clientInfo.value().name);
     ASSERT_TRUE(result._meta.logLevel.has_value());
-    EXPECT_EQ(Data::LoggingLevel::critical, result._meta.logLevel.value());
+    EXPECT_EQ(Data::LoggingLevel::Critical, result._meta.logLevel.value());
     ASSERT_TRUE(result.cursor.has_value());
     EXPECT_EQ("Cursor1", result.cursor.value());
 }
@@ -66,7 +66,7 @@ TEST(DataPrompTest, PromptListResponse)
                                 .title = "Prompt One",
                                 .description = "The first prompt",
                                 .icons = {{
-                                    Data::Icon{.src = "P", .mimeType = "p/p1", .sizes = {{"1"}}, .theme = Data::Theme::light}
+                                    Data::Icon{.src = "P", .mimeType = "p/p1", .sizes = {{"1"}}, .theme = Data::Theme::Light}
                                 }},
                                 .arguments = {{
                                     Data::PromptArgument{.name = "arg1", .title = "Arg One", .description = "First arg", .required = true},
@@ -80,7 +80,7 @@ TEST(DataPrompTest, PromptListResponse)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ListPromptsResultOut{
                                         .prompts = {std::ref(prompt1), std::ref(prompt2)},
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .nextCursor = "Next1",
                                         .cacheScope = Data::CacheScope::Private,
                                         .ttlMs = 30000,
@@ -110,7 +110,7 @@ TEST(DataPrompTest, PromptListResponse)
     EXPECT_EQ("arg2", result.prompts[0].arguments.value()[1].name);
     EXPECT_EQ("prompt2", result.prompts[1].name);
     EXPECT_FALSE(result.prompts[1].title.has_value());
-    EXPECT_EQ(Data::ResultType::complete, result.resultType);
+    EXPECT_EQ(Data::ResultType::Complete, result.resultType);
     ASSERT_TRUE(result.nextCursor.has_value());
     EXPECT_EQ("Next1", result.nextCursor.value());
     EXPECT_EQ(Data::CacheScope::Private, result.cacheScope);
@@ -176,14 +176,14 @@ TEST(DataPrompTest, PromptGetResponse)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::GetPromptResultOut{
                                         ._meta =  metaOptRef,
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .description = "A prompt result",
                                         .messages = std::initializer_list<Data::PromptMessage>{
-                                            Data::PromptMessage{.role = Data::Role::user,      .content = Data::TextContent{.text = "Hello"}},
-                                            Data::PromptMessage{.role = Data::Role::assistant, .content = Data::ImageContent{.data = "ImgData", .mimeType = "image/png"}},
-                                            Data::PromptMessage{.role = Data::Role::user,      .content = Data::AudioContent{.data = "AudData", .mimeType = "audio/wav"}},
-                                            Data::PromptMessage{.role = Data::Role::assistant, .content = Data::ResourceLink{.name = "link1", .uri = "file://link1"}},
-                                            Data::PromptMessage{.role = Data::Role::user,      .content = Data::EmbeddedResource{.resource = {Data::ResourceContentType::Text, "file://res1", "Resource Text"}}}
+                                            Data::PromptMessage{.role = Data::Role::User,      .content = Data::TextContent{.text = "Hello"}},
+                                            Data::PromptMessage{.role = Data::Role::Assistant, .content = Data::ImageContent{.data = "ImgData", .mimeType = "image/png"}},
+                                            Data::PromptMessage{.role = Data::Role::User,      .content = Data::AudioContent{.data = "AudData", .mimeType = "audio/wav"}},
+                                            Data::PromptMessage{.role = Data::Role::Assistant, .content = Data::ResourceLink{.name = "link1", .uri = "file://link1"}},
+                                            Data::PromptMessage{.role = Data::Role::User,      .content = Data::EmbeddedResource{.resource = {Data::ResourceContentType::Text, "file://res1", "Resource Text"}}}
                                         }
                                     },
                 ThorsAnvil::Serialize::PrinterConfig{ThorsAnvil::Serialize::OutputType::Stream});
@@ -195,16 +195,16 @@ TEST(DataPrompTest, PromptGetResponse)
 
     ASSERT_TRUE(result._meta.has_value());
     EXPECT_EQ("server1", result._meta.value().serverInfo.name);
-    EXPECT_EQ(Data::ResultType::complete, result.resultType);
+    EXPECT_EQ(Data::ResultType::Complete, result.resultType);
     ASSERT_TRUE(result.description.has_value());
     EXPECT_EQ("A prompt result", result.description.value());
     ASSERT_EQ(5, result.messages.size());
 
-    EXPECT_EQ(Data::Role::user, result.messages[0].role);
+    EXPECT_EQ(Data::Role::User, result.messages[0].role);
     ASSERT_TRUE(std::holds_alternative<Data::TextContent>(result.messages[0].content));
     EXPECT_EQ("Hello", std::get<Data::TextContent>(result.messages[0].content).text);
 
-    EXPECT_EQ(Data::Role::assistant, result.messages[1].role);
+    EXPECT_EQ(Data::Role::Assistant, result.messages[1].role);
     ASSERT_TRUE(std::holds_alternative<Data::ImageContent>(result.messages[1].content));
     EXPECT_EQ("ImgData", std::get<Data::ImageContent>(result.messages[1].content).data);
     EXPECT_EQ("image/png", std::get<Data::ImageContent>(result.messages[1].content).mimeType);

@@ -51,7 +51,7 @@ using RefResources = std::vector<Ref<Resource>>;
 struct ListResourcesResultOut
 {
     RefResources                resources;
-    ResultType                  resultType      = ResultType::complete;
+    ResultType                  resultType      = ResultType::Complete;
     OptString                   nextCursor;
     CacheScope                  cacheScope      = CacheScope::Public;
     long                        ttlMs           = 60'000;
@@ -61,7 +61,7 @@ struct ListResourcesResultOut
 struct ListResourcesResultIn
 {
     Resources                   resources;
-    ResultType                  resultType      = ResultType::complete;
+    ResultType                  resultType      = ResultType::Complete;
     OptString                   nextCursor;
     CacheScope                  cacheScope      = CacheScope::Public;
     long                        ttlMs           = 60'000;
@@ -82,7 +82,7 @@ struct ReadResourceRequestParams
 struct ReadResourceResultOut
 {
     OptCRefResultMetaObject             _meta;
-    ResultType                          resultType      = ResultType::complete;
+    ResultType                          resultType      = ResultType::Complete;
     long                                ttlMs           = 60'000;
     CacheScope                          cacheScope      = CacheScope::Public;
     RangeTextBlobResourceContentRange   contents;
@@ -91,7 +91,7 @@ struct ReadResourceResultOut
 struct ReadResourceResultIn
 {
     OptResultMetaObject                 _meta;
-    ResultType                          resultType      = ResultType::complete;
+    ResultType                          resultType      = ResultType::Complete;
     long                                ttlMs           = 60'000;
     CacheScope                          cacheScope      = CacheScope::Public;
     TextBlobResourceContents            contents;
@@ -102,7 +102,7 @@ struct ReadResourceResultIn
 struct ListResourceTemplatesResultOut
 {
     RefResources                resourceTemplates;
-    ResultType                  resultType      = ResultType::complete;
+    ResultType                  resultType      = ResultType::Complete;
     OptString                   nextCursor;
     CacheScope                  cacheScope      = CacheScope::Public;
     long                        ttlMs           = 60'000;
@@ -112,7 +112,7 @@ struct ListResourceTemplatesResultOut
 struct ListResourceTemplatesResultIn
 {
     Resources                   resourceTemplates;
-    ResultType                  resultType      = ResultType::complete;
+    ResultType                  resultType      = ResultType::Complete;
     OptString                   nextCursor;
     CacheScope                  cacheScope      = CacheScope::Public;
     long                        ttlMs           = 60'000;
@@ -147,7 +147,7 @@ struct SubscriptionsListenResultMetaObject
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#subscriptionslistenresult
 struct SubscriptionsListenResult
 {
-    ResultType                  resultType      = ResultType::complete;
+    ResultType                  resultType      = ResultType::Complete;
     SubscriptionsListenResultMetaObject _meta;
     // TODO [key: string]: unknown;
 };

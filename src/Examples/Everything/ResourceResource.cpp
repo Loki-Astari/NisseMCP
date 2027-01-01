@@ -16,10 +16,11 @@ ResourceText::ResourceText(std::string_view externalUri)
     icons = resourceIcons;
 }
 
-void ResourceText::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values) const
+void ResourceText::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values, MCP::Data::InputResponses const&) const
 {
     using namespace std::string_literals;
     int resourceId = std::stoi(getOrDefault(values, "resourceId", "0"s));
+    // TODO: Need to fix the URL.
     resourceTransport.sendResponse(textResource(URL{"X"}, resourceId));
 }
 
@@ -33,9 +34,10 @@ ResourceBlob::ResourceBlob(std::string_view externalUri)
     icons = resourceIcons;
 }
 
-void ResourceBlob::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values) const
+void ResourceBlob::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values, MCP::Data::InputResponses const&) const
 {
     using namespace std::string_literals;
     int resourceId = std::stoi(getOrDefault(values, "resourceId", "0"s));
+    // TODO: Need to fix the URL.
     resourceTransport.sendResponse(blobResource(URL{"X"}, resourceId));
 }

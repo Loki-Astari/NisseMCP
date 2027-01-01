@@ -24,22 +24,22 @@ namespace ThorsAnvil::Nisse::MCP::Data
 {
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#resulttype
-enum class ResultType {complete, input_required}; // TODO Any other string
+enum class ResultType {Complete, Input_required}; // TODO Any other string
 // https://modelcontextprotocol.io/specification/
 // There is no specific definition of CacheScope. But I have only seen public/private as the values accepted.
 enum class CacheScope {Public, Private};
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#role
-enum class Role {user, assistant};
+enum class Role {User, Assistant};
 using Roles = std::vector<Role>;
 using OptRoles = std::optional<Roles>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#icon-theme
-enum class Theme {light, dark};
+enum class Theme {Light, Dark};
 using OptTheme = std::optional<Theme>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#logginglevel
-enum class LoggingLevel {debug, info, notice, warning, error, critical, alert, emergency};
+enum class LoggingLevel {Debug, Info, Notice, Warning, Error, Critical, Alert, Emergency};
 using OptLoggingLevel = std::optional<LoggingLevel>;
 
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#progresstoken
@@ -147,7 +147,7 @@ struct PaginatedRequestParams
 struct Annotations
 {
     OptRoles            audience;
-    OptLong             priority;
+    OptDouble           priority;
     OptString           lastModified;
 };
 using OptAnnotations = std::optional<Annotations>;
@@ -175,8 +175,10 @@ enum ResourceContentType {Text, Blob};
  */
 template<std::ranges::input_range R>
 requires std::ranges::common_range<R const>
+// TODO Check if this can be a const reference.
 class Base64EncodeView
 {
+    // TODO Here
     R       data;
     public:
         Base64EncodeView(R data)
@@ -411,7 +413,11 @@ using OptRequestSchema = std::optional<RequestSchema>;
 
 }
 
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::ResultType,                "complete", "input_required");
 ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::CacheScope,                "public", "private");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Role,                      "user", "assistant");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::Theme,                     "light", "dark");
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::LoggingLevel,              "debug", "info", "notice", "warning", "error", "critical", "alert", "emergency");
 
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Icon,                        src, mimeType, sizes, theme);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::Implementation,              icons, name, title, version, description, websiteUrl);

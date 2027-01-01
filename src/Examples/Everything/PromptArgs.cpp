@@ -24,10 +24,10 @@ PromptArgs::PromptArgs()
                 };
 }
 
-void PromptArgs::execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments) const
+void PromptArgs::execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments, MCP::Data::InputResponses const&) const
 {
     std::string_view city  = getOrDefault(arguments, "city", ""sv);
     std::string_view state = getOrDefault(arguments, "state", ""sv);
     std::string location = state.empty() ? std::string{city} : std::format("{}, {}", city, state);
-    transport.sendResponse({MCP::Data::Role::user, MCP::Data::TextContent{.text = std::format("What's weather in {}?", location)}});
+    transport.sendResponse({MCP::Data::Role::User, MCP::Data::TextContent{.text = std::format("What's weather in {}?", location)}});
 }

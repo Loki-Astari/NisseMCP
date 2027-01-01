@@ -42,7 +42,7 @@ class ResourceCollectionCollectionItem: public ResourceCollection
 {
     public:
         ResourceCollectionCollectionItem(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&) const override;
+        virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&, MCP::Data::InputResponses const&) const override;
 };
 
 class CollectionByCategory: public ResourceCollection
@@ -50,7 +50,7 @@ class CollectionByCategory: public ResourceCollection
     static std::vector<std::string> buildOptions(CollectionItems const& collection);
     public:
         CollectionByCategory(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&) const override;
+        virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&, MCP::Data::InputResponses const&) const override;
 };
 
 class CollectionItemById: public ResourceCollection
@@ -58,7 +58,7 @@ class CollectionItemById: public ResourceCollection
     static std::vector<std::string> buildOptions(CollectionItems const& collection);
     public:
         CollectionItemById(CollectionItems const& collection);
-        virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&) const override;
+        virtual void getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&, MCP::Data::InputResponses const&) const override;
 };
 
 #endif

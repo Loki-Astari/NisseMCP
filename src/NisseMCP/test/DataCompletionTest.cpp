@@ -17,7 +17,7 @@ TEST(DataCompletionTest, Vector)
     ss << ThorsAnvil::Serialize::jsonExporter(
             CompleteResultOut
             {
-                .resultType = ResultType::complete,
+                .resultType = ResultType::Complete,
                 .completion =
                 {
                     .values = result
@@ -35,7 +35,7 @@ TEST(DataCompletionTest, Filter)
     ss << ThorsAnvil::Serialize::jsonExporter(
             CompleteResultOut
             {
-                .resultType = ResultType::complete,
+                .resultType = ResultType::Complete,
                 .completion =
                 {
                     .values = result | std::views::filter([](std::string_view const& item){return item.starts_with("Ma");})

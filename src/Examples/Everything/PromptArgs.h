@@ -9,7 +9,7 @@ class PromptArgs: public MCP::ServerType::Prompt
 {
     public:
         PromptArgs();
-        virtual void execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments) const override;
+        virtual void execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments, MCP::Data::InputResponses const&) const override;
 };
 
 #endif

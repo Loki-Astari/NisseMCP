@@ -90,7 +90,7 @@ void Server::discoverRequest(Data::RequestParams&& /*param*/, ActionTransport<Ac
 {
     Data::DiscoverResultOut    result
     {
-        .resultType         = Data::ResultType::complete,
+        .resultType         = Data::ResultType::Complete,
         .supportedVersions  = args.supported,
         .capabilities       =
         {
@@ -148,9 +148,11 @@ void Server::promptGet(Data::GetPromptRequestParams&& param, ActionTransport<Act
     if (find == std::end(prompts)) {
         throw MCP::MCPInvalidParam{"Unknown Prompt: no_such_promp"sv, LogInfoInternal{"me", param.name}};
     }
-    ServerType::Prompt&                 prompt = *(*find);
-    ServerType::PromptActionTransport   promptGetTransport(meta, transport);
-    prompt.execute(promptGetTransport, param.arguments.value_or(Data::ArgumentValues{}));
+    ServerType::Prompt&                     prompt = *(*find);
+    static const Data::InputResponses       noInput;
+    Data::InputResponses const&             input = param.inputResponses.has_value() ? param.inputResponses.value() : noInput;
+    ServerType::PromptActionTransport       promptGetTransport(meta, param._meta, transport);
+    prompt.execute(promptGetTransport, param.arguments.value_or(Data::ArgumentValues{}), input);
 }
 
 NISSEMCP_HEADER_ONLY_INCLUDE
@@ -168,9 +170,11 @@ void Server::readResouce(Data::ReadResourceRequestParams&& param, ActionTranspor
         }
     }
 
-    ServerType::Resource&           resource = *(*find);
-    ServerType::ResourceActionTransport     resourceTransport{meta, transport};
-    resource.getResource(resourceTransport, values);
+    ServerType::Resource&                   resource = *(*find);
+    static const Data::InputResponses       noInput;
+    Data::InputResponses const&             input = param.inputResponses.has_value() ? param.inputResponses.value() : noInput;
+    ServerType::ResourceActionTransport     resourceTransport{meta, param._meta, transport};
+    resource.getResource(resourceTransport, values, input);
 }
 
 NISSEMCP_HEADER_ONLY_INCLUDE
@@ -181,15 +185,15 @@ void Server::toolCall(Data::CallToolRequestParams&& param, ActionTransport<Actio
         throw MCP::MCPInvalidParam{"Tool not found"sv, LogInfoInternal{"me", param.name}};
     }
 
-    ServerType::Tool&           tool = *(*find);
-    ServerType::ServerToolTransport         toolTransport{meta, transport};
-    Data::MapPODValue           alternativeValues;
-    Data::MapPODValue&          values = param.arguments.has_value() ? param.arguments.value() : alternativeValues;
+    ServerType::Tool&               tool = *(*find);
+    ServerType::ServerToolTransport toolTransport{meta, param._meta, transport};
+    Data::MapPODValue               alternativeValues;
+    Data::MapPODValue&              values = param.arguments.has_value() ? param.arguments.value() : alternativeValues;
     try
     {
         if (tool.validateArguments(toolTransport, values)) {
             static const Data::InputResponses  noInput;
-            Data::InputResponses const&  input = param.inputResponses.value_or(noInput);
+            Data::InputResponses const&  input = param.inputResponses.has_value() ? param.inputResponses.value() : noInput;
             tool.call(toolTransport, values, input);
         }
     }
@@ -274,8 +278,8 @@ NISSEMCP_HEADER_ONLY_INCLUDE
 void Server::addTool(ServerType::Tool& tool)
 {
     tools.emplace_back(&tool);
-    if (args.promptUpdateNotify && isRunning()) {
-        transport.sendNotification<Action::PromptListChangedNotification>(Data::NotificationParams{});
+    if (args.toolUpdateNotify && isRunning()) {
+        transport.sendNotification<Action::ToolListChangedNotification>(Data::NotificationParams{});
     }
 }
 
@@ -519,6 +523,7 @@ bool ServerType::Tool::validateArguments(ServerToolTransport& toolTransport, Dat
                 toolTransport.sendResponse(
                     Data::TextContent{.text = std::format("Error: Extra parameter were not allowed {}", value.first)}
                 );
+                ok = false;
             }
         }
     }

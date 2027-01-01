@@ -11,7 +11,7 @@ class PromptCompletion: public MCP::ServerType::Prompt
     std::map<std::string, std::vector<std::string>>     departments;
     public:
         PromptCompletion();
-        virtual void execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments) const override;
+        virtual void execute(MCP::ServerType::PromptActionTransport& transport, MCP::Data::ArgumentValues const& arguments, MCP::Data::InputResponses const&) const override;
         virtual bool hasCompletion() const override {return true;}
         virtual void complete(MCP::Data::PromptReference const& ref, MCP::Data::CompleteRequestParams& param, MCP::ServerType::CompletionActionTransport& transport) override;
 };

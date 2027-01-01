@@ -62,7 +62,7 @@ void ToolTriggerSamplingAsync::call(MCP::ServerType::ServerToolTransport& toolTr
                                                     .messages =
                                                     {
                                                         {
-                                                            .role = MCP::Data::Role::user,
+                                                            .role = MCP::Data::Role::User,
                                                             .content = MCP::Data::TextContent{std::format("Resource {} context: {}", name, values["prompt"]), {}, {}}
                                                         }
                                                     },

@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_SERVER_TYPE_PROMPT_H
 
 #include "NisseMCPConfig.h"
+#include "ServerTypeCommon.h"
 #include "DataCommon.h"
 #include "DataCompletion.h"
 #include "ActionPrompt.h"
@@ -17,17 +18,16 @@
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {
-class PromptActionTransport
+class PromptActionTransport: public ServerTransport<Action::PromptGet>
 {
-    ActionTransport<Action::PromptGet>&     transport;
     Data::OptCRefResultMetaObject           responseMeta;
     Data::ResultType                        responseResultType;
     OptString                               responseDescription;
     public:
-        PromptActionTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::PromptGet>& transport)
-            : transport{transport}
+        PromptActionTransport(Data::OptResultMetaObject& meta, Data::RequestMetaObject& requestMeta, ActionTransport<Action::PromptGet>& transport)
+            : ServerTransport{requestMeta, transport}
             , responseMeta{meta}
-            , responseResultType{Data::ResultType::complete}
+            , responseResultType{Data::ResultType::Complete}
         {}
         void meta(Data::ResultMetaObject const& meta)   {responseMeta = meta;}
         void resultType(Data::ResultType type)          {responseResultType = type;}
@@ -55,7 +55,7 @@ class Prompt: public Data::Prompt
 {
     public:
         virtual ~Prompt()   {}
-        virtual void execute(PromptActionTransport& transport, Data::ArgumentValues const& arguments) const = 0;
+        virtual void execute(PromptActionTransport& transport, Data::ArgumentValues const& arguments, Data::InputResponses const&) const = 0;
         virtual bool hasCompletion() const {return false;}
         virtual void complete(Data::PromptReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport&) {}
 };

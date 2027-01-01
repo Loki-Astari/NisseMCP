@@ -21,7 +21,7 @@ namespace
                     .clientInfo = Data::Implementation
                     {
                         .icons = {{
-                            Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2"}}, .theme = Data::Theme::dark},
+                            Data::Icon{.src = "A", .mimeType = "a/a1", .sizes = {{"1", "2"}}, .theme = Data::Theme::Dark},
                         }},
                         .name = "client1",
                         .title = "The main client",
@@ -30,7 +30,7 @@ namespace
                         .websiteUrl = "A web"
                     },
                     .clientCapabilities = {},
-                    .logLevel = Data::LoggingLevel::critical
+                    .logLevel = Data::LoggingLevel::Critical
                };
     }
 }
@@ -61,14 +61,14 @@ TEST(DataResourceTest, ListResourcesResponse)
 {
     Data::Resource          resource1{
                                 .icons = {{
-                                    Data::Icon{.src = "R", .mimeType = "r/r1", .sizes = {{"1"}}, .theme = Data::Theme::light}
+                                    Data::Icon{.src = "R", .mimeType = "r/r1", .sizes = {{"1"}}, .theme = Data::Theme::Light}
                                 }},
                                 .name = "resource1",
                                 .title = "Resource One",
                                 .uri = "file://resource1",
                                 .description = "The first resource",
                                 .mimeType = "text/plain",
-                                .annotations = {{.audience = {{Data::Role::user}}, .priority = 5, .lastModified = "2026-01-01"}},
+                                .annotations = {{.audience = {{Data::Role::User}}, .priority = 5, .lastModified = "2026-01-01"}},
                                 .size = 1024,
                                 ._meta = {}
                             };
@@ -80,7 +80,7 @@ TEST(DataResourceTest, ListResourcesResponse)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ListResourcesResultOut{
                                         .resources = {std::ref(resource1), std::ref(resource2)},
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .nextCursor = "Next1",
                                         .cacheScope = Data::CacheScope::Private,
                                         .ttlMs = 30000,
@@ -149,7 +149,7 @@ TEST(DataResourceTest, ReadResourceResponse)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ReadResourceResultOut{
                                         ._meta = meta,
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .ttlMs = 30000,
                                         .cacheScope = Data::CacheScope::Public,
                                         .contents = std::initializer_list<Data::TextBlobResourceContentRange>{
@@ -166,7 +166,7 @@ TEST(DataResourceTest, ReadResourceResponse)
 
     ASSERT_TRUE(result._meta.has_value());
     EXPECT_EQ("server1", result._meta.value().serverInfo.name);
-    EXPECT_EQ(Data::ResultType::complete, result.resultType);
+    EXPECT_EQ(Data::ResultType::Complete, result.resultType);
     EXPECT_EQ(30000, result.ttlMs);
     EXPECT_EQ(Data::CacheScope::Public, result.cacheScope);
     ASSERT_EQ(2, result.contents.size());
@@ -199,7 +199,7 @@ TEST(DataResourceTest, ReadResourceResponseBlobFromStream)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ReadResourceResultOut{
                                         ._meta = meta,
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .ttlMs = 30000,
                                         .cacheScope = Data::CacheScope::Public,
                                         .contents = std::initializer_list<Data::TextBlobResourceContentRange>{
@@ -242,7 +242,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
                                             .uriTemplate = "file://{path}",
                                             .description = "The first template",
                                             .mimeType = "text/plain",
-                                            .annotations = {{.audience = {{Data::Role::assistant}}, .priority = 3, .lastModified = {}}},
+                                            .annotations = {{.audience = {{Data::Role::Assistant}}, .priority = 3, .lastModified = {}}},
                                             ._meta = {}
                                         },
                                         {
@@ -261,7 +261,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::ListResourceTemplatesResultOut{
                                         .resourceTemplates = templateHolder,
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         .nextCursor = "Next1",
                                         .cacheScope = Data::CacheScope::Private,
                                         .ttlMs = 30000,
@@ -276,7 +276,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
 
     ASSERT_TRUE(result._meta.has_value());
     EXPECT_EQ("server1", result._meta.value().serverInfo.name);
-    EXPECT_EQ(Data::ResultType::complete, result.resultType);
+    EXPECT_EQ(Data::ResultType::Complete, result.resultType);
     ASSERT_TRUE(result.nextCursor.has_value());
     EXPECT_EQ("Next1", result.nextCursor.value());
     EXPECT_EQ(30000, result.ttlMs);
@@ -287,7 +287,7 @@ TEST(DataResourceTest, ListResourceTemplatesResponse)
     ASSERT_TRUE(result.resourceTemplates[0].annotations.has_value());
     ASSERT_TRUE(result.resourceTemplates[0].annotations.value().audience.has_value());
     ASSERT_EQ(1, result.resourceTemplates[0].annotations.value().audience.value().size());
-    EXPECT_EQ(Data::Role::assistant, result.resourceTemplates[0].annotations.value().audience.value()[0]);
+    EXPECT_EQ(Data::Role::Assistant, result.resourceTemplates[0].annotations.value().audience.value()[0]);
     EXPECT_EQ("template2", result.resourceTemplates[1].name);
     EXPECT_EQ("http://{host}/{path}", result.resourceTemplates[1].uriTemplate);
     EXPECT_FALSE(result.resourceTemplates[1].annotations.has_value());
@@ -349,7 +349,7 @@ TEST(DataResourceTest, SubscriptionsListenResponse)
     std::stringstream       output;
     output << ThorsAnvil::Serialize::jsonExporter(
                 Data::SubscriptionsListenResult{
-                                        .resultType = Data::ResultType::complete,
+                                        .resultType = Data::ResultType::Complete,
                                         ._meta = {
                                             .serverInfo = Data::Implementation{.name = "server1", .version = "4.5.6"},
                                             .subscriptionId = 303
@@ -362,7 +362,7 @@ TEST(DataResourceTest, SubscriptionsListenResponse)
     Data::SubscriptionsListenResult result;
     output >> ThorsAnvil::Serialize::jsonImporter(result);
 
-    EXPECT_EQ(Data::ResultType::complete, result.resultType);
+    EXPECT_EQ(Data::ResultType::Complete, result.resultType);
     EXPECT_EQ("server1", result._meta.serverInfo.name);
     EXPECT_EQ("4.5.6", result._meta.serverInfo.version);
 }

@@ -21,6 +21,8 @@ struct MintedResource
 
 class MintedData
 {
+    friend class MintedDataTest;
+
     static constexpr std::chrono::milliseconds  mintedResourceTtlms{10 * 60'000};
     static constexpr int                        maxMintedResources{100};
     static constexpr int                        maxMintedBytes{64 * 1024 * 1024};

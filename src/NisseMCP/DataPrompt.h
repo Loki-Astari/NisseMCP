@@ -18,7 +18,7 @@ namespace ThorsAnvil::Nisse::MCP::Data
 // https://modelcontextprotocol.io/specification/2026-07-28/schema#promptmessage
 struct PromptMessage
 {
-    Role                        role            = Role::user;
+    Role                        role            = Role::User;
     ContentBlock                content;
 };
 using PromptMessages  = std::vector<PromptMessage>;
@@ -57,7 +57,7 @@ using RefPrompts = std::vector<Ref<Prompt>>;
 struct ListPromptsResultOut
 {
     RefPrompts                  prompts;
-    ResultType                  resultType          = ResultType::complete;
+    ResultType                  resultType          = ResultType::Complete;
     OptString                   nextCursor;
     CacheScope                  cacheScope          = CacheScope::Public;
     long                        ttlMs               = 60'000;
@@ -67,7 +67,7 @@ struct ListPromptsResultOut
 struct ListPromptsResultIn
 {
     Prompts                     prompts;
-    ResultType                  resultType          = ResultType::complete;
+    ResultType                  resultType          = ResultType::Complete;
     OptString                   nextCursor;
     CacheScope                  cacheScope          = CacheScope::Public;
     long                        ttlMs               = 60'000;
@@ -80,7 +80,7 @@ struct ListPromptsResultIn
 struct GetPromptResultOut
 {
     OptCRefResultMetaObject     _meta;
-    ResultType                  resultType          = ResultType::complete;
+    ResultType                  resultType          = ResultType::Complete;
     OptStringView               description;
     RangePromptMessage          messages;
     // TODO [key: string]: unknown;
@@ -89,7 +89,7 @@ struct GetPromptResultOut
 struct GetPromptResultIn
 {
     OptResultMetaObject         _meta;
-    ResultType                  resultType          = ResultType::complete;
+    ResultType                  resultType          = ResultType::Complete;
     OptString                   description;
     PromptMessages              messages;
     // TODO [key: string]: unknown;

@@ -50,7 +50,7 @@ ResourceCollectionCollectionItem::ResourceCollectionCollectionItem(CollectionIte
 
 }
 
-void ResourceCollectionCollectionItem::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&) const
+void ResourceCollectionCollectionItem::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const&, MCP::Data::InputResponses const&) const
 {
     std::vector<MCP::Data::TextBlobResourceContentRange>     out;
     for (auto const& item: collection) {
@@ -78,7 +78,7 @@ std::vector<std::string> CollectionByCategory::buildOptions(CollectionItems cons
     return data;
 }
 
-void CollectionByCategory::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values) const
+void CollectionByCategory::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values, MCP::Data::InputResponses const&) const
 {
     std::string category = getOrDefault(values, "category"s, ""s);
     resourceTransport.sendResponse(collection
@@ -104,7 +104,7 @@ std::vector<std::string> CollectionItemById::buildOptions(CollectionItems const&
     return {std::begin(filter), std::end(filter)};
 }
 
-void CollectionItemById::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values) const
+void CollectionItemById::getResource(MCP::ServerType::ResourceActionTransport& resourceTransport, MCP::MapString const& values, MCP::Data::InputResponses const&) const
 {
     std::string itemIdStr = getOrDefault(values, "itemId"s, ""s);
     int         itemId = std::stoi(itemIdStr);

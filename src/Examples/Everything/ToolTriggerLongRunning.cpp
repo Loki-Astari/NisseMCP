@@ -47,8 +47,7 @@ void ToolTriggerLongRunning::call(MCP::ServerType::ServerToolTransport& toolTran
 
     for (double step = 1; step < steps + 1; ++step) {
         std::this_thread::sleep_for(stepDuration);
-        // TODO: If the request has a progressToken send "notifications/progress" {progressToken, progress: step, total: steps}
-        //       See Missing.md: Progress notifications.
+        toolTransport.sendProgress(step, steps);
     }
 
     toolTransport.sendResponse(MCP::Data::TextContent{.text = std::format("Long running operation completed. Duration: {} seconds, Steps: {}.", duration, steps)});

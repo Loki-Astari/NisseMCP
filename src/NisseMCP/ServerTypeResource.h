@@ -2,6 +2,7 @@
 #define THORSANVIL_NISSE_MCP_SERVER_TYPE_RESOURCE_H
 
 #include "NisseMCPConfig.h"
+#include "ServerTypeCommon.h"
 #include "ActionResource.h"
 #include "ActionCompletion.h"
 #include "Reactor.h"
@@ -17,19 +18,18 @@
 
 namespace ThorsAnvil::Nisse::MCP::ServerType
 {
-class ResourceActionTransport
+class ResourceActionTransport: public ServerTransport<Action::ResourceRead>
 {
-    ActionTransport<Action::ResourceRead>&  transport;
     Data::OptCRefResultMetaObject           responseMeta;
     Data::ResultType                        responseResultType;
     long                                    responseTtlMs;
     Data::CacheScope                        responseCacheScope;
 
     public:
-        ResourceActionTransport(Data::OptResultMetaObject& meta, ActionTransport<Action::ResourceRead>& transport)
-            : transport{transport}
+        ResourceActionTransport(Data::OptResultMetaObject& meta, Data::RequestMetaObject& requestMeta, ActionTransport<Action::ResourceRead>& transport)
+            : ServerTransport{requestMeta, transport}
             , responseMeta{meta}
-            , responseResultType{Data::ResultType::complete}
+            , responseResultType{Data::ResultType::Complete}
             , responseTtlMs{60'000}
             , responseCacheScope{Data::CacheScope::Public}
         {}
@@ -74,7 +74,7 @@ class Resource: public Data::Resource
             }
         }
         virtual ~Resource()  {}
-        virtual void getResource(ResourceActionTransport& resourceTransport, MapString const& val) const = 0;
+        virtual void getResource(ResourceActionTransport& resourceTransport, MapString const& val, Data::InputResponses const& input) const = 0;
         virtual bool hasCompletion() const {return false;}
         virtual void complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport&) {}
 

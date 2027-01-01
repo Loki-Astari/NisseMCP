@@ -32,7 +32,7 @@ class ActionTransport
         {}
         ~ActionTransport()
         {
-            if (id.has_value() && !replied) {
+            if (std::uncaught_exceptions() == 0 && id.has_value() && !replied) {
                 transport.sendError(id.value(), MCPInternalError{LogInfoInternal{"me", "Destroying"}}, "ThorsAnvil::Nisse::MCP::ActionTransport", "~ActionTransport", "No response was sent to the client. Generating error");
             }
         }
@@ -42,9 +42,10 @@ class ActionTransport
         {
             transport.sendRequest<Action>(request, std::move(action));
         }
-        void sendNotification(typename Action::Request const& request)    const
+        template<typename NotificationAction>
+        void sendNotification(typename NotificationAction::Request const& request)    const
         {
-            transport.sendNotification<Action>(request);
+            transport.sendNotification<NotificationAction>(request);
         }
         template<typename ErrorData = LogInfoInternal>
         void sendError(ErrorOut<ErrorData> const& error, std::string_view className = "", std::string_view method = "", std::string_view message = "")
@@ -97,7 +98,7 @@ class ActionTransport
             transport.sendResponse(id.value(), Data::InputRequiredResult
             {
                 ._meta = meta,
-                .resultType = Data::ResultType::input_required,
+                .resultType = Data::ResultType::Input_required,
                 .inputRequests =
                 {
                     {std::move(name), typename Param::Request
@@ -156,9 +157,9 @@ class Reactor
                 }
 
                 ThorsLogInfo("ThorsAnvil::Nisse::MCP::Reactor", "addAction", "Handling request");
-                ActionTransport<Action>     localTransport{transport, id};
                 try
                 {
+                    ActionTransport<Action>     localTransport{transport, id};
                     func(std::move(request), localTransport);
                 }
                 catch (ErrorOut<LogInfoInternal> const& e)

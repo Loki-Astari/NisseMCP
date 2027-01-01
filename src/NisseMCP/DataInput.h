@@ -167,6 +167,7 @@ struct InputRequiredResult
 // See DataCommon.h
 }
 
+ThorsAnvil_MakeEnumAlt(ThorsAnvil::Nisse::MCP::Data::ElicitMode,                    "form", "url");
 // ==============
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ElicitRequestParams,             mode, message, requestedSchema, url);
 ThorsAnvil_MakeTrait(ThorsAnvil::Nisse::MCP::Data::ElicitRequest,                   params);

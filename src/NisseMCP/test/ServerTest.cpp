@@ -138,6 +138,9 @@ class ServerTester
             init(server);
             server.run();
 
+            std::size_t count = std::ranges::count(out.str(), '\n');
+            ASSERT_EQ(1, count);
+
             // Get the JsonRPC output.
             JsonRPCInput responseRPC;
             bool ok = false;
@@ -174,6 +177,9 @@ class ServerTester
                                       };
             init(server);
             server.run();
+
+            std::size_t count = std::ranges::count(out.str(), '\n');
+            ASSERT_EQ(1, count);
 
             // Get the JsonRPC output.
             JsonRPCInput responseRPC;
@@ -220,9 +226,19 @@ struct TestPrompt: ServerType::Prompt
         {
             name = "TestPrompt";
         }
-        virtual void execute(ServerType::PromptActionTransport& transport, Data::ArgumentValues const& /*arguments*/) const override
+        virtual void execute(ServerType::PromptActionTransport& transport, Data::ArgumentValues const& arguments, Data::InputResponses const&) const override
         {
-            transport.sendResponse(std::initializer_list<Data::PromptMessage>{{Data::Role::user, {}}, {Data::Role::user, {}}});
+            auto shouldThrow = arguments.find("Throw");
+            if (shouldThrow != arguments.end()) {
+                throw std::runtime_error("Fail");
+            }
+            transport.sendResponse(std::initializer_list<Data::PromptMessage>{{Data::Role::User, {}}, {Data::Role::User, {}}});
+        }
+        virtual bool hasCompletion() const override {return true;}
+        virtual void complete(Data::PromptReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport& transport) override
+        {
+            using namespace std::string_literals;
+            transport.sendResponse({"Prompt-Value1"s, "Prompt-Value2"s, "Prompt-Value3"s});
         }
 };
 TEST(ServerTest, DiscoveryWithPrompt)
@@ -245,8 +261,12 @@ struct TestResource: ServerType::Resource
 {
     public:
         TestResource(): ServerType::Resource{"test://resource"} {}
-        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& /*val*/) const override
+        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val, Data::InputResponses const& input) const override
         {
+            auto find = input.find("Throw");
+            if (find != input.end()) {
+                throw std::runtime_error("Resource Throw");
+            }
             resourceTransport.sendResponse(std::initializer_list<Data::TextBlobResourceContentRange>{
                     Data::TextBlobResourceContentRange{Data::ResourceContentType::Text, "test://resource", "R1"},
                     Data::TextBlobResourceContentRange{Data::ResourceContentType::Blob, "test://resource#blob", "B1"},
@@ -257,7 +277,7 @@ struct TestResourceTemplate: ServerType::Resource
 {
     public:
         TestResourceTemplate(): ServerType::Resource{"test://template/{Bob}/fork"} {}
-        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val) const override
+        virtual void getResource(ServerType::ResourceActionTransport& resourceTransport, MapString const& val, Data::InputResponses const& /*input*/) const override
         {
             using namespace std::string_literals;
             auto find = val.find("Bob");
@@ -266,6 +286,12 @@ struct TestResourceTemplate: ServerType::Resource
                     Data::TextBlobResourceContentRange{Data::ResourceContentType::Text, "test://template", std::format("R1 >{}<", bob)},
                     Data::TextBlobResourceContentRange{Data::ResourceContentType::Blob, "test://template#blob", std::format("B1 >{}<", bob)},
             });
+        }
+        virtual bool hasCompletion() const override {return true;}
+        virtual void complete(Data::ResourceTemplateReference const&, Data::CompleteRequestParams&, ServerType::CompletionActionTransport& transport) override
+        {
+            using namespace std::string_literals;
+            transport.sendResponse({"Resource-Value1"s, "Resource-Value2"s, "Resource-Value3"s});
         }
 };
 TEST(ServerTest, DiscoveryWithResource)
@@ -302,6 +328,51 @@ TEST(ServerTest, DiscoveryWithResourceTemplate)
     EXPECT_TRUE(response.capabilities.resources.has_value());
 }
 
+TEST(ServerTest, CompletionFromResource)
+{
+    using Test     = Action::CompletionComplete;
+    using Request  = Test::Request;
+    using Response = Test::ClientResponse;
+
+    TestResourceTemplate        resource;
+    ServerTester<Test>  server([&](Server& server)
+    {
+        server.addResource(resource);
+    });
+    Response response = server.getServerResponse(Request{{}, Data::ResourceTemplateReference{.uri = "test://template/{Bob}/fork"}, {}, {}});
+    ASSERT_TRUE(server.isValid());
+
+    using namespace std::string_literals;
+    EXPECT_EQ(Data::ResultType::Complete, response.resultType);
+    ASSERT_EQ(3, response.completion.values.size());
+    EXPECT_EQ("Resource-Value1"s, response.completion.values[0]);
+    EXPECT_EQ("Resource-Value2"s, response.completion.values[1]);
+    EXPECT_EQ("Resource-Value3"s, response.completion.values[2]);
+    EXPECT_EQ(false, response.completion.hasMore.has_value());
+}
+TEST(ServerTest, CompletionFromPrompt)
+{
+    using Test     = Action::CompletionComplete;
+    using Request  = Test::Request;
+    using Response = Test::ClientResponse;
+
+    TestPrompt        prompt;
+    ServerTester<Test>  server([&](Server& server)
+    {
+        server.addPrompt(prompt);
+    });
+    Response response = server.getServerResponse(Request{{}, Data::PromptReference{.name = "TestPrompt"}, {}, {}});
+    ASSERT_TRUE(server.isValid());
+
+    using namespace std::string_literals;
+    EXPECT_EQ(Data::ResultType::Complete, response.resultType);
+    ASSERT_EQ(3, response.completion.values.size());
+    EXPECT_EQ("Prompt-Value1"s, response.completion.values[0]);
+    EXPECT_EQ("Prompt-Value2"s, response.completion.values[1]);
+    EXPECT_EQ("Prompt-Value3"s, response.completion.values[2]);
+    EXPECT_EQ(false, response.completion.hasMore.has_value());
+}
+
 struct TestTool: ServerType::Tool
 {
     public:
@@ -310,6 +381,8 @@ struct TestTool: ServerType::Tool
             name = "TestTool";
             inputSchema = Schema{"schema://A"}
                             .allowAdditionalProperties(false)
+                            .addProperty(Zod{"ThrowServer" , Data::PODType::Integer})
+                            .addProperty(Zod{"Throw" , Data::PODType::Integer})
                             .addProperty(Zod{"PropString", Data::PODType::String}.isRequired())
                             .addProperty(Zod{"PropInteger", Data::PODType::Integer}.defaultValue(42L).minimum(4).maximum(100))
                             .addProperty(Zod{"PropNumber", Data::PODType::Number}.minimum(5).maximum(255))
@@ -323,6 +396,14 @@ struct TestTool: ServerType::Tool
         }
         virtual void call(ServerType::ServerToolTransport& toolTransport, Data::MapPODValue const& values, Data::InputResponses const& /*input*/) override
         {
+            auto find1 = values.find("ThrowServer");
+            if (find1 != values.end()) {
+                throw ErrorOut<LogInfoInternal>{-32, "Bob", LogInfoInternal{"tim", "bad work"}};
+            }
+            auto find2 = values.find("Throw");
+            if (find2 != values.end()) {
+                throw std::runtime_error("Exception from Call");
+            }
             std::vector<Data::ContentBlock> content;
             for (auto const& v: values) {
                 switch (v.second.getType())
@@ -451,6 +532,23 @@ TEST(ServerTest, PromptGet)
     EXPECT_EQ(2, response.messages.size());
 }
 
+TEST(ServerTest, PromptGetThrows)
+{
+    using Test     = Action::PromptGet;
+    using Request  = Test::Request;
+    using Response = ErrorIn<LogInfoRead>;
+
+    TestPrompt          prompt;
+    ServerTester<Test, Response>  server([&](Server& server)
+    {
+        server.addPrompt(prompt);
+    });
+    Response response = server.getServerError(Request{.name = "TestPrompt", .arguments = Data::ArgumentValues{{"Throw","Do"}}});
+    std::cerr << ThorsAnvil::Serialize::jsonExporter(response) << "\n\n";
+    EXPECT_EQ(-32603, response.code);
+    EXPECT_EQ("Internal error", response.message);
+}
+
 TEST(ServerTest, PromptGetNoSuchPrompt)
 {
     using Test     = Action::PromptGet;
@@ -492,6 +590,27 @@ TEST(ServerTest, ResourceRead)
     ASSERT_TRUE(response.contents[1].blob.has_value());
     EXPECT_EQ("QjE=", response.contents[1].blob.value());
 }
+
+TEST(ServerTest, ResourceReadThrows)
+{
+    using Test     = Action::ResourceRead;
+    using Request  = Test::Request;
+    using Response = ErrorIn<LogInfoRead>;
+    //using Response = Test::ClientResponse;
+
+    TestResource        resource;
+    ServerTester<Test, Response>  server([&](Server& server)
+    {
+        server.addResource(resource);
+    });
+    Response response = server.getServerError(Request{.inputResponses = Data::InputResponses{{"Throw",{}}}, .uri = "test://resource",});
+
+    ASSERT_TRUE(server.isValid());
+
+    EXPECT_EQ(-32603, response.code);
+    EXPECT_EQ("Internal error", response.message);
+}
+
 
 TEST(ServerTest, ResourceTemplateRead)
 {
@@ -583,6 +702,72 @@ TEST(ServerTest, ToolCall)
     EXPECT_EQ("Prop: Small  Type: String   Value: A", std::get<Data::TextContent>(response.content[7]).text);
     EXPECT_EQ("Prop: Traffic  Type: String   Value: Red", std::get<Data::TextContent>(response.content[8]).text);
     EXPECT_EQ("Prop: URI  Type: String   Value: http://stuff", std::get<Data::TextContent>(response.content[9]).text);
+}
+
+TEST(ServerTest, ToolCallThrows)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = ErrorIn<LogInfoRead>;
+
+    Data::MapPODValue   arguments;
+
+    arguments.insert_or_assign("ThrowServer", 1L);
+    arguments.insert_or_assign("PropString", "DataString");
+
+    TestTool            tool;
+    ServerTester<Test, Response>  server([&](Server& server)
+    {
+        server.addTool(tool);
+    });
+    Response response = server.getServerError(Request{.name = "TestTool", .arguments = std::move(arguments)});
+    ASSERT_TRUE(server.isValid());
+    EXPECT_EQ(-32, response.code);
+    EXPECT_EQ("Bob", response.message);
+}
+
+TEST(ServerTest, ToolCallThrowsStandardException)
+{
+    using Test     = Action::ToolCall;
+    using Request  = Test::Request;
+    using Response = Test::ClientResponse;
+
+    Data::MapPODValue   arguments;
+
+    arguments.insert_or_assign("Throw", 1L);
+    arguments.insert_or_assign("PropString", "DataString");
+
+    TestTool            tool;
+    ServerTester<Test, Response>  server([&](Server& server)
+    {
+        server.addTool(tool);
+    });
+    Response response = server.getServerResponse(Request{.name = "TestTool", .arguments = std::move(arguments)});
+    ASSERT_TRUE(server.isValid());
+    EXPECT_TRUE(response.isError);
+
+#if 0
+}
+
+TEST(ServerTest, ResourceReadThrows)
+{
+    using Test     = Action::ResourceRead;
+    using Request  = Test::Request;
+    using Response = ErrorIn<LogInfoRead>;
+    //using Response = Test::ClientResponse;
+
+    TestResource        resource;
+    ServerTester<Test, Response>  server([&](Server& server)
+    {
+        server.addResource(resource);
+    });
+    Response response = server.getServerError(Request{.inputResponses = Data::InputResponses{{"Throw",{}}}, .uri = "test://resource",});
+
+    ASSERT_TRUE(server.isValid());
+
+    EXPECT_EQ(-32603, response.code);
+    EXPECT_EQ("Internal error", response.message);
+#endif
 }
 
 TEST(ServerTest, ToolCallNoSuchTool)
@@ -926,17 +1111,20 @@ class ToolInputFromRequest: public ServerType::Tool
         {
             name = "trigger-elicitation-request";
         }
-        virtual void call(ServerType::ServerToolTransport& /*toolTransport*/, Data::MapPODValue const& /*values*/, Data::InputResponses const& /*input*/) override
+        virtual void call(ServerType::ServerToolTransport& toolTransport, Data::MapPODValue const& values, Data::InputResponses const& input) override
         {
-            std::cerr << "Calling Tool\n";
+            toolTransport.sendInputRequest("form", Data::ElicitRequestParams{true, "form", Schema{}.addProperty(Zod{"name", Data::PODType::String})});
+            EXPECT_EQ(1, values.size());
+            EXPECT_EQ(0, input.size());
         }
 };
 
-TEST(ServerTest, ToolInputRequestProvided)
+    // std::stringstream       input{R"({"jsonrpc":"2.0", "id": 1, "method": "tools/call", "params": {"name":"trigger-elicitation-request","arguments":{"a":1},"inputResponses":{"form":{"action":"accept","content":{"firstLine":"It was a dark and stormy night.C","integer":100,"number":3.1415,"untitledSingleSelectEnum":"Rachel","untitledMultipleSelectEnum":["Guitar","Piano"],"titledSingleSelectEnum":"hero-2","titledMultipleSelectEnum":["fish-1","fish-2"],"legacyTitledEnum":"pet-2","name":"A","check":true,"email":"D","homepage":"E","birthdate":"F"}}}}})"};
+TEST(ServerTest, ToolAsksForInput)
 {
     ThorsLogLevelSet(9);
 
-    std::stringstream       input{R"({"jsonrpc":"2.0", "id": 1, "method": "tools/call", "params": {"name":"trigger-elicitation-request","arguments":{},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"mcp-inspector","version":"2.15.0"},"io.modelcontextprotocol/clientCapabilities":{"sampling":{},"elicitation":{"form":{},"url":{}},"roots":{"listChanged":true},"tasks":{"list":{},"cancel":{},"requests":{"sampling":{"createMessage":{}},"elicitation":{"create":{}}}},"extensions":{"io.modelcontextprotocol/tasks":{},"io.modelcontextprotocol/ui":{"mimeTypes":["text/html;profile=mcp-app"],"elicitation":{}},"io.modelcontextprotocol/skills":{}}},"io.modelcontextprotocol/logLevel":"debug","progressToken":"403dcd59-be3b-40fe-95ea-f4cea8fc57b8"},"inputResponses":{"form":{"action":"accept","content":{"firstLine":"It was a dark and stormy night.C","integer":100,"number":3.1415,"untitledSingleSelectEnum":"Rachel","untitledMultipleSelectEnum":["Guitar","Piano"],"titledSingleSelectEnum":"hero-2","titledMultipleSelectEnum":["fish-1","fish-2"],"legacyTitledEnum":"pet-2","name":"A","check":true,"email":"D","homepage":"E","birthdate":"F"}}}}})"};
+    std::stringstream       input{R"({"jsonrpc":"2.0", "id": 1, "method": "tools/call", "params": {"name":"trigger-elicitation-request","arguments":{"a":1}}})"};
     std::stringstream       output;
 
     Transport               transport{input, output};
@@ -948,7 +1136,9 @@ TEST(ServerTest, ToolInputRequestProvided)
     server.addTool(tool);
 
     server.run();
+    EXPECT_EQ(R"({"jsonrpc":"2.0","id":1,"result":{"resultType":"input_required","inputRequests":{"form":{"method":"elicitation/create","params":{"mode":"form","message":"form","requestedSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"name":{"type":"string"}}}}}}}})" "\n", output.str());
 
     std::cerr << "out: " << output.str() << "\n";
 
 }
+
