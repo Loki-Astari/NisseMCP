@@ -20,6 +20,7 @@ void ResourceText::getResource(MCP::ServerType::ResourceActionTransport& resourc
 {
     using namespace std::string_literals;
     int resourceId = std::stoi(getOrDefault(values, "resourceId", "0"s));
+    // TODO: Need to fix the URL.
     resourceTransport.sendResponse(textResource(URL{"X"}, resourceId));
 }
 
@@ -37,5 +38,6 @@ void ResourceBlob::getResource(MCP::ServerType::ResourceActionTransport& resourc
 {
     using namespace std::string_literals;
     int resourceId = std::stoi(getOrDefault(values, "resourceId", "0"s));
+    // TODO: Need to fix the URL.
     resourceTransport.sendResponse(blobResource(URL{"X"}, resourceId));
 }
